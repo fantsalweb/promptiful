@@ -21,10 +21,12 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 - **Prompt final estructurado:** Montado en un cuadro editable con encabezados `##` para cada parámetro y bloque de prompt continuo en herramientas visuales.
 - **Recomendador de IA especializado:** Prioriza las mejores herramientas según la categoría detectada (Midjourney, Flux, Veo, Sora, Runway, ElevenLabs, Suno, Cursor, v0, Stitch, ChatGPT, Claude, Gemini, etc.), copiando el prompt al portapapeles y abriendo la consulta donde esté soportado.
 - **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
-- **Prueba gratuita sin registro:** 5 consultas **en total** por navegador (cookie), con un tope más holgado por IP (15) para no castigar a redes compartidas. El contador caduca a los 30 días.
-- **Historial anónimo en base de datos**, ligado a la cookie del navegador: hasta 5 prompts (los favoritos no se descartan), búsqueda, favoritos, renombrar, copiar y borrar.
+- **Web Component nativo `<promptiful-tool>`:** Componente modular reutilizable que permite embeber el generador en cualquier página con props configurables (`show-logo`, `show-history`, `show-topbar`, `limit`).
+- **Prueba interactiva en la landing:** La portada integra una sección completa con `<promptiful-tool>` sin logo ni barra lateral y con límite de 5 consultas locales, permitiendo probar la IA sin salir de la página principal.
+- **Transición y scroll inteligente:** Las preguntas se inhabilitan suavemente mientras se procesa la solicitud para evitar saltos de pantalla, y la vista se desplaza con animación fluida (*smooth scroll*) al resultado una vez generado.
+- **Historial anónimo sincronizado:** Guarda silenciosamente los prompts generados en la landing para que sigan disponibles si el usuario abre la herramienta completa en `/app`.
+- **Prueba gratuita sin registro:** Consultas gratuitas por navegador (cookie), con un tope más holgado por IP para no castigar a redes compartidas. El contador caduca a los 30 días.
 - **Control de abuso y de coste:** límite de peticiones por visitante, tope global diario de gasto (opcional) y registro de los tokens de cada llamada.
-- **Prueba desde la landing:** la portada tiene una barra donde escribir una idea; al enviarla, la herramienta se abre y la lanza sola (la idea viaja por `sessionStorage`, no por la URL) y se muestran las pruebas que quedan.
 - **Vídeo de demostración en el hero:** la landing muestra el vídeo (o el GIF) que pongas en `public/media/`, sin tocar código. Hasta entonces, un hueco «Próximamente».
 - Landing page, modales de ayuda, modo oscuro y diseño adaptable a móvil.
 
@@ -57,7 +59,7 @@ app/
 │                                 Visitor (cookie + IP hasheada), TrialQuota
 ├── Models/                       HistoryModel, TrialUsageModel, ApiCallModel
 ├── Database/Migrations/          trial_usage, api_calls, history_entries
-└── Views/                        landing.php, tool.php
+└── Views/                        landing.php, tool.php, partials/tool_component.php
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```

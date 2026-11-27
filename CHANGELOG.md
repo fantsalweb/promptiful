@@ -116,6 +116,9 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Herramienta en vivo en la landing:** nueva sección debajo del Hero (*«Pruébalo tú mismo»*) que integra `<promptiful-tool show-logo="false" show-history="false" show-topbar="false" limit="5"></promptiful-tool>`, permitiendo al usuario probar la generación completa directamente en la propia portada.
 - **Límite de 5 consultas en la landing con cuota compartida:** el componente en la landing restringe el uso a 5 consultas locales. Al agotarlas, muestra un aviso invitando a acceder a `/app` para seguir consumiendo el resto de las consultas gratuitas globales.
 - **Guardado transparente de historial:** los prompts generados desde la landing se almacenan en la base de datos asociados al visitante, de modo que quedan disponibles en el historial si el usuario accede a `/app`.
+- **Transición y feedback visual mejorados:** las preguntas se mantienen visibles pero inhabilitadas (`.panel-busy`) mientras se genera el prompt para evitar saltos bruscos en el diseño, seguido de un desplazamiento suave (*smooth scroll*) al panel de resultado cuando el prompt está listo.
+- **Corrección de ámbito léxico:** uso de una referencia fija `host` dentro del Custom Element para asegurar el acceso a propiedades y métodos desde cualquier callback asíncrono sin depender de `this`.
+
 
 
 
