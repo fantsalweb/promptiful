@@ -204,7 +204,8 @@ $limit       = $limit ?? null;
   }
   promptiful-tool .q-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
   promptiful-tool .question { margin-bottom: 20px; }
-  promptiful-tool .question label.q-main-label { display: block; font-size: 14px; margin-bottom: 8px; line-height: 1.4; }
+  promptiful-tool .question label.q-main-label { display: block; font-size: 14px; margin-bottom: 4px; line-height: 1.4; }
+  promptiful-tool .q-type-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
   promptiful-tool .question input[type="text"] {
     width: 100%; font: 15px Roboto, Arial, sans-serif; color: var(--text); background: var(--surface);
     border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; box-sizing: border-box;
@@ -903,6 +904,11 @@ if (!customElements.get('promptiful-tool')) {
           wrap.append(mainLabel);
 
           if ((q.tipo === 'unica' || q.tipo === 'multiple') && q.opciones.length > 0) {
+            const typeHint = document.createElement('small');
+            typeHint.className = 'q-type-hint';
+            typeHint.textContent = q.tipo === 'unica' ? 'Elige una opción' : 'Puedes elegir varias opciones';
+            wrap.append(typeHint);
+
             const optContainer = document.createElement('div');
             optContainer.className = `q-options q-tipo-${q.tipo}`;
             const groupName = `q_opt_${i}`;
