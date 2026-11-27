@@ -1212,10 +1212,25 @@
   function assemble(p, tipo = currentCategory) {
     const cat = CATEGORIES[tipo] || CATEGORIES[p.tipo_salida] || CATEGORIES.texto;
     const parts = [];
+    const usedKeys = new Set(['tipo_salida', 'necesita_fuentes', 'categoria']);
+
+    // 1. Añadimos primero los campos oficiales de esta categoría
     cat.sections.forEach(([key, title]) => {
       const val = (p[key] || '').trim();
       if (val) {
         parts.push(`## ${title}\n${val}`);
+        usedKeys.add(key);
+      }
+    });
+
+    // 2. Añadimos cualquier otro campo que haya devuelto el modelo (sin descartar nada)
+    Object.entries(p).forEach(([key, val]) => {
+      if (usedKeys.has(key)) return;
+      const str = typeof val === 'string' ? val.trim() : (Array.isArray(val) ? val.join('\n- ') : '');
+      if (str) {
+        const title = ALL_SECTION_TITLES[key] || (key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' '));
+        parts.push(`## ${title}\n${str}`);
+        usedKeys.add(key);
       }
     });
 

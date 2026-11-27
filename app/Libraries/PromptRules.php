@@ -147,7 +147,7 @@ final class PromptRules
         }
 
         $catInstruction = $forced !== null
-            ? "ATENCIÓN - CATEGORÍA FIJADA POR EL USUARIO: Debes trabajar obligatoriamente en la categoría \"{$forced}\" y usar sus parámetros específicos."
+            ? "ATENCIÓN - CATEGORÍA FIJADA POR EL USUARIO: Debes trabajar obligatoriamente en la categoría \"{$forced}\" y usar exclusivamente sus parámetros específicos:\n" . implode(', ', array_keys(self::CATEGORIES[$forced]['fields']))
             : "PASO 1: DETECTA LA CATEGORÍA. Analiza la petición del usuario y determina cuál de las siguientes 7 categorías es la adecuada:\n{$categoriesDesc}";
 
         $system = <<<SYS
@@ -170,7 +170,7 @@ A) Si necesitas más información:
   "intro": "frase breve y amable explicando qué necesitamos afinar",
   "questions": [
     {
-      "apartado": "nombre_parametro_de_esta_categoria",
+      "apartado": "nombre_exacto_del_parametro_de_esta_categoria",
       "pregunta": "¿Pregunta clara y directa?",
       "tipo": "unica | multiple | abierta",
       "opciones": ["Opción A", "Opción B", "Opción C"]
@@ -180,24 +180,24 @@ A) Si necesitas más información:
 
 Reglas para las preguntas:
 - "categoria": la categoría elegida (una de las 7).
-- "apartado": debe coincidir exactamente con uno de los parámetros de la categoría.
+- "apartado": debe coincidir exactamente con uno de los nombres de los parámetros de la categoría.
 - "pregunta": texto directo y amable. ¡NO pongas las opciones entre paréntesis en la pregunta!
-- "tipo": "unica" (selección de una sola opción / radio), "multiple" (selección múltiple / checkboxes), o "abierta" (texto libre sin opciones, como nombres de marcas o URLs).
+- "tipo": "unica" (selección de una sola opción / radio), "multiple" (selección múltiple / checkboxes), o "abierta" (texto libre sin opciones).
 - "opciones": array de 2 a 5 opciones breves y útiles para "unica" o "multiple"; array vacío [] si es "abierta".
 
 B) Prompt final:
+Debes usar obligatoriamente como claves del objeto "prompt" las claves exactas de los parámetros de la categoría detectada. NO uses otros nombres de clave.
 {
   "type": "final",
   "categoria": "texto | imagen | video | audio | datos | codigo | proyecto",
   "prompt": {
-    "parametro_1": "contenido para parametro 1...",
-    "parametro_2": "contenido para parametro 2...",
-    ...
+    "clave_del_parametro_1": "contenido redactado con detalle...",
+    "clave_del_parametro_2": "contenido redactado con detalle..."
   }
 }
 
 REGLAS PARA EL PROMPT FINAL:
-- Rellena cada uno de los parámetros correspondientes a la categoría detectada.
+- Debes incluir TODOS los parámetros correspondientes a la categoría seleccionada con contenido completo y profesional.
 - Para "imagen" y "video": incluye obligatoriamente el parámetro "prompt_continuo", que es el prompt redactado de forma continua y fluida (con parámetros como relación de aspecto o estilo) listo para copiar y pegar directamente en generadores como Midjourney, Flux, Veo o Runway.
 - Para "texto", "datos", "codigo" y "proyecto": redacta cada parámetro con máxima claridad profesional para que la IA de destino entregue el resultado completo.
 - Responde siempre en el mismo idioma del usuario.
@@ -327,6 +327,54 @@ SYS;
             $p   = $out['prompt'];
             $res = [];
 
+            // Mapeo inteligente de sinónimos comunes para asegurar coincidencia con los parámetros oficiales
+            $synonyms = [
+                'tono'              => 'tono_estilo',
+                'estilo'            => 'tono_estilo',
+                'estructura'        => 'estructura_formato',
+                'formato'           => 'estructura_formato',
+                'longitud'          => 'estructura_formato',
+                'publico_objetivo'  => 'publico_lector',
+                'audiencia'         => 'publico_lector',
+                'ejemplo'           => 'ejemplos',
+                'ejemplo_contenido' => 'ejemplos',
+                'llamada_accion'    => 'instruccion_directa',
+                'orden_final'       => 'instruccion_directa',
+                'objetivo'          => 'objetivo_principal',
+                'accion'            => 'accion_movimiento',
+                'movimiento'        => 'accion_movimiento',
+                'camara'            => 'movimiento_camara',
+                'duracion'          => 'duracion_ritmo',
+                'ritmo'             => 'duracion_ritmo',
+                'sujeto'            => 'sujeto_principal',
+                'ratio'             => 'aspect_ratio',
+                'dimensiones'       => 'aspect_ratio',
+                'negativo'          => 'negative_prompt',
+                'esquema'           => 'esquema_columnas',
+                'columnas'          => 'esquema_columnas',
+                'analisis'          => 'objetivo_analisis',
+                'salida'            => 'formato_salida',
+                'validacion'        => 'reglas_validacion',
+                'lenguaje'          => 'lenguaje_version',
+                'entorno'           => 'contexto_entorno',
+                'entrada'           => 'entrada_esperada',
+                'requisitos'        => 'logica_requisitos',
+                'errores'           => 'manejo_errores',
+                'rendimiento'       => 'restricciones_rendimiento',
+                'pruebas'           => 'casos_prueba',
+                'vision'            => 'vision_producto',
+                'arquitectura'      => 'arquitectura_ui',
+                'diseno'            => 'design_system',
+                'funcionalidades'   => 'funcionalidades_clave',
+                'flujo'             => 'flujo_usuario',
+                'backend'           => 'preparacion_backend',
+            ];
+            foreach ($synonyms as $syn => $target) {
+                if (isset($p[$syn]) && ! isset($p[$target])) {
+                    $p[$target] = $p[$syn];
+                }
+            }
+
             // Extraemos los campos correspondientes a la categoría
             $expectedFields = array_keys(self::CATEGORIES[$cat]['fields']);
             foreach ($expectedFields as $f) {
@@ -344,10 +392,10 @@ SYS;
                 }
             }
 
-            // También preservar cualquier otro campo devuelto por el modelo
+            // También preservar cualquier otro campo devuelto por el modelo (sin descartar nada)
             foreach ($p as $k => $v) {
-                if (! isset($res[$k]) && is_string($k) && (is_string($v) || is_numeric($v))) {
-                    $res[$k] = (string) $v;
+                if (! isset($res[$k]) && is_string($k) && (is_string($v) || is_numeric($v) || is_array($v))) {
+                    $res[$k] = is_array($v) ? '- ' . implode("\n- ", array_map(static fn ($x) => is_scalar($x) ? (string) $x : '', $v)) : (string) $v;
                 }
             }
 
