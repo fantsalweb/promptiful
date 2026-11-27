@@ -227,7 +227,7 @@
       <a href="#ejemplos">Ejemplos</a>
       <a href="#faq">Preguntas</a>
     </nav>
-    <a class="btn btn-primary" href="<?= esc($appUrl, 'attr') ?>">Probar ahora</a>
+    <a class="btn btn-primary" href="#probar">Probar ahora</a>
   </div>
 </header>
 
@@ -263,7 +263,7 @@
   </section>
 
   <!-- HERRAMIENTA EN VIVO -->
-  <section class="section" id="probar">
+  <section class="section alt" id="probar">
     <div class="container">
       <div class="section-head c-blue">
         <span class="kicker">Pruébalo tú mismo</span>
@@ -283,7 +283,7 @@
   </section>
 
   <!-- QUÉ INCLUYE -->
-  <section class="section alt" id="incluye">
+  <section class="section" id="incluye">
     <div class="container">
       <div class="section-head c-blue">
         <span class="kicker">Qué incluye</span>
@@ -326,7 +326,7 @@
   </section>
 
   <!-- CÓMO FUNCIONA -->
-  <section class="section" id="como">
+  <section class="section alt" id="como">
     <div class="container">
       <div class="section-head c-red">
         <span class="kicker">Cómo funciona</span>
@@ -359,7 +359,7 @@
   </section>
 
   <!-- ANATOMÍA -->
-  <section class="section alt" id="anatomia">
+  <section class="section" id="anatomia">
     <div class="container">
       <div class="section-head c-yellow">
         <span class="kicker">Anatomía de un prompt</span>
@@ -381,7 +381,7 @@
   </section>
 
   <!-- EJEMPLOS -->
-  <section class="section" id="ejemplos">
+  <section class="section alt" id="ejemplos">
     <div class="container">
       <div class="section-head c-green">
         <span class="kicker">Ejemplos</span>
@@ -419,7 +419,7 @@
   </section>
 
   <!-- FAQ -->
-  <section class="section alt" id="faq">
+  <section class="section" id="faq">
     <div class="container">
       <div class="section-head c-blue">
         <span class="kicker">Preguntas frecuentes</span>
@@ -451,13 +451,13 @@
   </section>
 
   <!-- CTA FINAL -->
-  <section class="section">
+  <section class="section alt">
     <div class="container">
       <div class="cta">
         <div class="strip" aria-hidden="true"></div>
         <h2>Prueba Promptiful ahora</h2>
         <p>Escribe una idea y mira cómo se convierte en un prompt profesional en menos de un minuto.</p>
-        <a class="btn btn-primary btn-lg" href="<?= esc($appUrl, 'attr') ?>">Probar Promptiful</a>
+        <a class="btn btn-primary btn-lg" href="#probar">Probar Promptiful</a>
       </div>
     </div>
   </section>
@@ -477,7 +477,7 @@
         <a href="#anatomia">Anatomía</a>
         <a href="#ejemplos">Ejemplos</a>
         <a href="#faq">Preguntas</a>
-        <a href="<?= esc($appUrl, 'attr') ?>">Probar ahora</a>
+        <a href="#probar">Probar ahora</a>
       </nav>
     </div>
     <div class="legal">
