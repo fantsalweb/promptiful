@@ -542,20 +542,21 @@ $limit       = $limit ?? null;
 if (!customElements.get('promptiful-tool')) {
   class PromptifulTool extends HTMLElement {
     connectedCallback() {
-      if (this._initialized) return;
-      this._initialized = true;
+      const host = this;
+      if (host._initialized) return;
+      host._initialized = true;
 
       const PF = window.PF || {};
       const API_URL = PF.api;
       const appUrl = PF.appUrl || '/app';
 
-      const showLogo = this.getAttribute('show-logo') !== 'false';
-      const showHistory = this.getAttribute('show-history') !== 'false';
-      const showTopbar = this.getAttribute('show-topbar') !== 'false';
-      const limitAttr = this.getAttribute('limit');
+      const showLogo = host.getAttribute('show-logo') !== 'false';
+      const showHistory = host.getAttribute('show-history') !== 'false';
+      const showTopbar = host.getAttribute('show-topbar') !== 'false';
+      const limitAttr = host.getAttribute('limit');
       const viewLimit = limitAttr ? parseInt(limitAttr, 10) : null;
 
-      const $ = id => this.querySelector('#' + id);
+      const $ = id => host.querySelector('#' + id);
       const el = {
         topbar: $('topbar'),
         sidebar: $('sidebar'),
@@ -809,7 +810,7 @@ if (!customElements.get('promptiful-tool')) {
         show(el.qPanel, false); show(el.rPanel, false); show(el.hint, true);
         showError(''); setBusy(false);
         document.body.classList.remove('has-output');
-        this.classList.remove('has-output');
+        host.classList.remove('has-output');
         el.basic.focus();
       }
 
@@ -843,7 +844,7 @@ if (!customElements.get('promptiful-tool')) {
       function handleResponse(data) {
         show(el.hint, false);
         document.body.classList.add('has-output');
-        this.classList.add('has-output');
+        host.classList.add('has-output');
         if (data.categoria && CATEGORIES[data.categoria]) {
           currentCategory = data.categoria;
           updateCategoryUI();
@@ -1001,7 +1002,7 @@ if (!customElements.get('promptiful-tool')) {
               ansText = selectedOps.join(', ');
             }
           } else {
-            ansText = (this.querySelector('#q' + i)?.value || '').trim();
+            ansText = (host.querySelector('#q' + i)?.value || '').trim();
           }
           return `${i + 1}. ${SECTION_TITLE[q.apartado] ? '[' + SECTION_TITLE[q.apartado] + '] ' : ''}${q.pregunta}\n   Respuesta: ${ansText || '(sin respuesta, decide tú lo más razonable)'}`;
         });
@@ -1256,14 +1257,14 @@ if (!customElements.get('promptiful-tool')) {
 
       el.form.addEventListener('submit', e => { e.preventDefault(); start(); });
       el.improve.addEventListener('click', start);
-      el.reset.addEventListener('click', () => resetAll.call(this));
+      el.reset.addEventListener('click', resetAll);
       el.basic.addEventListener('input', autoGrow);
 
       if (el.brand) {
         el.brand.addEventListener('click', e => {
           if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
-          resetAll.call(this);
+          resetAll();
           window.scrollTo(0, 0);
         });
       }
