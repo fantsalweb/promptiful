@@ -100,3 +100,13 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - Salvaguardas al empezar: si existe `.env.e2e-backup` o los puertos están ocupados, se niega a arrancar con un mensaje claro en lugar de pisar tu configuración.
 - Se silencia el aviso esperado de jsdom «navegación no implementada» al enviar la barra de la landing.
 
+## Hito 15 · Especialización por 7 categorías, preguntas interactivas y selector manual
+
+- **7 categorías de prompts especializadas:** el sistema amplía su alcance a `texto`, `imagen`, `video`, `audio`, `datos`, `codigo` y `proyecto` (para constructores de software e interfaces como v0, Google Stitch o Antigravity). Cada categoría cuenta con su propia plantilla de apartados específicos y reglas de prompt engineering dedicadas en `PromptRules.php`.
+- **Preguntas interactivas con opciones (radio / checkbox):** el modelo puede formular preguntas con opciones predeterminadas de selección única (`unica`) o múltiple (`multiple`), incluyendo un campo de respuesta personalizada («+ Otra respuesta...»). Si la pregunta lo requiere, mantiene el formato de campo de texto libre tradicional.
+- **Selector manual de categoría:** la cabecera del panel de preguntas incluye un selector desplegable con icono y etiqueta que muestra la categoría activa detectada. El usuario puede modificarla si no coincide con su intención; al cambiarla, el sistema solicita de nuevo las preguntas adaptadas específicamente a la nueva categoría elegida.
+- **Detección automática robusta:** directivas prioritarias en el prompt de sistema para clasificar adecuadamente las peticiones iniciales por palabras clave (imágenes, audios, código, etc.), y corrección en el cliente (`tool.php`) para no forzar la categoría `'texto'` por omisión en la primera petición.
+- **Normalización tolerante y ensamblado no destructivo:** mapeo automático de sinónimos para claves abreviadas que el modelo pueda devolver (`tono` por `tono_estilo`, `instrucciones` por `instrucciones_tecnicas`, etc.) y ensamblado garantizado en el cliente que preserva cualquier sección adicional devuelta por la IA sin descartar contenido.
+- **Extracción limpia de JSON:** soporte para decodificar respuestas que vengan envueltas en bloques de código markdown o con texto introductorio antes del bloque JSON.
+
+
