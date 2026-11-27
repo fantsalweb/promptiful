@@ -162,6 +162,19 @@
   .anat .num { width: 40px; height: 40px; margin: 0; font-size: 20px; }
   .anat h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 17px; }
   .anat p { margin: 0; font-size: 14px; color: var(--muted); }
+  .anat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .anat-tab {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); font: 500 14px Roboto, Arial, sans-serif; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .anat-tab:hover { border-color: var(--blue); background: var(--chip); }
+  .anat-tab.active {
+    background: var(--blue); border-color: var(--blue); color: #fff;
+    box-shadow: 0 2px 6px rgba(66,133,244,.25);
+  }
+  .anat-sub { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
   .badge { padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; font: 500 12px Roboto, Arial, sans-serif; color: var(--muted); }
   .badge.req { color: var(--text); background: color-mix(in srgb, var(--blue) 14%, transparent); border-color: color-mix(in srgb, var(--blue) 40%, transparent); }
 
@@ -288,38 +301,38 @@
       <div class="section-head c-blue">
         <span class="kicker">Qué incluye</span>
         <h2>Todo lo que necesitas para pedirle bien las cosas a una IA</h2>
-        <p>Promptiful se ocupa de la parte difícil: saber qué información falta y cómo estructurarla.</p>
+        <p>Promptiful detecta qué quieres crear, adapta su estructura y se ocupa de la parte técnica.</p>
       </div>
       <div class="grid grid-3">
         <article class="card accent c-blue">
           <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg></div>
-          <h3>Preguntas inteligentes</h3>
-          <p>Detecta lo que falta en tu idea y te hace unas pocas preguntas cortas, en lenguaje cotidiano. Puedes omitirlas cuando quieras.</p>
+          <h3>Preguntas interactivas con chips</h3>
+          <p>Detecta lo que falta en tu idea y te presenta opciones rápidas en un clic (selección única o múltiple) o texto libre. Puedes omitirlas cuando quieras.</p>
         </article>
         <article class="card accent c-red">
           <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h4v-4H3v4zm0 5h4v-4H3v4zM3 9h4V5H3v4zm5 5h13v-4H8v4zm0 5h13v-4H8v4zM8 5v4h13V5H8z"/></svg></div>
-          <h3>Prompt bien estructurado</h3>
-          <p>Rol, contexto, tema, formato, tono, ejemplo, restricciones, indicadores de éxito e instrucción de ejecución.</p>
+          <h3>7 categorías especializadas</h3>
+          <p>No solo redacta texto: adapta los apartados del prompt automáticamente para Texto, Imagen, Vídeo, Audio, Datos/SQL, Código o Proyecto/App.</p>
         </article>
         <article class="card accent c-yellow">
           <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div>
           <h3>Editable a tu medida</h3>
-          <p>El resultado aparece en un cuadro de texto: cámbialo, añade lo que quieras y cópialo con un clic.</p>
+          <p>El resultado aparece en un cuadro de texto estructurado: cámbialo, añade lo que quieras y cópialo al portapapeles con un clic.</p>
         </article>
         <article class="card accent c-green">
           <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></div>
-          <h3>A tu IA favorita</h3>
-          <p>Enlaces a ChatGPT, Claude, Gemini, Copilot, Grok, Perplexity y más. Copia el prompt y ábrelo donde prefieras.</p>
+          <h3>Recomendador de IA experto</h3>
+          <p>Prioriza las mejores IAs para tu categoría (ChatGPT, Claude, Gemini, Midjourney, FLUX, Runway, Suno, Cursor, v0...) y abre la consulta lista.</p>
         </article>
         <article class="card accent c-blue">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>
-          <h3>Pensado también para imágenes</h3>
-          <p>Si pides un cartel o una ilustración, el prompt ordena generar la imagen en lugar de limitarse a describirla.</p>
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+          <h3>Selector manual de categoría</h3>
+          <p>¿Prefieres otro enfoque? Cambia la categoría desde el desplegable superior en cualquier momento y las preguntas se recargarán al instante.</p>
         </article>
         <article class="card accent c-red">
           <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></div>
-          <h3>Historial y favoritos</h3>
-          <p>Tus prompts se guardan para que los vuelvas a abrir, los busques, los renombres o los marques como favoritos.</p>
+          <h3>Historial sincronizado</h3>
+          <p>Los prompts que creas aquí se guardan en tu sesión para volver a abrirlos, buscarlos o marcarlos como favoritos en la herramienta completa.</p>
         </article>
       </div>
     </div>
@@ -337,22 +350,22 @@
         <li class="card c-blue">
           <span class="num">1</span>
           <h3>Escribe tu idea</h3>
-          <p>Cuéntalo como se te ocurra: «créame un post para mi blog sobre viajes por América».</p>
+          <p>Cuéntalo como se te ocurra: «quiero una imagen para Black Friday» o «una función para validar un email».</p>
         </li>
         <li class="card c-red">
           <span class="num">2</span>
-          <h3>Responde unas preguntas</h3>
-          <p>Promptiful pregunta solo lo que marca la diferencia: público, estilo, formato, datos clave.</p>
+          <h3>Elige y responde</h3>
+          <p>Promptiful detecta la categoría (puedes cambiarla si quieres) y te hace preguntas rápidas con chips en un clic.</p>
         </li>
         <li class="card c-yellow">
           <span class="num">3</span>
           <h3>Revisa y edita</h3>
-          <p>Recibes el prompt completo en un cuadro de texto, listo para ajustar a tu gusto.</p>
+          <p>Recibes el prompt completo adaptado a los parámetros técnicos de tu categoría, listo para ajustar a tu gusto.</p>
         </li>
         <li class="card c-green">
           <span class="num">4</span>
           <h3>Úsalo en tu IA</h3>
-          <p>Cópialo y ábrelo en ChatGPT, Claude, Gemini o la IA que prefieras.</p>
+          <p>Cópialo y ábrelo en la IA más recomendada para esa tarea con un solo clic.</p>
         </li>
       </ol>
     </div>
@@ -363,19 +376,29 @@
     <div class="container">
       <div class="section-head c-yellow">
         <span class="kicker">Anatomía de un prompt</span>
-        <h2>Nueve apartados, cuatro imprescindibles</h2>
-        <p>Rol, contexto, tema e instrucción de ejecución son la base. El resto afina el resultado cuando lo necesitas.</p>
+        <h2>Cada categoría tiene su propia estructura profesional</h2>
+        <p>Elige una categoría para explorar los apartados técnicos que Promptiful construye en cada caso.</p>
       </div>
-      <ol class="anat">
-        <li class="c-blue"><span class="num">1</span><div><h3>Rol <span class="badge req">Obligatorio</span></h3><p>Quién quieres que sea la IA: su especialidad y su experiencia.</p></div></li>
-        <li class="c-red"><span class="num">2</span><div><h3>Contexto <span class="badge req">Obligatorio</span></h3><p>La situación, el público al que va dirigido y el objetivo.</p></div></li>
-        <li class="c-yellow"><span class="num">3</span><div><h3>Tema <span class="badge req">Obligatorio</span></h3><p>Qué hay que producir exactamente y con qué alcance.</p></div></li>
-        <li class="c-green"><span class="num">4</span><div><h3>Formato <span class="badge">Opcional</span></h3><p>Estructura, extensión y secciones del resultado.</p></div></li>
-        <li class="c-blue"><span class="num">5</span><div><h3>Tono <span class="badge">Opcional</span></h3><p>La voz y el estilo con los que debe expresarse.</p></div></li>
-        <li class="c-red"><span class="num">6</span><div><h3>Ejemplo <span class="badge">Opcional</span></h3><p>Una muestra breve de lo que esperas obtener.</p></div></li>
-        <li class="c-yellow"><span class="num">7</span><div><h3>Restricciones <span class="badge">Opcional</span></h3><p>Lo que debe evitar o respetar.</p></div></li>
-        <li class="c-green"><span class="num">8</span><div><h3>Indicadores de éxito <span class="badge">Opcional</span></h3><p>Cómo saber que el resultado es bueno.</p></div></li>
-        <li class="c-blue"><span class="num">9</span><div><h3>Instrucción de ejecución <span class="badge req">Obligatorio</span></h3><p>La orden final que fija qué debe entregar: el producto terminado, no una descripción.</p></div></li>
+      <div class="anat-tabs" id="anatTabs" role="tablist" aria-label="Categorías de prompts">
+        <button type="button" class="anat-tab active" data-cat="texto" role="tab" aria-selected="true">📝 Texto</button>
+        <button type="button" class="anat-tab" data-cat="imagen" role="tab" aria-selected="false">🎨 Imagen</button>
+        <button type="button" class="anat-tab" data-cat="video" role="tab" aria-selected="false">🎬 Vídeo</button>
+        <button type="button" class="anat-tab" data-cat="audio" role="tab" aria-selected="false">🎵 Audio / Música</button>
+        <button type="button" class="anat-tab" data-cat="datos" role="tab" aria-selected="false">📊 Datos / SQL</button>
+        <button type="button" class="anat-tab" data-cat="codigo" role="tab" aria-selected="false">💻 Código</button>
+        <button type="button" class="anat-tab" data-cat="proyecto" role="tab" aria-selected="false">🚀 Proyecto / App</button>
+      </div>
+      <p class="anat-sub" id="anatSub">IAs recomendadas: ChatGPT, Claude, Gemini</p>
+      <ol class="anat" id="anatList">
+        <li class="c-blue"><span class="num">1</span><div><h3>Rol / Persona <span class="badge req">Clave</span></h3><p>Quién quieres que sea la IA: su especialidad y experiencia.</p></div></li>
+        <li class="c-red"><span class="num">2</span><div><h3>Contexto <span class="badge req">Clave</span></h3><p>La situación, el público al que va dirigido y el objetivo.</p></div></li>
+        <li class="c-yellow"><span class="num">3</span><div><h3>Tema / Objetivo <span class="badge req">Clave</span></h3><p>Qué hay que producir exactamente y con qué alcance.</p></div></li>
+        <li class="c-green"><span class="num">4</span><div><h3>Formato de salida <span class="badge">Afinado</span></h3><p>Estructura, extensión y secciones del resultado.</p></div></li>
+        <li class="c-blue"><span class="num">5</span><div><h3>Tono y estilo <span class="badge">Afinado</span></h3><p>La voz y el estilo con los que debe expresarse.</p></div></li>
+        <li class="c-red"><span class="num">6</span><div><h3>Ejemplo de referencia <span class="badge">Afinado</span></h3><p>Una muestra breve de lo que esperas obtener.</p></div></li>
+        <li class="c-yellow"><span class="num">7</span><div><h3>Restricciones <span class="badge">Afinado</span></h3><p>Lo que debe evitar o respetar estrictamente.</p></div></li>
+        <li class="c-green"><span class="num">8</span><div><h3>Indicadores de éxito <span class="badge">Afinado</span></h3><p>Cómo saber que el resultado es realmente bueno.</p></div></li>
+        <li class="c-blue"><span class="num">9</span><div><h3>Instrucción de ejecución <span class="badge req">Clave</span></h3><p>La orden final que fija qué debe entregar: el producto terminado.</p></div></li>
       </ol>
     </div>
   </section>
@@ -386,35 +409,47 @@
       <div class="section-head c-green">
         <span class="kicker">Ejemplos</span>
         <h2>Del «hazme algo» al prompt que da resultados</h2>
-        <p>Cuatro ideas sencillas y un extracto de lo que Promptiful prepara para cada una.</p>
+        <p>Ideas sencillas convertidas en prompts especializados para distintas categorías.</p>
       </div>
       <div class="grid grid-2">
         <article class="card c-blue">
-          <div class="ex-head"><span class="tag">Texto</span></div>
+          <div class="ex-head"><span class="tag">📝 Texto</span></div>
           <p class="quote">«Créame un post para mi blog sobre viajes por América»</p>
           <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt">Actúa como una periodista de viajes con 10 años de experiencia en Latinoamérica. El post es para un blog de viajes low cost cuyos lectores preparan su primer viaje a América. Escribe un post sobre las 5 mejores rutas para recorrer América del Sur en un mes… Escribe directamente el post completo, listo para publicar.</p>
+          <p class="excerpt"><strong>Rol:</strong> Periodista de viajes con 10 años de experiencia en Latinoamérica. <strong>Contexto:</strong> Blog low cost para jóvenes que preparan su primer viaje. <strong>Tema:</strong> Las 5 mejores rutas de un mes por América del Sur. <strong>Instrucción:</strong> Escribe el post completo, listo para publicar.</p>
         </article>
         <article class="card c-red">
-          <div class="ex-head"><span class="tag">Imagen</span></div>
-          <p class="quote">«Hazme un cartel para un concierto»</p>
+          <div class="ex-head"><span class="tag">🎨 Imagen</span></div>
+          <p class="quote">«Quiero una imagen sobre el descuento que voy a dar en Black Friday»</p>
           <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt">Genera una imagen de un cartel de concierto de rock con estética vintage, en formato cuadrado 1:1 y vertical A3. Incluye los textos indicados y usa [fecha por confirmar] si falta el dato… No te limites a describir el diseño: genera la imagen final.</p>
+          <p class="excerpt"><strong>Sujeto:</strong> Escena minimalista de producto con etiqueta "BLACK FRIDAY -40%". <strong>Estilo:</strong> Fotografía publicitaria de estudio, fondo oscuro mate. <strong>Iluminación:</strong> Luz de contorno cálida dorada. <strong>Parámetros:</strong> 16:9, fotorrealista, sin marcas de agua.</p>
         </article>
         <article class="card c-yellow">
-          <div class="ex-head"><span class="tag">Datos</span></div>
-          <p class="quote">«Compárame tres herramientas de email marketing»</p>
+          <div class="ex-head"><span class="tag">🎬 Vídeo</span></div>
+          <p class="quote">«Un vídeo corto de un dron sobrevolando montañas al amanecer»</p>
           <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt">Actúa como consultor de marketing digital. Compara tres herramientas de email marketing para una pyme y entrega una tabla con funciones, ventajas e inconvenientes… No inventes precios: indica qué datos conviene verificar.</p>
+          <p class="excerpt"><strong>Escena:</strong> Picos nevados emergiendo entre nubes bajas al alba. <strong>Movimiento de cámara:</strong> Travelling aéreo fluido hacia adelante con ligero ascenso. <strong>Iluminación:</strong> Hora dorada cálida. <strong>Parámetros:</strong> 5 segundos, 24fps, calidad cinematográfica 4K.</p>
         </article>
         <article class="card c-green">
-          <div class="ex-head"><span class="tag">Código</span></div>
+          <div class="ex-head"><span class="tag">🎵 Audio / Música</span></div>
+          <p class="quote">«Una canción lo-fi relajante para estudiar con lluvia de fondo»</p>
+          <p class="excerpt-label">Prompt generado (extracto)</p>
+          <p class="excerpt"><strong>Género:</strong> Lo-fi hip hop instrumental ambiental. <strong>Instrumentación:</strong> Piano eléctrico Rhodes cálido, batería suave con textura de vinilo y lluvia sutil. <strong>Tempo:</strong> 75 BPM relajado, progresión repetitiva sin voz.</p>
+        </article>
+        <article class="card c-blue">
+          <div class="ex-head"><span class="tag">💻 Código</span></div>
           <p class="quote">«Una función para validar un email»</p>
           <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt">Actúa como desarrollador PHP senior. Escribe una función que valide direcciones de email y explica sus casos límite. Evita dependencias externas… Entrega el código completo y funcional, con breves instrucciones de uso.</p>
+          <p class="excerpt"><strong>Stack:</strong> PHP 8.2 sin dependencias externas. <strong>Objetivo:</strong> Validar sintaxis RFC, longitud máxima y verificación opcional de registro MX. <strong>Casos borde y pruebas:</strong> Subdominios, caracteres Unicode e instrucciones de test unitario.</p>
+        </article>
+        <article class="card c-red">
+          <div class="ex-head"><span class="tag">🚀 Proyecto / App</span></div>
+          <p class="quote">«Una app web de gestión de tareas para equipos pequeños»</p>
+          <p class="excerpt-label">Prompt generado (extracto)</p>
+          <p class="excerpt"><strong>Visión:</strong> Tablero Kanban ágil para equipos de 3-10 personas. <strong>Stack:</strong> React, Tailwind CSS y estado local persistente. <strong>Componentes clave:</strong> Barra lateral, tarjetas arrastrables, modal de detalle y filtros por prioridad.</p>
         </article>
       </div>
-      <p class="note">Ejemplos ilustrativos y abreviados: el prompt real incluye los nueve apartados y se adapta a tus respuestas.</p>
+      <p class="note">Ejemplos ilustrativos y abreviados: el prompt real incluye todos los apartados específicos de la categoría elegida y se adapta a tus respuestas.</p>
     </div>
   </section>
 
@@ -428,23 +463,27 @@
       <div class="faq">
         <details class="c-blue">
           <summary>¿Necesito saber de prompt engineering?</summary>
-          <p>No. Escribes tu idea con tus palabras y Promptiful se encarga de estructurarla. Si tienes curiosidad, la herramienta incluye una pequeña guía que explica cada apartado.</p>
+          <p>No. Escribes tu idea con tus palabras, respondes a las opciones que te propone Promptiful y recibes la estructura técnica lista para usar.</p>
         </details>
         <details class="c-red">
           <summary>¿Con qué IAs puedo usar el prompt?</summary>
-          <p>Con cualquiera, porque el resultado es texto. Hay enlaces para abrir las principales IAs. En algunas el prompt llega ya escrito y en otras solo tienes que pegarlo, pues el prompt se copia automáticamente al portapapeles.</p>
+          <p>Con cualquiera. Además, Promptiful detecta qué quieres crear y te recomienda las mejores herramientas según la categoría: ChatGPT, Claude o Gemini para texto y datos; Midjourney o FLUX para imagen; Runway para vídeo; Suno para audio; y Cursor o v0 para código y proyectos.</p>
         </details>
         <details class="c-yellow">
-          <summary>¿Se guardan mis prompts?</summary>
-          <p>Sí: el historial se guarda en el servidor asociado a tu navegador, sin necesidad de cuenta. Puedes borrar entradas sueltas o todo el historial cuando quieras. Si borras las cookies del navegador, no podrás recuperarlo.</p>
+          <summary>¿Puedo cambiar la categoría si la IA elige otra?</summary>
+          <p>Sí. En la cabecera del panel de preguntas tienes un selector desplegable para cambiar entre las 7 categorías en cualquier momento y recargar las preguntas adaptadas.</p>
         </details>
         <details class="c-green">
-          <summary>¿Quién genera las preguntas y el prompt?</summary>
-          <p>Un modelo de IA a través de la API de DeepSeek. Por eso tu texto se envía a ese servicio: evita incluir datos personales o confidenciales en tus ideas.</p>
+          <summary>¿Cuántas pruebas gratuitas tengo?</summary>
+          <p>Puedes generar hasta <strong>5 prompts directamente desde esta portada</strong> sin registro. Si quieres seguir probando hasta completar tu cuota gratuita (15 consultas) o ver tu historial, puedes abrir la <a href="<?= esc($appUrl, 'attr') ?>">herramienta completa</a>.</p>
         </details>
         <details class="c-blue">
-          <summary>¿Habrá cuentas de usuario?</summary>
-          <p>Es la siguiente fase del proyecto. Ahora mismo Promptiful se puede probar directamente, sin registro.</p>
+          <summary>¿Se guardan mis prompts?</summary>
+          <p>Sí: incluso los que generas desde aquí se guardan en el servidor asociados a tu navegador para que los encuentres al abrir la herramienta completa, donde podrás buscarlos, renombrarlos o marcarlos como favoritos.</p>
+        </details>
+        <details class="c-red">
+          <summary>¿Quién genera las preguntas y el prompt?</summary>
+          <p>Un modelo de IA a través de la API de DeepSeek. Por eso tu texto se envía a ese servicio: evita incluir datos personales o confidenciales en tus ideas.</p>
         </details>
       </div>
     </div>
@@ -489,6 +528,143 @@
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  (function () {
+    const ANAT_DATA = {
+      texto: {
+        tools: 'ChatGPT, Claude, Gemini',
+        items: [
+          ['Rol / Persona', 'Quién quieres que sea la IA: su especialidad y experiencia.', true],
+          ['Contexto', 'La situación, el público al que va dirigido y el objetivo.', true],
+          ['Tema / Objetivo', 'Qué hay que producir exactamente y con qué alcance.', true],
+          ['Formato de salida', 'Estructura, extensión y secciones del resultado.', false],
+          ['Tono y estilo', 'La voz y el estilo con los que debe expresarse.', false],
+          ['Ejemplo de referencia', 'Una muestra breve de lo que esperas obtener.', false],
+          ['Restricciones', 'Lo que debe evitar o respetar estrictamente.', false],
+          ['Indicadores de éxito', 'Cómo saber que el resultado es realmente bueno.', false],
+          ['Instrucción de ejecución', 'La orden final que fija qué debe entregar: el producto terminado.', true],
+        ],
+      },
+      imagen: {
+        tools: 'Midjourney, FLUX, DALL-E, Firefly',
+        items: [
+          ['Sujeto principal', 'Qué aparece en primer plano y sus rasgos clave.', true],
+          ['Estilo artístico', 'Fotografía, ilustración 3D, acuarela, vector o estética.', true],
+          ['Iluminación y atmósfera', 'Luz natural, neón, hora dorada, contraste y clima visual.', false],
+          ['Composición y encuadre', 'Plano detalle, gran angular, regla de tercios o perspectiva.', false],
+          ['Detalles y texturas', 'Materiales, acabados, telas, reflejos y nivel de realismo.', false],
+          ['Parámetros técnicos', 'Relación de aspecto (16:9, 1:1, 9:16), calidad y motor.', true],
+          ['Prompt negativo', 'Elementos no deseados a evitar (texto borroso, marcas, deformaciones).', false],
+          ['Instrucción de ejecución', 'Orden directa de generar la imagen final lista para usar.', true],
+        ],
+      },
+      video: {
+        tools: 'Runway Gen-3, Luma Dream Machine, Kling, Sora',
+        items: [
+          ['Escena y sujeto', 'Qué ocurre en la toma y quién protagoniza la acción.', true],
+          ['Movimiento de cámara', 'Travelling, paneo, zoom lento, plano secuencia o dron.', true],
+          ['Ritmo y dinámica', 'Velocidad del movimiento, cámara lenta o transición fluida.', false],
+          ['Estilo e iluminación', 'Look cinematográfico, paleta de color y tipo de luz.', false],
+          ['Audio ambiental', 'Sonidos de fondo o atmósfera sonora si el modelo lo soporta.', false],
+          ['Parámetros de vídeo', 'Duración en segundos, FPS (24/60) y formato vertical u horizontal.', true],
+          ['Instrucción de ejecución', 'Orden directa para renderizar el clip completo.', true],
+        ],
+      },
+      audio: {
+        tools: 'Suno, Udio, ElevenLabs',
+        items: [
+          ['Género y estilo', 'Estilo musical, época, subgénero o tipo de locución.', true],
+          ['Instrumentación', 'Instrumentos principales, sintetizadores o arreglos vocales.', true],
+          ['Tempo y estructura', 'Velocidad (BPM), intro, estribillo, puente y cierre.', false],
+          ['Tipo de voz', 'Timbre, género, idioma, emoción e intensidad interpretativa.', false],
+          ['Letra o guion', 'Temática de la letra o texto exacto a locutar.', false],
+          ['Producción sonora', 'Reverberación, limpieza acústica o atmósfera ambiental.', false],
+          ['Instrucción de ejecución', 'Orden final para generar la pista o locución lista.', true],
+        ],
+      },
+      datos: {
+        tools: 'ChatGPT Code Interpreter, Claude, SQL, Python',
+        items: [
+          ['Estructura y fuente', 'Formato de entrada (CSV, tabla SQL, JSON) y columnas.', true],
+          ['Objetivo del análisis', 'Métricas, KPIs, cruce de tablas o detección de anomalías.', true],
+          ['Transformaciones', 'Limpieza de nulos, normalización de fechas o agrupaciones.', false],
+          ['Lenguaje objetivo', 'SQL (MySQL/PostgreSQL), Python (Pandas) o fórmulas Excel.', true],
+          ['Formato de entrega', 'Tabla resumen, consulta lista, script o gráfico.', false],
+          ['Validaciones', 'Reglas de comprobación para asegurar precisión sin inventar datos.', false],
+          ['Instrucción de ejecución', 'Orden de entregar el análisis o consulta final verificada.', true],
+        ],
+      },
+      codigo: {
+        tools: 'Cursor, Claude Code, GitHub Copilot',
+        items: [
+          ['Stack tecnológico', 'Lenguaje, framework y versión exacta requerida.', true],
+          ['Objetivo de la tarea', 'Comportamiento esperado de la función, clase o módulo.', true],
+          ['Arquitectura y patrón', 'Principios SOLID, modularidad o convenciones del proyecto.', false],
+          ['Entradas y salidas', 'Tipos de parámetros, formatos de retorno y contratos de datos.', false],
+          ['Restricciones', 'Evitar dependencias externas, límites de memoria o seguridad.', false],
+          ['Casos borde y tests', 'Manejo de errores, casos límite y estrategia de pruebas.', false],
+          ['Instrucción de ejecución', 'Orden de entregar el código limpio, comentado y funcional.', true],
+        ],
+      },
+      proyecto: {
+        tools: 'v0 by Vercel, Stitch, Antigravity, Lovable',
+        items: [
+          ['Visión del producto', 'Qué problema resuelve la app y quiénes son sus usuarios.', true],
+          ['Stack recomendado', 'Frontend, backend, base de datos y despliegue objetivo.', true],
+          ['Layout y navegación', 'Páginas principales, rutas y estructura de menús.', false],
+          ['Componentes clave', 'Pantallas, formularios, tablas o tarjetas principales.', true],
+          ['Sistema de diseño', 'Paleta, tipografía, modo oscuro y librerías UI (Tailwind).', false],
+          ['Estado e interacciones', 'Flujos de usuario, validaciones y persistencia de datos.', false],
+          ['Instrucción de ejecución', 'Orden para generar la arquitectura y el código de la app.', true],
+        ],
+      },
+    };
+
+    const tabs = document.querySelectorAll('#anatTabs .anat-tab');
+    const list = document.getElementById('anatList');
+    const sub = document.getElementById('anatSub');
+    if (!tabs.length || !list || !sub) return;
+
+    const colors = ['c-blue', 'c-red', 'c-yellow', 'c-green'];
+
+    function renderAnat(catKey) {
+      const data = ANAT_DATA[catKey];
+      if (!data) return;
+      sub.textContent = `IAs recomendadas: ${data.tools}`;
+      list.replaceChildren();
+      data.items.forEach(([title, desc, req], idx) => {
+        const li = document.createElement('li');
+        li.className = colors[idx % colors.length];
+        const num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = String(idx + 1);
+        const box = document.createElement('div');
+        const h3 = document.createElement('h3');
+        h3.textContent = title + ' ';
+        const badge = document.createElement('span');
+        badge.className = req ? 'badge req' : 'badge';
+        badge.textContent = req ? 'Clave' : 'Afinado';
+        h3.append(badge);
+        const p = document.createElement('p');
+        p.textContent = desc;
+        box.append(h3, p);
+        li.append(num, box);
+        list.append(li);
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        renderAnat(tab.dataset.cat);
+      });
+    });
+  })();
 </script>
 </body>
 </html>
