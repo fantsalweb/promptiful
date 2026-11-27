@@ -78,8 +78,13 @@ class Generate extends BaseController
         }
         $forceFinal = ! empty($input['force_final']) || $rounds >= $cfg->maxQuestionRounds;
 
+        $forcedCat = isset($input['categoria']) && is_string($input['categoria']) ? trim($input['categoria']) : null;
+        if ($forcedCat !== null && ! isset(PromptRules::CATEGORIES[$forcedCat])) {
+            $forcedCat = null;
+        }
+
         $result = (new DeepSeekClient($cfg))->chat(array_merge(
-            [['role' => 'system', 'content' => PromptRules::systemPrompt($forceFinal)]],
+            [['role' => 'system', 'content' => PromptRules::systemPrompt($forceFinal, $forcedCat)]],
             $history,
         ));
 
@@ -96,7 +101,8 @@ class Generate extends BaseController
             return $this->fail('El servicio de IA no ha respondido correctamente. Inténtalo de nuevo.', 502, 'upstream_error');
         }
 
-        $normalized = PromptRules::normalize(json_decode($result['content'], true), $forceFinal);
+        $parsedJson = PromptRules::decodeJson($result['content']);
+        $normalized = PromptRules::normalize($parsedJson, $forceFinal, $forcedCat);
         if ($normalized === null) {
             $log('error', null);
             log_message('error', '[Promptiful] Salida inesperada del modelo: ' . substr($result['content'], 0, 500));
@@ -105,11 +111,11 @@ class Generate extends BaseController
         }
 
         if ($normalized['type'] === 'final') {
-            $log('final', $normalized['prompt']['tipo_salida']);
+            $log('final', $normalized['prompt']['tipo_salida'] ?? $normalized['categoria'] ?? 'texto');
             $quota->record($vid, $ipHash);                    // una consulta = un prompt final generado
             $state = $quota->status($vid, $ipHash);
         } else {
-            $log('questions', null);
+            $log('questions', $normalized['categoria'] ?? null);
         }
 
         return $this->response->setJSON(['ok' => true, 'data' => $normalized, 'raw' => $result['content'], 'quota' => $state]);

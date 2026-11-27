@@ -8,11 +8,20 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 
 ## Características
 
-- **Preguntas dinámicas.** La IA decide qué falta en tu idea y hace de 2 a 5 preguntas cortas (máximo 2 rondas, también aplicado en el servidor). Cada pregunta lleva un *badge* con el apartado del prompt al que va dirigida.
-- **Prompt de 9 apartados:** Rol, Contexto, Tema, Formato, Tono, Ejemplo, Restricciones, Indicadores de éxito e Instrucción de ejecución, en un cuadro de texto editable.
-- **Tipo de salida** (imagen, texto, código, datos, otro) e **instrucción de ejecución**: el prompt termina con una orden explícita de entrega (por ejemplo, *generar* la imagen en lugar de describirla).
-- **Recomendador de IA.** Ordena ChatGPT, Claude, Perplexity, Copilot, Grok, Gemini, DeepSeek y Mistral según el tipo de prompt, con podio de tres, motivo de cada una y las demás plegadas. El orden sale de reglas sobre un catálogo editable (`AI_CATALOG` en `app/Views/tool.php`), no del modelo. El prompt se copia al portapapeles y, donde existe un parámetro de URL no oficial (`?q=`), se abre ya escrito.
-- **Prueba gratuita sin registro:** 5 consultas **en total** por navegador (cookie), con un tope más holgado por IP (15) para no castigar a redes compartidas. El contador caduca a los 30 días. Una *consulta* es un prompt final generado: las rondas de preguntas no cuentan y regenerar sí.
+- **Detección inteligente de 7 categorías especializadas:**
+  - 📝 **Texto** *(ChatGPT, Claude, Gemini)*: Rol/Persona, Objetivo principal, Contexto, Tono y estilo, Estructura/Formato, Público lector, Restricciones, Ejemplos e Instrucción directa.
+  - 🎨 **Imagen** *(Midjourney, Flux, Nano Banana, Whisk)*: Sujeto principal, Estilo artístico/fotográfico, Composición/Encuadre, Iluminación, Paleta de color, Relación de aspecto (*Aspect ratio*), *Negative prompt* y bloque de *Prompt continuo listo para pegar*.
+  - 🎬 **Vídeo** *(Google Flow, Veo, Sora, Runway)*: Escena inicial, Acción/Movimiento, Movimiento de cámara, Duración/Ritmo, Estilo visual, Iluminación, Consistencia de personaje y *Prompt continuo*.
+  - 🎵 **Audio** *(ElevenLabs, Suno, Flow Music)*: Tipo (Voz/Música/SFX), Género o emoción, Tempo (BPM) o velocidad, Instrumentación/Timbre vocal y Estructura temporal.
+  - 📊 **Datos** *(Gemini, ChatGPT, Claude, SQL/BI)*: Contexto del dataset, Esquema/Columnas de entrada, Objetivo del análisis/limpieza, Formato de salida (CSV, JSON, SQL, tabla) y Reglas de validación.
+  - 💻 **Código** *(Cursor, Gemini CLI, Antigravity, GitHub Copilot)*: Lenguaje y versión, Contexto/Entorno, Entrada esperada, Lógica/Requisitos, Manejo de errores, Restricciones de rendimiento y Casos de prueba.
+  - 🚀 **Proyecto** *(Google Stitch, v0, Antigravity)*: Visión del producto, Arquitectura UI / Secciones, Design System, Funcionalidades clave, Flujo de usuario y Preparación para backend.
+- **Selector interactivo de categoría:** Si la IA detecta una categoría pero el usuario prefiere otro enfoque, un selector desplegable en la cabecera permite cambiarla en vivo, recargando las preguntas adaptadas a la nueva categoría.
+- **Preguntas dinámicas e interactivas:** Botones tipo chip (*píldoras*) para responder en un clic mediante selección única (*radio buttons*) o selección múltiple (*checkboxes*), con opción «+ Otra respuesta...» para añadir detalles propios o escribir respuestas personalizadas.
+- **Prompt final estructurado:** Montado en un cuadro editable con encabezados `##` para cada parámetro y bloque de prompt continuo en herramientas visuales.
+- **Recomendador de IA especializado:** Prioriza las mejores herramientas según la categoría detectada (Midjourney, Flux, Veo, Sora, Runway, ElevenLabs, Suno, Cursor, v0, Stitch, ChatGPT, Claude, Gemini, etc.), copiando el prompt al portapapeles y abriendo la consulta donde esté soportado.
+- **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
+- **Prueba gratuita sin registro:** 5 consultas **en total** por navegador (cookie), con un tope más holgado por IP (15) para no castigar a redes compartidas. El contador caduca a los 30 días.
 - **Historial anónimo en base de datos**, ligado a la cookie del navegador: hasta 5 prompts (los favoritos no se descartan), búsqueda, favoritos, renombrar, copiar y borrar.
 - **Control de abuso y de coste:** límite de peticiones por visitante, tope global diario de gasto (opcional) y registro de los tokens de cada llamada.
 - **Prueba desde la landing:** la portada tiene una barra donde escribir una idea; al enviarla, la herramienta se abre y la lanza sola (la idea viaja por `sessionStorage`, no por la URL) y se muestran las pruebas que quedan.

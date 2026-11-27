@@ -166,9 +166,9 @@
     background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
   }
   .q-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-  .question { margin-bottom: 16px; }
-  .question label { display: block; font-size: 14px; margin-bottom: 6px; line-height: 1.4; }
-  .question input {
+  .question { margin-bottom: 20px; }
+  .question label.q-main-label { display: block; font-size: 14px; margin-bottom: 8px; line-height: 1.4; }
+  .question input[type="text"] {
     width: 100%;
     font: 15px Roboto, Arial, sans-serif;
     color: var(--text);
@@ -176,7 +176,94 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 10px 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
+  .question input[type="text"]:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 20%, transparent);
+  }
+  .q-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+  .q-option {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px;
+    border-radius: 999px; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--chip); color: var(--text);
+    user-select: none; transition: all .15s ease; position: relative;
+  }
+  .q-option:hover {
+    border-color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 8%, var(--chip));
+  }
+  .q-option.selected {
+    border-color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+    color: var(--blue);
+    font-weight: 500;
+  }
+  .q-opt-input {
+    position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;
+  }
+  .q-opt-indicator {
+    display: inline-block; width: 14px; height: 14px;
+    border: 1.5px solid var(--muted); transition: all .15s ease; flex-shrink: 0; position: relative;
+  }
+  .q-tipo-unica .q-opt-indicator { border-radius: 50%; }
+  .q-tipo-unica .q-option.selected .q-opt-indicator {
+    border-color: var(--blue); background: var(--blue);
+    box-shadow: inset 0 0 0 3px var(--surface);
+  }
+  .q-tipo-multiple .q-opt-indicator { border-radius: 3px; }
+  .q-tipo-multiple .q-option.selected .q-opt-indicator {
+    border-color: var(--blue); background: var(--blue);
+  }
+  .q-tipo-multiple .q-option.selected .q-opt-indicator::after {
+    content: ""; position: absolute; left: 4px; top: 1px; width: 3px; height: 7px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .q-custom-wrap { margin-top: 8px; animation: qFadeIn .2s ease; }
+  .q-custom-wrap[hidden] { display: none; }
+  @keyframes qFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Selector de categoría */
+  .q-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+  .q-header-titles { flex: 1; min-width: 240px; }
+  .q-category-picker {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    background: var(--chip); border: 1px solid var(--line); border-radius: 999px;
+    padding: 3px 5px 3px 12px; align-self: flex-start;
+  }
+  .q-cat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+  .q-cat-dropdown { position: relative; }
+  .q-cat-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+    font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: all .15s ease;
+  }
+  .q-cat-btn:hover { border-color: var(--blue); }
+  .q-cat-arrow { font-size: 10px; color: var(--muted); transition: transform .15s ease; }
+  .q-cat-btn[aria-expanded="true"] .q-cat-arrow { transform: rotate(180deg); }
+  .q-cat-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 50;
+    min-width: 270px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 6px;
+    display: flex; flex-direction: column; gap: 2px; animation: qFadeIn .15s ease;
+  }
+  .q-cat-menu[hidden] { display: none; }
+  .q-cat-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: 8px; border: none; background: none; width: 100%; text-align: left;
+    cursor: pointer; font-size: 13px; color: var(--text); transition: background .12s ease;
+  }
+  .q-cat-item:hover { background: var(--chip); }
+  .q-cat-item.active {
+    background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+    color: var(--blue); font-weight: 500;
+  }
+  .q-cat-item-icon { font-size: 18px; flex-shrink: 0; line-height: 1; }
+  .q-cat-item-info { display: flex; flex-direction: column; gap: 1px; }
+  .q-cat-item-name { font-size: 13px; font-weight: 500; }
+  .q-cat-item-tools { font-size: 11px; color: var(--muted); }
   .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 
   #output {
@@ -463,8 +550,23 @@
 
   <!-- Preguntas de la IA -->
   <section class="panel" id="questionsPanel" hidden>
-    <h2 id="questionsIntro">Para afinar tu prompt, cuéntame un poco más</h2>
-    <p class="sub">Responde lo que sepas. Lo que dejes en blanco lo decidiré yo.</p>
+    <div class="q-header-row">
+      <div class="q-header-titles">
+        <h2 id="questionsIntro">Para afinar tu prompt, cuéntame un poco más</h2>
+        <p class="sub">Responde lo que sepas. Lo que dejes en blanco lo decidiré yo.</p>
+      </div>
+      <div class="q-category-picker" id="categoryPickerWrap">
+        <span class="q-cat-label">Categoría:</span>
+        <div class="q-cat-dropdown">
+          <button type="button" class="q-cat-btn" id="categoryBtn" aria-haspopup="listbox" aria-expanded="false" title="Cambiar categoría">
+            <span id="categoryCurrentIcon">📝</span>
+            <span id="categoryCurrentLabel">Texto</span>
+            <span class="q-cat-arrow">▾</span>
+          </button>
+          <div class="q-cat-menu" id="categoryMenu" role="listbox" hidden></div>
+        </div>
+      </div>
+    </div>
     <form id="questionsForm"></form>
     <div class="row">
       <button type="button" class="primary" id="btnSendAnswers">Continuar</button>
@@ -534,6 +636,7 @@
   let currentQuestions = [];
   let currentId = null;      // id del prompt abierto en el historial
   let currentRequest = '';   // petición original del usuario
+  let currentCategory = 'texto'; // categoría detectada o forzada
   let gen = 0;               // evita asignar ids a una petición ya descartada
 
   const $ = id => document.getElementById(id);
@@ -542,72 +645,322 @@
     hint: $('hint'), loader: $('loader'), error: $('error'),
     qPanel: $('questionsPanel'), qIntro: $('questionsIntro'), qForm: $('questionsForm'),
     send: $('btnSendAnswers'), skip: $('btnSkip'),
+    categoryBtn: $('categoryBtn'),
+    categoryCurrentIcon: $('categoryCurrentIcon'),
+    categoryCurrentLabel: $('categoryCurrentLabel'),
+    categoryMenu: $('categoryMenu'),
+    categoryPickerWrap: $('categoryPickerWrap'),
     rPanel: $('resultPanel'), output: $('output'), copy: $('btnCopy'), regen: $('btnRegenerate'),
     recList: $('recList'), recOthers: $('recOthers'), recNote: $('recNote'), recMore: $('recMore'), imgNote: $('imgNote'),
   };
 
-  // ===== Catálogo de IAs y criterios del recomendador =====
-  // - `imagen` y `busqueda` son datos verificables; revísalos de vez en cuando
-  //   (la disponibilidad puede depender del plan o de la región).
-  //   busqueda: 2 = centrada en buscar y citar fuentes, 1 = incluye búsqueda web, 0 = no.
-  // - `afinidad` (0-5 por tipo de prompt) es CRITERIO EDITORIAL de Promptiful, no un ranking oficial:
-  //   ajústalo con tus propias pruebas. Los valores iniciales son orientativos.
-  // - `param` = parámetro de URL no oficial que admite el prompt prellenado (puede cambiar);
-  //   el copiado al portapapeles es el plan B.
-  const AI_CATALOG = {
-    revisado: 'noviembre de 2026',
-    ias: [
-      { name: 'ChatGPT', url: 'https://chatgpt.com/', param: 'q', imagen: true, busqueda: 1,
-        fortaleza: 'Asistente generalista y muy extendido.',
-        afinidad: { texto: 4, imagen: 5, codigo: 5, datos: 4, otro: 4 } },
-      { name: 'Claude', url: 'https://claude.ai/new', param: 'q', imagen: false, busqueda: 1,
-        fortaleza: 'Muy usado para redactar textos largos y programar.',
-        afinidad: { texto: 4, imagen: 0, codigo: 5, datos: 4, otro: 4 } },
-      { name: 'Perplexity', url: 'https://www.perplexity.ai/search', param: 'q', imagen: true, busqueda: 2,
-        fortaleza: 'Motor de respuestas que busca en la web y cita sus fuentes.',
-        limite: 'Está pensada sobre todo para buscar y citar fuentes, más que para crear contenido.',
-        afinidad: { texto: 2, imagen: 2, codigo: 2, datos: 3, otro: 3 } },
-      { name: 'Copilot', url: 'https://copilot.microsoft.com/', param: 'q', imagen: true, busqueda: 1,
-        fortaleza: 'Asistente de Microsoft, integrado con sus herramientas.',
-        afinidad: { texto: 3, imagen: 4, codigo: 3, datos: 3, otro: 3 } },
-      { name: 'Grok', url: 'https://grok.com/', param: 'q', imagen: true, busqueda: 1,
-        fortaleza: 'Asistente de xAI, con acceso a información de la red X.',
-        afinidad: { texto: 3, imagen: 3, codigo: 3, datos: 3, otro: 3 } },
-      { name: 'Gemini', url: 'https://gemini.google.com/app', param: null, imagen: true, busqueda: 1,
-        fortaleza: 'Asistente de Google, integrado con sus servicios.',
-        afinidad: { texto: 4, imagen: 5, codigo: 4, datos: 4, otro: 4 } },
-      { name: 'DeepSeek', url: 'https://chat.deepseek.com/', param: null, imagen: false, busqueda: 1,
-        fortaleza: 'Razonamiento y código, y de uso gratuito en su web.',
-        afinidad: { texto: 3, imagen: 0, codigo: 4, datos: 3, otro: 3 } },
-      { name: 'Mistral', url: 'https://chat.mistral.ai/chat', param: null, imagen: true, busqueda: 1,
-        fortaleza: 'Alternativa europea (Le Chat), con búsqueda web y plan gratuito.',
-        afinidad: { texto: 3, imagen: 4, codigo: 3, datos: 3, otro: 3 } },
-    ],
+  // ===== Definición de las 7 Categorías y sus Parámetros =====
+  const CATEGORIES = {
+    texto: {
+      label: 'Texto',
+      icon: '📝',
+      tools: 'ChatGPT, Claude, Gemini',
+      sections: [
+        ['rol', 'Rol/Persona'],
+        ['objetivo_principal', 'Objetivo principal'],
+        ['contexto', 'Contexto'],
+        ['tono_estilo', 'Tono y estilo'],
+        ['estructura_formato', 'Estructura/Formato'],
+        ['publico_lector', 'Público lector'],
+        ['restricciones', 'Restricciones'],
+        ['ejemplos', 'Ejemplos (Few-shot)'],
+        ['instruccion_directa', 'Instrucción directa'],
+      ],
+    },
+    imagen: {
+      label: 'Imagen',
+      icon: '🎨',
+      tools: 'Midjourney, Flux, Nano Banana, Whisk',
+      sections: [
+        ['sujeto_principal', 'Sujeto principal'],
+        ['estilo_artistico', 'Estilo artístico/fotográfico'],
+        ['composicion_encuadre', 'Composición/Encuadre'],
+        ['iluminacion', 'Iluminación'],
+        ['paleta_color', 'Paleta de color'],
+        ['aspect_ratio', 'Relación de aspecto (Aspect ratio)'],
+        ['negative_prompt', 'Negative prompt'],
+        ['prompt_continuo', 'Prompt continuo listo para pegar'],
+      ],
+    },
+    video: {
+      label: 'Vídeo',
+      icon: '🎬',
+      tools: 'Google Flow, Veo, Sora, Runway',
+      sections: [
+        ['escena_inicial', 'Escena inicial'],
+        ['accion_movimiento', 'Acción/Movimiento'],
+        ['movimiento_camara', 'Movimiento de cámara'],
+        ['duracion_ritmo', 'Duración/Ritmo'],
+        ['estilo_visual', 'Estilo visual'],
+        ['iluminacion', 'Iluminación'],
+        ['consistencia_personaje', 'Consistencia de personaje'],
+        ['prompt_continuo', 'Prompt continuo listo para pegar'],
+      ],
+    },
+    audio: {
+      label: 'Audio',
+      icon: '🎵',
+      tools: 'ElevenLabs, Suno, Flow Music',
+      sections: [
+        ['tipo_audio', 'Tipo (Voz/Música/SFX)'],
+        ['genero_emocion', 'Género o emoción'],
+        ['tempo_velocidad', 'Tempo (BPM) o velocidad'],
+        ['instrumentacion_timbre', 'Instrumentación/Timbre vocal'],
+        ['estructura_temporal', 'Estructura temporal'],
+      ],
+    },
+    datos: {
+      label: 'Datos',
+      icon: '📊',
+      tools: 'Gemini, ChatGPT, Claude, SQL/BI',
+      sections: [
+        ['contexto_dataset', 'Contexto del dataset'],
+        ['esquema_columnas', 'Esquema/Columnas de entrada'],
+        ['objetivo_analisis', 'Objetivo del análisis/limpieza'],
+        ['formato_salida', 'Formato de salida (CSV, JSON, SQL, tabla)'],
+        ['reglas_validacion', 'Reglas de validación'],
+      ],
+    },
+    codigo: {
+      label: 'Código',
+      icon: '💻',
+      tools: 'Cursor, Gemini CLI, Antigravity, GitHub Copilot',
+      sections: [
+        ['lenguaje_version', 'Lenguaje y versión'],
+        ['contexto_entorno', 'Contexto/Entorno'],
+        ['entrada_esperada', 'Entrada esperada'],
+        ['logica_requisitos', 'Lógica/Requisitos'],
+        ['manejo_errores', 'Manejo de errores'],
+        ['restricciones_rendimiento', 'Restricciones de rendimiento'],
+        ['casos_prueba', 'Casos de prueba'],
+      ],
+    },
+    proyecto: {
+      label: 'Proyecto 🚀',
+      icon: '🚀',
+      tools: 'Google Stitch, v0, Antigravity',
+      sections: [
+        ['vision_producto', 'Visión del producto'],
+        ['arquitectura_ui', 'Arquitectura UI / Secciones'],
+        ['design_system', 'Design System'],
+        ['funcionalidades_clave', 'Funcionalidades clave'],
+        ['flujo_usuario', 'Flujo de usuario'],
+        ['preparacion_backend', 'Preparación para backend'],
+      ],
+    },
   };
-  const SECTION_COLOR = { rol: 'blue', contexto: 'red', tema: 'yellow', formato: 'green', tono: 'blue', ejemplo: 'red', restricciones: 'yellow', indicadores_exito: 'green', orden_final: 'blue' };
-  const MAX_URL_PROMPT = 4000; // si el prompt codificado es más largo, no lo mandamos por URL
 
-  const SECTIONS = [
+  const ALL_SECTION_TITLES = {};
+  const ALL_SECTION_COLORS = {};
+  const COLOR_PALETTE = ['blue', 'red', 'yellow', 'green'];
+
+  Object.values(CATEGORIES).forEach(cat => {
+    cat.sections.forEach(([key, title], idx) => {
+      ALL_SECTION_TITLES[key] = title;
+      ALL_SECTION_COLORS[key] = COLOR_PALETTE[idx % COLOR_PALETTE.length];
+    });
+  });
+
+  const LEGACY_SECTIONS = [
     ['rol', 'Rol'], ['contexto', 'Contexto'], ['tema', 'Tema'], ['formato', 'Formato'],
     ['tono', 'Tono'], ['ejemplo', 'Ejemplo'], ['restricciones', 'Restricciones'],
     ['indicadores_exito', 'Indicadores de éxito'], ['orden_final', 'Instrucción de ejecución'],
   ];
+  LEGACY_SECTIONS.forEach(([key, title], idx) => {
+    if (!ALL_SECTION_TITLES[key]) ALL_SECTION_TITLES[key] = title;
+    if (!ALL_SECTION_COLORS[key]) ALL_SECTION_COLORS[key] = COLOR_PALETTE[idx % COLOR_PALETTE.length];
+  });
 
-  const SECTION_TITLE = Object.fromEntries(SECTIONS);
+  const SECTION_COLOR = ALL_SECTION_COLORS;
+  const SECTION_TITLE = ALL_SECTION_TITLES;
+  const SECTIONS = LEGACY_SECTIONS;
+  const MAX_URL_PROMPT = 4000;
+
+  // ===== Catálogo de IAs y criterios del recomendador =====
+  const AI_CATALOG = {
+    revisado: 'noviembre de 2026',
+    ias: [
+      // Proyectos / Maquetación
+      { name: 'Google Stitch', url: 'https://stitch.withgoogle.com/', param: null,
+        fortaleza: 'Herramienta de diseño y generación de UI de Google.',
+        afinidad: { proyecto: 5, codigo: 4, texto: 2, imagen: 2, video: 1, audio: 1, datos: 2 } },
+      { name: 'v0 (Vercel)', url: 'https://v0.dev/', param: 'q',
+        fortaleza: 'Generador de interfaces y componentes React/Tailwind de Vercel.',
+        afinidad: { proyecto: 5, codigo: 5, texto: 2, imagen: 2, video: 1, audio: 1, datos: 2 } },
+      { name: 'Antigravity', url: 'https://antigravity.google/', param: null,
+        fortaleza: 'Entorno de desarrollo agéntico avanzado para crear proyectos y código completo.',
+        afinidad: { proyecto: 5, codigo: 5, texto: 3, imagen: 2, video: 1, audio: 1, datos: 4 } },
+
+      // Código
+      { name: 'Cursor', url: 'https://www.cursor.com/', param: null,
+        fortaleza: 'Editor de código potenciado por IA y comprensión integral del repositorio.',
+        afinidad: { codigo: 5, proyecto: 4, texto: 2, imagen: 1, video: 1, audio: 1, datos: 3 } },
+      { name: 'GitHub Copilot', url: 'https://github.com/features/copilot', param: null,
+        fortaleza: 'Asistente de programación de GitHub y Microsoft.',
+        afinidad: { codigo: 5, proyecto: 4, texto: 2, imagen: 1, video: 1, audio: 1, datos: 3 } },
+      { name: 'Gemini CLI', url: 'https://github.com/google-gemini', param: null,
+        fortaleza: 'Interacciones de consola y automatización para desarrolladores con Gemini.',
+        afinidad: { codigo: 5, proyecto: 3, texto: 2, imagen: 1, video: 1, audio: 1, datos: 3 } },
+
+      // Imagen
+      { name: 'Midjourney', url: 'https://www.midjourney.com/', param: null, imagen: true,
+        fortaleza: 'Referente en calidad estética y fotorrealismo en generación de imágenes.',
+        afinidad: { imagen: 5, texto: 0, video: 2, audio: 0, datos: 0, codigo: 0, proyecto: 2 } },
+      { name: 'Flux (Black Forest)', url: 'https://blackforestlabs.ai/', param: null, imagen: true,
+        fortaleza: 'Modelo de imágenes de máxima precisión anatómica, tipografía y estilo.',
+        afinidad: { imagen: 5, texto: 0, video: 2, audio: 0, datos: 0, codigo: 0, proyecto: 2 } },
+      { name: 'Whisk (Google Labs)', url: 'https://labs.google/fx/tools/whisk', param: null, imagen: true,
+        fortaleza: 'Herramienta visual de Google Labs para remixar imágenes e identidades.',
+        afinidad: { imagen: 5, texto: 0, video: 2, audio: 0, datos: 0, codigo: 0, proyecto: 2 } },
+      { name: 'Nano Banana', url: 'https://nanobanana.com/', param: null, imagen: true,
+        fortaleza: 'Generador y estilizador ágil de recursos visuales con IA.',
+        afinidad: { imagen: 5, texto: 0, video: 1, audio: 0, datos: 0, codigo: 0, proyecto: 1 } },
+
+      // Vídeo
+      { name: 'Veo (Google DeepMind)', url: 'https://deepmind.google/technologies/veo/', param: null, video: true,
+        fortaleza: 'Modelo generador de vídeo de alta definición y cinemática de Google DeepMind.',
+        afinidad: { video: 5, imagen: 3, texto: 0, audio: 1, datos: 0, codigo: 0, proyecto: 1 } },
+      { name: 'Runway (Gen-3)', url: 'https://runwayml.com/', param: null, video: true,
+        fortaleza: 'Plataforma líder para generación de vídeo y control cinemático de cámara.',
+        afinidad: { video: 5, imagen: 3, texto: 0, audio: 1, datos: 0, codigo: 0, proyecto: 1 } },
+      { name: 'Sora (OpenAI)', url: 'https://openai.com/sora', param: null, video: true,
+        fortaleza: 'Modelo de OpenAI para generación de vídeos fotorrealistas e imaginativos.',
+        afinidad: { video: 5, imagen: 3, texto: 0, audio: 1, datos: 0, codigo: 0, proyecto: 1 } },
+      { name: 'Google Flow', url: 'https://labs.google/', param: null, video: true,
+        fortaleza: 'Herramientas de animación y vídeo generativo experimental de Google.',
+        afinidad: { video: 5, imagen: 3, texto: 0, audio: 1, datos: 0, codigo: 0, proyecto: 1 } },
+
+      // Audio
+      { name: 'ElevenLabs', url: 'https://elevenlabs.io/', param: null, audio: true,
+        fortaleza: 'Líder en clonación de voz realista, doblaje y efectos de sonido (SFX).',
+        afinidad: { audio: 5, video: 2, texto: 1, imagen: 0, datos: 0, codigo: 0, proyecto: 1 } },
+      { name: 'Suno', url: 'https://suno.com/', param: null, audio: true,
+        fortaleza: 'Composición musical completa con letra, instrumentación y voces con IA.',
+        afinidad: { audio: 5, video: 2, texto: 1, imagen: 0, datos: 0, codigo: 0, proyecto: 1 } },
+      { name: 'Flow Music', url: 'https://flow-music.com/', param: null, audio: true,
+        fortaleza: 'Producción de pistas y ritmos musicales adaptados a estados de ánimo.',
+        afinidad: { audio: 5, video: 2, texto: 1, imagen: 0, datos: 0, codigo: 0, proyecto: 1 } },
+
+      // Generalistas (Texto, Datos, Código, etc.)
+      { name: 'ChatGPT', url: 'https://chatgpt.com/', param: 'q', imagen: true, busqueda: 1,
+        fortaleza: 'Asistente versátil excelente en texto, análisis de datos y código.',
+        afinidad: { texto: 5, datos: 5, codigo: 4, proyecto: 4, imagen: 4, video: 2, audio: 1 } },
+      { name: 'Claude', url: 'https://claude.ai/new', param: 'q', imagen: false, busqueda: 1,
+        fortaleza: 'Excelente para redacción profunda, estructuración de proyectos y código.',
+        afinidad: { texto: 5, datos: 5, codigo: 5, proyecto: 4, imagen: 0, video: 0, audio: 0 } },
+      { name: 'Gemini', url: 'https://gemini.google.com/app', param: null, imagen: true, busqueda: 2,
+        fortaleza: 'Gran contexto, búsqueda en tiempo real, análisis de datos y multimodal.',
+        afinidad: { texto: 4, datos: 5, codigo: 4, imagen: 4, proyecto: 4, video: 2, audio: 1 } },
+      { name: 'Perplexity', url: 'https://www.perplexity.ai/search', param: 'q', imagen: false, busqueda: 2,
+        fortaleza: 'Búsqueda web con fuentes citadas e investigación de datos.',
+        afinidad: { datos: 4, texto: 4, codigo: 3, proyecto: 2, imagen: 0, video: 0, audio: 0 } },
+      { name: 'DeepSeek', url: 'https://chat.deepseek.com/', param: null, imagen: false, busqueda: 1,
+        fortaleza: 'Razonamiento lógico potente, análisis matemático y programación.',
+        afinidad: { codigo: 5, datos: 4, texto: 3, proyecto: 3, imagen: 0, video: 0, audio: 0 } },
+      { name: 'Mistral', url: 'https://chat.mistral.ai/chat', param: null, imagen: true, busqueda: 1,
+        fortaleza: 'Alternativa europea (Le Chat), con búsqueda web y plan gratuito.',
+        afinidad: { texto: 4, datos: 4, codigo: 3, imagen: 3, proyecto: 3, video: 1, audio: 1 } },
+      { name: 'Copilot', url: 'https://copilot.microsoft.com/', param: 'q', imagen: true, busqueda: 1,
+        fortaleza: 'Integrado con Microsoft 365, útil para redacción y análisis.',
+        afinidad: { texto: 4, datos: 4, codigo: 3, imagen: 3, proyecto: 3, video: 1, audio: 1 } },
+    ],
+  };
 
   // ---- Utilidades de UI
   const show = (node, on = true) => { node.hidden = !on; };
   function setBusy(busy) {
     show(el.loader, busy);
     el.improve.disabled = busy; el.send.disabled = busy; el.skip.disabled = busy; el.regen.disabled = busy;
+    if (el.categoryBtn) el.categoryBtn.disabled = busy;
   }
   function showError(msg) { el.error.textContent = msg; show(el.error, !!msg); }
   function autoGrow() { el.basic.style.height = 'auto'; el.basic.style.height = Math.min(el.basic.scrollHeight, 160) + 'px'; }
 
+  function initCategoryMenu() {
+    if (!el.categoryMenu) return;
+    el.categoryMenu.replaceChildren();
+    Object.entries(CATEGORIES).forEach(([key, info]) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'q-cat-item' + (key === currentCategory ? ' active' : '');
+      item.dataset.cat = key;
+
+      const icon = document.createElement('span');
+      icon.className = 'q-cat-item-icon';
+      icon.textContent = info.icon;
+
+      const infoBox = document.createElement('div');
+      infoBox.className = 'q-cat-item-info';
+
+      const name = document.createElement('span');
+      name.className = 'q-cat-item-name';
+      name.textContent = info.label;
+
+      const tools = document.createElement('span');
+      tools.className = 'q-cat-item-tools';
+      tools.textContent = info.tools;
+
+      infoBox.append(name, tools);
+      item.append(icon, infoBox);
+
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.categoryMenu.hidden = true;
+        el.categoryBtn.setAttribute('aria-expanded', 'false');
+        if (key !== currentCategory) {
+          switchCategory(key);
+        }
+      });
+
+      el.categoryMenu.append(item);
+    });
+
+    el.categoryBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !el.categoryMenu.hidden;
+      el.categoryMenu.hidden = open;
+      el.categoryBtn.setAttribute('aria-expanded', String(!open));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (el.categoryPickerWrap && !el.categoryMenu.hidden && !el.categoryPickerWrap.contains(e.target)) {
+        el.categoryMenu.hidden = true;
+        el.categoryBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function updateCategoryUI() {
+    const info = CATEGORIES[currentCategory] || CATEGORIES.texto;
+    if (el.categoryCurrentIcon) el.categoryCurrentIcon.textContent = info.icon;
+    if (el.categoryCurrentLabel) el.categoryCurrentLabel.textContent = info.label;
+    if (el.categoryMenu) {
+      el.categoryMenu.querySelectorAll('.q-cat-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.cat === currentCategory);
+      });
+    }
+  }
+
+  function switchCategory(newCat) {
+    currentCategory = newCat;
+    updateCategoryUI();
+    rounds = 0;
+    currentQuestions = [];
+    messages = [{ role: 'user', content: 'Petición del usuario: ' + currentRequest }];
+    show(el.qPanel, false);
+    callApi(false, newCat);
+  }
+
   function resetAll() {
     messages = []; rounds = 0; currentQuestions = [];
-    currentId = null; currentRequest = ''; gen++;
+    currentId = null; currentRequest = ''; currentCategory = 'texto'; gen++;
     hideSuggest();
+    updateCategoryUI();
     el.basic.value = ''; autoGrow();
     show(el.qPanel, false); show(el.rPanel, false); show(el.hint, true);
     showError(''); setBusy(false);
@@ -616,13 +969,13 @@
   }
 
   // ---- Llamada al backend (siempre con el historial completo)
-  async function callApi(forceFinal = false) {
+  async function callApi(forceFinal = false, categoria = currentCategory) {
     showError(''); setBusy(true);
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: pfHeaders(),
-        body: JSON.stringify({ messages, force_final: forceFinal }),
+        body: JSON.stringify({ messages, force_final: forceFinal, categoria: categoria || currentCategory }),
       });
       if (res.status === 403) throw new Error(CSRF_MSG);
       let json;
@@ -645,42 +998,206 @@
   function handleResponse(data) {
     show(el.hint, false);
     document.body.classList.add('has-output');
+    if (data.categoria && CATEGORIES[data.categoria]) {
+      currentCategory = data.categoria;
+      updateCategoryUI();
+    }
     if (data.type === 'questions') {
       rounds++;
       renderQuestions(data);
     } else {
-      renderResult(data.prompt, data.prompt.tipo_salida);
+      renderResult(data.prompt, data.categoria || data.prompt.tipo_salida || currentCategory);
     }
   }
 
   // ---- Preguntas
   function renderQuestions(data) {
     show(el.rPanel, false);
-    // Normaliza: cada pregunta es {apartado, pregunta}; admite textos sueltos
-    currentQuestions = data.questions.map(q => typeof q === 'string' ? { apartado: null, pregunta: q } : q);
+    // Normaliza: cada pregunta es {apartado, pregunta, tipo, opciones}; admite textos sueltos
+    currentQuestions = (data.questions || []).map(q => {
+      if (typeof q === 'string') return { apartado: null, pregunta: q, tipo: 'abierta', opciones: [] };
+      return {
+        apartado: q.apartado || null,
+        pregunta: q.pregunta || '',
+        tipo: (q.tipo === 'unica' || q.tipo === 'multiple') && Array.isArray(q.opciones) && q.opciones.length ? q.tipo : 'abierta',
+        opciones: Array.isArray(q.opciones) ? q.opciones : [],
+      };
+    });
     el.qIntro.textContent = data.intro || 'Para afinar tu prompt, cuéntame un poco más';
     el.qForm.replaceChildren();
+
     currentQuestions.forEach((q, i) => {
-      const wrap = document.createElement('div'); wrap.className = 'question';
-      const label = document.createElement('label'); label.htmlFor = 'q' + i;
+      const wrap = document.createElement('div');
+      wrap.className = 'question q-tipo-' + q.tipo;
+
+      const label = document.createElement('label');
+      label.className = 'q-main-label';
+      label.htmlFor = 'q' + i;
       const title = SECTION_TITLE[q.apartado];
       if (title) { // badge al inicio, en la misma línea que la pregunta
         const badge = document.createElement('span');
-        badge.className = 'q-badge c-' + SECTION_COLOR[q.apartado]; badge.textContent = title;
+        badge.className = 'q-badge c-' + SECTION_COLOR[q.apartado];
+        badge.textContent = title;
         label.append(badge);
       }
       label.append(document.createTextNode(q.pregunta));
-      const input = document.createElement('input'); input.type = 'text'; input.id = 'q' + i; input.autocomplete = 'off'; input.maxLength = 500;
-      wrap.append(label, input); el.qForm.append(wrap);
+      wrap.append(label);
+
+      if (q.tipo === 'unica' || q.tipo === 'multiple') {
+        const optContainer = document.createElement('div');
+        optContainer.className = 'q-options';
+        optContainer.setAttribute('role', 'group');
+
+        const isRadio = q.tipo === 'unica';
+        const inputType = isRadio ? 'radio' : 'checkbox';
+        const groupName = 'opt_grp_' + i;
+
+        // Contenedor para el input de texto "Otro"
+        const customWrap = document.createElement('div');
+        customWrap.className = 'q-custom-wrap';
+        customWrap.id = 'custom_wrap_' + i;
+        customWrap.hidden = true;
+
+        const customInput = document.createElement('input');
+        customInput.type = 'text';
+        customInput.id = 'q' + i;
+        customInput.placeholder = isRadio ? 'Escribe tu respuesta...' : 'Escribe otra opción o detalles...';
+        customInput.autocomplete = 'off';
+        customInput.maxLength = 500;
+        customWrap.append(customInput);
+
+        const updateSelectedClasses = () => {
+          optContainer.querySelectorAll('.q-option').forEach(optLabel => {
+            const inp = optLabel.querySelector('input');
+            if (inp && inp.checked) {
+              optLabel.classList.add('selected');
+            } else {
+              optLabel.classList.remove('selected');
+            }
+          });
+        };
+
+        // Renderiza cada opción sugerida
+        q.opciones.forEach((optText) => {
+          const optLabel = document.createElement('label');
+          optLabel.className = 'q-option';
+
+          const optInput = document.createElement('input');
+          optInput.type = inputType;
+          optInput.name = groupName;
+          optInput.value = optText;
+          optInput.className = 'q-opt-input';
+
+          optInput.addEventListener('change', () => {
+            if (isRadio) {
+              customWrap.hidden = true;
+            }
+            updateSelectedClasses();
+          });
+
+          const indicator = document.createElement('span');
+          indicator.className = 'q-opt-indicator';
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'q-opt-text';
+          textSpan.textContent = optText;
+
+          optLabel.append(optInput, indicator, textSpan);
+          optContainer.append(optLabel);
+        });
+
+        // Opción "+ Otra respuesta..."
+        const otherLabel = document.createElement('label');
+        otherLabel.className = 'q-option q-opt-other';
+
+        const otherInput = document.createElement('input');
+        otherInput.type = inputType;
+        otherInput.name = groupName;
+        otherInput.value = '__custom__';
+        otherInput.className = 'q-opt-input q-opt-other-input';
+
+        otherInput.addEventListener('change', () => {
+          if (otherInput.checked) {
+            customWrap.hidden = false;
+            customInput.focus();
+          } else {
+            customWrap.hidden = true;
+          }
+          updateSelectedClasses();
+        });
+
+        customInput.addEventListener('input', () => {
+          if (!otherInput.checked) {
+            otherInput.checked = true;
+            updateSelectedClasses();
+          }
+        });
+
+        const otherIndicator = document.createElement('span');
+        otherIndicator.className = 'q-opt-indicator';
+
+        const otherTextSpan = document.createElement('span');
+        otherTextSpan.className = 'q-opt-text';
+        otherTextSpan.textContent = '+ Otra respuesta...';
+
+        otherLabel.append(otherInput, otherIndicator, otherTextSpan);
+        optContainer.append(otherLabel);
+
+        wrap.append(optContainer, customWrap);
+      } else {
+        // Pregunta abierta tradicional
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'q' + i;
+        input.autocomplete = 'off';
+        input.maxLength = 500;
+        wrap.append(input);
+      }
+
+      el.qForm.append(wrap);
     });
+
     show(el.qPanel, true);
-    el.qForm.querySelector('input')?.focus();
+    const firstInp = el.qForm.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
+    firstInp?.focus();
   }
 
   function collectAnswers() {
     const lines = currentQuestions.map((q, i) => {
-      const a = (document.getElementById('q' + i)?.value || '').trim();
-      return `${i + 1}. ${SECTION_TITLE[q.apartado] ? '[' + SECTION_TITLE[q.apartado] + '] ' : ''}${q.pregunta}\n   Respuesta: ${a || '(sin respuesta, decide tú lo más razonable)'}`;
+      let ansText = '';
+      if (q.tipo === 'unica' || q.tipo === 'multiple') {
+        const groupName = 'opt_grp_' + i;
+        const checked = Array.from(document.querySelectorAll(`input[name="${groupName}"]:checked`));
+        const selectedOps = [];
+        let hasCustom = false;
+
+        checked.forEach(inp => {
+          if (inp.value === '__custom__') {
+            hasCustom = true;
+          } else {
+            selectedOps.push(inp.value.trim());
+          }
+        });
+
+        const customVal = (document.getElementById('q' + i)?.value || '').trim();
+
+        if (q.tipo === 'unica') {
+          if (hasCustom && customVal) {
+            ansText = customVal;
+          } else if (selectedOps.length) {
+            ansText = selectedOps[0];
+          }
+        } else {
+          if (hasCustom && customVal) {
+            selectedOps.push(customVal);
+          }
+          ansText = selectedOps.join(', ');
+        }
+      } else {
+        ansText = (document.getElementById('q' + i)?.value || '').trim();
+      }
+
+      return `${i + 1}. ${SECTION_TITLE[q.apartado] ? '[' + SECTION_TITLE[q.apartado] + '] ' : ''}${q.pregunta}\n   Respuesta: ${ansText || '(sin respuesta, decide tú lo más razonable)'}`;
     });
     return 'Mis respuestas a tus preguntas:\n' + lines.join('\n');
   }
@@ -692,13 +1209,29 @@
   }
 
   // ---- Resultado
-  function assemble(p) {
-    return SECTIONS.map(([key, title]) => `## ${title}\n${(p[key] || '').trim()}`).join('\n\n');
+  function assemble(p, tipo = currentCategory) {
+    const cat = CATEGORIES[tipo] || CATEGORIES[p.tipo_salida] || CATEGORIES.texto;
+    const parts = [];
+    cat.sections.forEach(([key, title]) => {
+      const val = (p[key] || '').trim();
+      if (val) {
+        parts.push(`## ${title}\n${val}`);
+      }
+    });
+
+    if (!parts.length) {
+      LEGACY_SECTIONS.forEach(([key, title]) => {
+        const val = (p[key] || '').trim();
+        if (val) parts.push(`## ${title}\n${val}`);
+      });
+    }
+
+    return parts.join('\n\n');
   }
 
-  function renderResult(p, tipo) {
+  function renderResult(p, tipo = currentCategory) {
     show(el.qPanel, false);
-    el.output.value = assemble(p);
+    el.output.value = assemble(p, tipo);
     show(el.rPanel, true);
     const fuentes = p.necesita_fuentes === true;
     buildAiLinks(tipo, fuentes);
@@ -727,10 +1260,11 @@
 
   // ---- Recomendador de IA: orden por reglas a partir del catálogo (la IA de DeepSeek no decide el orden)
   function recommend(tipo, fuentes) {
-    const t = ['texto', 'imagen', 'codigo', 'datos'].includes(tipo) ? tipo : 'otro';
+    const valid = ['texto', 'imagen', 'video', 'audio', 'datos', 'codigo', 'proyecto'];
+    const t = valid.includes(tipo) ? tipo : 'texto';
     const rows = AI_CATALOG.ias.map(ai => {
-      const blocked = t === 'imagen' && !ai.imagen;           // requisito imprescindible
-      let score = ai.afinidad[t] ?? 3;
+      const blocked = (t === 'imagen' && !ai.imagen) || (t === 'video' && !ai.video) || (t === 'audio' && !ai.audio);
+      let score = ai.afinidad[t] ?? 1;
       if (fuentes) score += ai.busqueda === 2 ? 3 : (ai.busqueda === 1 ? 0 : -1);
       return { ai, blocked, score };
     });
@@ -745,12 +1279,18 @@
     return { top, groups: [...groups].map(([why, ias]) => ({ why, ias })) };
   }
   function reasonTop(ai, t, fuentes) {
+    if (t === 'video') return `Especializada en generación de vídeo cinemático y movimiento. ${ai.fortaleza}`;
+    if (t === 'audio') return `Especializada en audio, música y voces generativas. ${ai.fortaleza}`;
+    if (t === 'proyecto') return `Diseñada para estructuración, maquetación y generación de software. ${ai.fortaleza}`;
     if (t === 'imagen') return `Genera imágenes de forma nativa. ${ai.fortaleza}`;
+    if (t === 'codigo') return `Especializada en programación y asistencia de código. ${ai.fortaleza}`;
     if (fuentes && ai.busqueda === 2) return 'Busca en la web y cita sus fuentes: encaja con un prompt que necesita información actual y verificable.';
     if (fuentes && ai.busqueda === 1) return `${ai.fortaleza} Incluye búsqueda web (puede depender del plan).`;
     return ai.fortaleza;
   }
   function reasonNot(ai, t, fuentes) {
+    if (t === 'video' && !ai.video) return 'No genera vídeo de forma nativa.';
+    if (t === 'audio' && !ai.audio) return 'No genera pistas de audio o música.';
     if (t === 'imagen' && !ai.imagen) return 'No genera imágenes de forma nativa.';
     if (fuentes && ai.busqueda !== 2) return 'Menos centrada en buscar y citar fuentes.';
     if (ai.limite && (ai.afinidad[t] ?? 3) <= 2) return ai.limite;
@@ -817,7 +1357,7 @@
   wireDialog('peDialog', 'peLink', 'peClose');
 
   // ===== Historial (guardado en el servidor, un JSON por navegador) =====
-  const TYPE_LABEL = { texto: 'Texto', imagen: 'Imagen', codigo: 'Código', datos: 'Datos', otro: 'Otro' };
+  const TYPE_LABEL = { texto: 'Texto', imagen: 'Imagen', video: 'Vídeo', audio: 'Audio', codigo: 'Código', datos: 'Datos', proyecto: 'Proyecto', otro: 'Otro' };
   const svgIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const ICON = {
     clock: svgIcon('M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z'),
@@ -1028,6 +1568,8 @@
   document.getElementById('histMax').textContent = PF.historyMax;
   renderQuota(PF.quota);
   refreshHistory();
+  initCategoryMenu();
+  updateCategoryUI();
 
   // ---- Eventos
   function start() {
