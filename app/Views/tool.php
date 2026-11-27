@@ -969,13 +969,15 @@
   }
 
   // ---- Llamada al backend (siempre con el historial completo)
-  async function callApi(forceFinal = false, categoria = currentCategory) {
+  async function callApi(forceFinal = false, categoria = null) {
     showError(''); setBusy(true);
     try {
+      const payload = { messages, force_final: forceFinal };
+      if (categoria) payload.categoria = categoria;
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: pfHeaders(),
-        body: JSON.stringify({ messages, force_final: forceFinal, categoria: categoria || currentCategory }),
+        body: JSON.stringify(payload),
       });
       if (res.status === 403) throw new Error(CSRF_MSG);
       let json;
@@ -1205,7 +1207,7 @@
   function submitAnswers(skip = false) {
     messages.push({ role: 'user', content: skip ? 'Prefiero no responder. Genera el prompt final con lo que ya sabes.' : collectAnswers() });
     show(el.qPanel, false);
-    callApi(skip || rounds >= MAX_ROUNDS);
+    callApi(skip || rounds >= MAX_ROUNDS, currentCategory);
   }
 
   // ---- Resultado
@@ -1630,7 +1632,7 @@
   el.copy.addEventListener('click', async () => flash(el.copy, (await copyText(el.output.value)) ? '¡Copiado!' : 'No se pudo copiar'));
   el.regen.addEventListener('click', () => {
     messages.push({ role: 'user', content: 'Genera otra versión distinta y mejorada del prompt final.' });
-    callApi(true);
+    callApi(true, currentCategory);
   });
 
   // Idea enviada desde la landing: se recoge una sola vez y se lanza sola

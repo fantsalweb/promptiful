@@ -148,7 +148,15 @@ final class PromptRules
 
         $catInstruction = $forced !== null
             ? "ATENCIÓN - CATEGORÍA FIJADA POR EL USUARIO: Debes trabajar obligatoriamente en la categoría \"{$forced}\" y usar exclusivamente sus parámetros específicos:\n" . implode(', ', array_keys(self::CATEGORIES[$forced]['fields']))
-            : "PASO 1: DETECTA LA CATEGORÍA. Analiza la petición del usuario y determina cuál de las siguientes 7 categorías es la adecuada:\n{$categoriesDesc}";
+            : "PASO 1: DETECTA LA CATEGORÍA. Analiza con cuidado la petición del usuario y determina cuál de las siguientes 7 categorías es la adecuada:\n{$categoriesDesc}\n"
+            . "REGLAS DE DETECCIÓN PRIORITARIAS:\n"
+            . "- Si la petición menciona o pide una imagen, fotografía, ilustración, dibujo, banner, cartel, logo, diseño gráfico o render visual -> categoria: \"imagen\".\n"
+            . "- Si pide un vídeo, animación, clip, cinemática o escena con movimiento -> categoria: \"video\".\n"
+            . "- Si pide música, canción, pista, voz, locución, doblaje o efectos de sonido (SFX) -> categoria: \"audio\".\n"
+            . "- Si pide analizar, limpiar, transformar o consultar datasets, bases de datos, tablas, CSV, SQL o BI -> categoria: \"datos\".\n"
+            . "- Si pide una función, script, clase, componente de programación, refactor o bugfix -> categoria: \"codigo\".\n"
+            . "- Si pide una aplicación completa, sistema web, diseño de producto o interfaz integral para v0, Stitch o Antigravity -> categoria: \"proyecto\".\n"
+            . "- Para artículos, emails, posts para redes sociales o blogs, cartas, guiones y redacción -> categoria: \"texto\".";
 
         $system = <<<SYS
 Eres Promptiful, un experto en prompt engineering. Tu trabajo es convertir la petición básica de un usuario SIN conocimientos técnicos en un prompt profesional, listo para pegar en cualquier IA.
