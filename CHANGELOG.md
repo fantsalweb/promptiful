@@ -109,4 +109,13 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Normalización tolerante y ensamblado no destructivo:** mapeo automático de sinónimos para claves abreviadas que el modelo pueda devolver (`tono` por `tono_estilo`, `instrucciones` por `instrucciones_tecnicas`, etc.) y ensamblado garantizado en el cliente que preserva cualquier sección adicional devuelta por la IA sin descartar contenido.
 - **Extracción limpia de JSON:** soporte para decodificar respuestas que vengan envueltas en bloques de código markdown o con texto introductorio antes del bloque JSON.
 
+## Hito 16 · Web Component reutilizable <promptiful-tool> y herramienta en la landing
+
+- **Web Component nativo `<promptiful-tool>`:** la herramienta se transforma en un Custom Element reutilizable en Light DOM (`app/Views/partials/tool_component.php`), permitiendo insertar el generador de prompts tanto en la landing como en la aplicación independiente (`/app`).
+- **Propiedades configurables (props):** admite `show-logo="true|false"` (oculta o muestra el logotipo superior), `show-history="true|false"` (oculta o muestra el panel lateral de historial), `show-topbar="true|false"` (oculta o muestra la barra superior con modales explicativos) y `limit="N"` (tope de consultas para la vista activa).
+- **Herramienta en vivo en la landing:** nueva sección debajo del Hero (*«Pruébalo tú mismo»*) que integra `<promptiful-tool show-logo="false" show-history="false" show-topbar="false" limit="5"></promptiful-tool>`, permitiendo al usuario probar la generación completa directamente en la propia portada.
+- **Límite de 5 consultas en la landing con cuota compartida:** el componente en la landing restringe el uso a 5 consultas locales. Al agotarlas, muestra un aviso invitando a acceder a `/app` para seguir consumiendo el resto de las consultas gratuitas globales.
+- **Guardado transparente de historial:** los prompts generados desde la landing se almacenan en la base de datos asociados al visitante, de modo que quedan disponibles en el historial si el usuario accede a `/app`.
+
+
 

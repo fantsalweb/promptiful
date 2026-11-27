@@ -1,0 +1,1301 @@
+<?php
+/**
+ * Vista parcial del componente Promptiful Tool (Web Component nativo).
+ *
+ * @var string    $appUrl      URL de la herramienta (/app)
+ * @var array     $pf          Configuración de la API, cuota y CSRF
+ * @var bool|null $showLogo    Mostrar u ocultar el logotipo de Promptiful (por defecto true)
+ * @var bool|null $showHistory Mostrar u ocultar el panel/historial lateral (por defecto true)
+ * @var bool|null $showTopbar  Mostrar u ocultar la barra superior con modales (por defecto true)
+ * @var int|null  $limit       Límite de consultas en esta vista (ej. 5 en landing, null en /app)
+ */
+$showLogo    = $showLogo ?? true;
+$showHistory = $showHistory ?? true;
+$showTopbar  = $showTopbar ?? true;
+$limit       = $limit ?? null;
+?>
+<script>
+  window.PF = <?= json_encode($pf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
+</script>
+
+<style>
+  :root {
+    --blue: #4285f4;
+    --red: #ea4335;
+    --yellow: #fbbc05;
+    --green: #34a853;
+    --text: #202124;
+    --muted: #5f6368;
+    --line: #dfe1e5;
+    --hover-shadow: 0 1px 6px rgba(32,33,36,.28);
+    --bg: #fff;
+    --surface: #fff;
+    --chip: #f8f9fa;
+    --rail: 56px;
+    --panel: 300px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --line: #5f6368;
+      --bg: #202124;
+      --surface: #303134;
+      --chip: #303134;
+      --hover-shadow: 0 1px 6px rgba(0,0,0,.6);
+    }
+  }
+
+  body.tool-standalone {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Roboto, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  body.tool-standalone.has-history-rail {
+    padding-left: var(--rail);
+    transition: padding-left .2s ease;
+  }
+  body.tool-standalone.has-history-rail.side-open {
+    padding-left: var(--panel);
+  }
+
+  promptiful-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+    box-sizing: border-box;
+    font-family: Roboto, Arial, sans-serif;
+    color: var(--text);
+  }
+  body.tool-standalone promptiful-tool {
+    padding: 56px 20px 60px;
+    margin: auto 0;
+  }
+  body.tool-standalone.has-output promptiful-tool {
+    margin-top: 40px;
+  }
+
+  /* Logotipo */
+  promptiful-tool .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 8px;
+    margin-bottom: 24px;
+  }
+  promptiful-tool .logo {
+    font-family: "Product Sans", "Google Sans", Outfit, sans-serif;
+    font-weight: 500;
+    font-size: clamp(44px, 12vw, 76px);
+    letter-spacing: -2px;
+    line-height: 1;
+    margin: 0 0 6px;
+    user-select: none;
+  }
+  promptiful-tool .logo span:nth-child(5n+1) { color: var(--blue); }
+  promptiful-tool .logo span:nth-child(5n+2) { color: var(--red); }
+  promptiful-tool .logo span:nth-child(5n+3) { color: var(--yellow); }
+  promptiful-tool .logo span:nth-child(5n+4) { color: var(--green); }
+  promptiful-tool .logo span:nth-child(5n+5) { color: var(--red); }
+  body.has-output promptiful-tool .logo { font-size: 40px; }
+  promptiful-tool .tagline { margin: 0; font-size: 14px; color: var(--muted); letter-spacing: .4px; text-align: center; }
+
+  /* Barra superior y modales */
+  promptiful-tool .topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 20px; z-index: 10; }
+  body.tool-standalone.has-history-rail .topbar { left: var(--rail); transition: left .2s ease; }
+  body.tool-standalone.has-history-rail.side-open .topbar { left: var(--panel); }
+  promptiful-tool .about-link {
+    background: none; border: 0; box-shadow: none; padding: 6px 4px; height: auto;
+    font-size: 14px; color: var(--text); border-radius: 4px; cursor: pointer;
+  }
+  promptiful-tool .about-link:hover { text-decoration: underline; background: none; }
+  dialog.pf-dialog {
+    border: 0; padding: 0; border-radius: 16px; width: min(560px, calc(100% - 32px));
+    background: var(--surface); color: var(--text); box-shadow: 0 8px 40px rgba(0,0,0,.35);
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+  }
+  dialog.pf-dialog::backdrop { background: rgba(32,33,36,.6); }
+  .modal-body { padding: 28px; text-align: left; font-size: 15px; line-height: 1.6; }
+  .modal-body h2 { margin: 0 0 12px; font-size: 20px; font-weight: 500; }
+  .modal-body h3 { margin: 20px 0 8px; font-size: 15px; font-weight: 500; }
+  .modal-body p { margin: 0 0 12px; }
+  .modal-body ol { margin: 0 0 14px; padding-left: 22px; }
+  .modal-body li { margin-bottom: 8px; }
+  .modal-body .privacy { font-size: 13px; color: var(--muted); }
+  .modal-body .badge { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; vertical-align: middle; }
+  .modal-body .badge.req { background: var(--blue); color: #fff; }
+  .modal-body .badge.opt { background: var(--chip); color: var(--muted); border: 1px solid var(--line); }
+  .modal-body .example { background: var(--chip); border-left: 3px solid var(--blue); border-radius: 6px; padding: 10px 14px; font-size: 14px; margin-bottom: 4px; }
+
+  /* Cuadro de búsqueda */
+  promptiful-tool .searchwrap { position: relative; width: 100%; box-sizing: border-box; }
+  promptiful-tool .searchbox {
+    width: 100%; display: flex; align-items: flex-start; gap: 12px;
+    border: 1px solid var(--line); border-radius: 26px; padding: 10px 14px 10px 20px;
+    background: var(--surface); transition: box-shadow .15s, border-color .15s; box-sizing: border-box;
+  }
+  promptiful-tool .searchbox:hover, promptiful-tool .searchbox:focus-within {
+    box-shadow: var(--hover-shadow); border-color: transparent;
+  }
+  promptiful-tool .searchwrap.open .searchbox {
+    border-radius: 26px 26px 0 0; box-shadow: var(--hover-shadow); border-color: transparent;
+  }
+  promptiful-tool .searchbox svg { flex: none; width: 20px; height: 20px; margin-top: 8px; fill: var(--muted); }
+  promptiful-tool .searchbox textarea {
+    flex: 1; border: 0; outline: 0; resize: none; background: transparent;
+    color: var(--text); font: 16px/24px Roboto, Arial, sans-serif;
+    min-height: 24px; max-height: 160px; padding: 5px 0; overflow-y: auto;
+  }
+  promptiful-tool .searchbox textarea::placeholder { color: var(--muted); }
+  promptiful-tool .searchbox textarea:focus-visible { outline: 0; }
+
+  /* Sugerencias recientes */
+  promptiful-tool .suggest {
+    position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin: 0; padding: 4px 0 12px; list-style: none;
+    background: var(--surface); border-radius: 0 0 26px 26px; box-shadow: var(--hover-shadow);
+    clip-path: inset(0 -12px -12px -12px); box-sizing: border-box;
+  }
+  promptiful-tool .suggest[hidden] { display: none; }
+  promptiful-tool .suggest li { display: flex; align-items: center; gap: 14px; padding: 8px 20px; font-size: 15px; cursor: pointer; }
+  promptiful-tool .suggest li svg { flex: none; width: 18px; height: 18px; fill: var(--muted); }
+  promptiful-tool .suggest li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  promptiful-tool .suggest li:hover, promptiful-tool .suggest li.active { background: var(--chip); }
+
+  /* Botones principales y textos */
+  promptiful-tool .actions { margin-top: 24px; display: flex; gap: 12px; justify-content: center; }
+  promptiful-tool button {
+    font: 14px Roboto, Arial, sans-serif; color: var(--text); background: var(--chip);
+    border: 1px solid var(--chip); border-radius: 4px; padding: 0 18px; height: 36px; cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  promptiful-tool button:hover { border-color: var(--line); box-shadow: 0 1px 1px rgba(0,0,0,.1); }
+  promptiful-tool button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  promptiful-tool button.primary:hover { background: #3b78e7; }
+  promptiful-tool button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  promptiful-tool .quota { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+  promptiful-tool .quota.low { color: var(--red); font-weight: 500; }
+  promptiful-tool .quota a { color: var(--blue); text-decoration: underline; font-weight: 500; }
+  promptiful-tool .hint { margin-top: 20px; font-size: 14px; color: var(--muted); text-align: center; line-height: 1.5; }
+
+  /* Bloques de contenido (preguntas, resultado) */
+  promptiful-tool .panel { width: 100%; margin-top: 28px; text-align: left; box-sizing: border-box; }
+  promptiful-tool .panel[hidden] { display: none; }
+  promptiful-tool .panel h2 { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
+  promptiful-tool .panel p.sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  .c-blue { --c: var(--blue); } .c-red { --c: var(--red); } .c-yellow { --c: var(--yellow); } .c-green { --c: var(--green); }
+  promptiful-tool .q-badge {
+    display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; padding: 1px 10px 1px 8px;
+    border-radius: 999px; font-size: 12px; font-weight: 500; vertical-align: middle; color: var(--text);
+    background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  }
+  promptiful-tool .q-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  promptiful-tool .question { margin-bottom: 20px; }
+  promptiful-tool .question label.q-main-label { display: block; font-size: 14px; margin-bottom: 8px; line-height: 1.4; }
+  promptiful-tool .question input[type="text"] {
+    width: 100%; font: 15px Roboto, Arial, sans-serif; color: var(--text); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; box-sizing: border-box;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  promptiful-tool .question input[type="text"]:focus {
+    outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 20%, transparent);
+  }
+  promptiful-tool .q-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+  promptiful-tool .q-option {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px;
+    border-radius: 999px; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--chip); color: var(--text);
+    user-select: none; transition: all .15s ease; position: relative;
+  }
+  promptiful-tool .q-option:hover {
+    border-color: var(--blue); background: color-mix(in srgb, var(--blue) 8%, var(--chip));
+  }
+  promptiful-tool .q-option.selected {
+    border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+    color: var(--blue); font-weight: 500;
+  }
+  promptiful-tool .q-opt-input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+  promptiful-tool .q-opt-indicator {
+    display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--muted);
+    transition: all .15s ease; flex-shrink: 0; position: relative;
+  }
+  promptiful-tool .q-tipo-unica .q-opt-indicator { border-radius: 50%; }
+  promptiful-tool .q-tipo-unica .q-option.selected .q-opt-indicator {
+    border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 3px var(--surface);
+  }
+  promptiful-tool .q-tipo-multiple .q-opt-indicator { border-radius: 3px; }
+  promptiful-tool .q-tipo-multiple .q-option.selected .q-opt-indicator {
+    border-color: var(--blue); background: var(--blue);
+  }
+  promptiful-tool .q-tipo-multiple .q-option.selected .q-opt-indicator::after {
+    content: ""; position: absolute; left: 4px; top: 1px; width: 3px; height: 7px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  promptiful-tool .q-custom-wrap { margin-top: 8px; animation: qFadeIn .2s ease; }
+  promptiful-tool .q-custom-wrap[hidden] { display: none; }
+  @keyframes qFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Selector de categoría */
+  promptiful-tool .q-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+  promptiful-tool .q-header-titles { flex: 1; min-width: 240px; }
+  promptiful-tool .q-category-picker {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    background: var(--chip); border: 1px solid var(--line); border-radius: 999px;
+    padding: 3px 5px 3px 12px; align-self: flex-start;
+  }
+  promptiful-tool .q-cat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+  promptiful-tool .q-cat-dropdown { position: relative; }
+  promptiful-tool .q-cat-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+    font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: all .15s ease;
+  }
+  promptiful-tool .q-cat-btn:hover { border-color: var(--blue); }
+  promptiful-tool .q-cat-arrow { font-size: 10px; color: var(--muted); transition: transform .15s ease; }
+  promptiful-tool .q-cat-btn[aria-expanded="true"] .q-cat-arrow { transform: rotate(180deg); }
+  promptiful-tool .q-cat-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 50;
+    min-width: 270px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 6px;
+    display: flex; flex-direction: column; gap: 2px; animation: qFadeIn .15s ease;
+  }
+  promptiful-tool .q-cat-menu[hidden] { display: none; }
+  promptiful-tool .q-cat-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: 8px; border: none; background: none; width: 100%; text-align: left;
+    cursor: pointer; font-size: 13px; color: var(--text); transition: background .12s ease;
+  }
+  promptiful-tool .q-cat-item:hover { background: var(--chip); }
+  promptiful-tool .q-cat-item.active {
+    background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+    color: var(--blue); font-weight: 500;
+  }
+  promptiful-tool .q-cat-item-icon { font-size: 18px; flex-shrink: 0; line-height: 1; }
+  promptiful-tool .q-cat-item-info { display: flex; flex-direction: column; gap: 1px; }
+  promptiful-tool .q-cat-item-name { font-size: 13px; font-weight: 500; }
+  promptiful-tool .q-cat-item-tools { font-size: 11px; color: var(--muted); }
+  promptiful-tool .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* Resultado */
+  promptiful-tool #output {
+    width: 100%; min-height: 400px; resize: vertical; font: 14px/1.6 Roboto, Arial, sans-serif;
+    color: var(--text); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px; box-sizing: border-box;
+  }
+  promptiful-tool .ia-title { margin: 26px 0 10px; font-size: 14px; color: var(--muted); font-weight: 500; }
+  promptiful-tool .ia-list { display: flex; flex-wrap: wrap; gap: 10px; }
+  promptiful-tool .ia-list a {
+    text-decoration: none; color: var(--text); font-size: 14px; border: 1px solid var(--line);
+    border-radius: 18px; padding: 8px 16px; background: var(--surface);
+  }
+  promptiful-tool .ia-list a:hover { box-shadow: var(--hover-shadow); border-color: transparent; }
+  promptiful-tool .ia-list a.dim { opacity: .55; }
+  promptiful-tool .note[hidden] { display: none; }
+  promptiful-tool #imgNote { margin: 0 0 12px; }
+  promptiful-tool .note { margin-top: 12px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* Recomendador de IA */
+  promptiful-tool .rec-list { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+  promptiful-tool .rec-item {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  }
+  promptiful-tool .rec-num {
+    flex: none; display: grid; place-items: center; width: 36px; height: 36px;
+    border-radius: 50%; background: var(--c); color: #fff; font: 600 18px Outfit, sans-serif;
+  }
+  promptiful-tool .rec-item.c-yellow .rec-num { color: #202124; }
+  promptiful-tool .rec-body { flex: 1; min-width: 0; }
+  promptiful-tool .rec-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 16px; font-weight: 500; }
+  promptiful-tool .rec-star {
+    padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  }
+  promptiful-tool .rec-body p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  promptiful-tool .rec-open { flex: none; padding: 8px 16px; border-radius: 18px; background: #1a73e8; color: #fff; font-size: 14px; text-decoration: none; }
+  promptiful-tool .rec-open:hover { background: #1765cc; }
+  promptiful-tool .rec-more { margin-top: 4px; }
+  promptiful-tool .rec-more summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 6px 0; }
+  promptiful-tool .rec-group { margin: 10px 0; }
+  promptiful-tool .rec-reason { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+
+  /* Loader y Error */
+  promptiful-tool .loader { display: flex; gap: 6px; justify-content: center; margin-top: 30px; }
+  promptiful-tool .loader[hidden] { display: none; }
+  promptiful-tool .loader i { width: 10px; height: 10px; border-radius: 50%; animation: bounce 1s infinite ease-in-out; }
+  promptiful-tool .loader i:nth-child(1) { background: var(--blue); }
+  promptiful-tool .loader i:nth-child(2) { background: var(--red); animation-delay: .15s; }
+  promptiful-tool .loader i:nth-child(3) { background: var(--yellow); animation-delay: .3s; }
+  promptiful-tool .loader i:nth-child(4) { background: var(--green); animation-delay: .45s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
+  promptiful-tool .error { color: var(--red); font-size: 14px; margin-top: 18px; text-align: center; }
+  promptiful-tool .error[hidden] { display: none; }
+
+  /* Historial lateral */
+  promptiful-tool .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; width: var(--rail);
+    background: var(--chip); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; overflow: hidden; transition: width .2s ease;
+  }
+  promptiful-tool .sidebar.open { width: var(--panel); }
+  promptiful-tool .side-head { display: flex; align-items: center; gap: 8px; padding: 10px; min-height: 56px; flex: none; }
+  promptiful-tool .side-title { display: none; font-size: 16px; font-weight: 500; white-space: nowrap; }
+  promptiful-tool .sidebar.open .side-title { display: block; }
+  promptiful-tool .rail-btn {
+    width: 36px; height: 36px; padding: 0; flex: none; display: grid; place-items: center;
+    background: none; border: 0; box-shadow: none; border-radius: 8px; color: var(--muted); cursor: pointer;
+  }
+  promptiful-tool .rail-btn:hover { background: var(--line); border: 0; box-shadow: none; color: var(--text); }
+  promptiful-tool .rail-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  promptiful-tool .side-content {
+    display: none; flex-direction: column; flex: 1; min-height: 0;
+    min-width: calc(var(--panel) - 1px); padding: 0 14px 14px; text-align: left;
+  }
+  promptiful-tool .sidebar.open .side-content { display: flex; }
+  promptiful-tool .scrim { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(32,33,36,.5); }
+
+  promptiful-tool #historySearch {
+    width: 100%; font: 14px Roboto, Arial, sans-serif; color: var(--text); background: var(--chip);
+    border: 1px solid var(--line); border-radius: 20px; padding: 9px 14px; margin-bottom: 4px; box-sizing: border-box;
+  }
+  promptiful-tool .history-list { flex: 1; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+  promptiful-tool .h-group { margin: 14px 0 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  promptiful-tool .h-item { display: flex; align-items: center; gap: 2px; border-radius: 10px; }
+  promptiful-tool .h-item:hover { background: var(--chip); }
+  promptiful-tool .h-main {
+    flex: 1; min-width: 0; text-align: left; background: none; border: 0; box-shadow: none; height: auto;
+    padding: 8px 6px; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+  }
+  promptiful-tool .h-main:hover { background: none; border: 0; box-shadow: none; }
+  promptiful-tool .h-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  promptiful-tool .h-meta { font-size: 12px; color: var(--muted); }
+  promptiful-tool .h-actions { display: flex; flex: none; }
+  promptiful-tool .h-edit {
+    flex: 1; font: 14px Roboto, Arial, sans-serif; padding: 8px 10px; margin: 4px 0;
+    border: 1px solid var(--blue); border-radius: 8px; background: var(--surface); color: var(--text);
+  }
+  promptiful-tool .h-empty { color: var(--muted); font-size: 14px; line-height: 1.5; padding: 12px 6px; }
+  promptiful-tool .icon-btn {
+    width: 30px; height: 30px; padding: 0; background: none; border: 0; border-radius: 50%;
+    display: grid; place-items: center; box-shadow: none; flex: none; cursor: pointer;
+  }
+  promptiful-tool .icon-btn:hover { background: var(--line); border: 0; box-shadow: none; }
+  promptiful-tool .icon-btn svg { width: 18px; height: 18px; fill: var(--muted); }
+  promptiful-tool .icon-btn.on svg { fill: var(--yellow); }
+  promptiful-tool .icon-btn.ok svg { fill: var(--green); }
+  promptiful-tool .drawer-note { margin: 10px 0 6px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  promptiful-tool .danger-link { align-self: flex-start; background: none; border: 0; box-shadow: none; height: auto; padding: 4px 0; color: var(--red); font-size: 13px; cursor: pointer; }
+  promptiful-tool .danger-link:hover { text-decoration: underline; background: none; }
+  promptiful-tool .danger-link[hidden] { display: none; }
+
+  @media (max-width: 700px) {
+    :root { --rail: 0px; }
+    body.tool-standalone.has-history-rail, body.tool-standalone.has-history-rail.side-open { padding-left: 0; }
+    body.tool-standalone.has-history-rail .topbar, body.tool-standalone.has-history-rail.side-open .topbar { left: 56px; }
+    promptiful-tool .sidebar:not(.open) { width: auto; bottom: auto; background: none; border-right: 0; overflow: visible; pointer-events: none; }
+    promptiful-tool .sidebar:not(.open) .rail-btn { pointer-events: auto; }
+    promptiful-tool .sidebar.open { width: min(var(--panel), 85vw); box-shadow: 0 0 24px rgba(0,0,0,.35); }
+    body.side-open promptiful-tool .scrim { display: block; }
+  }
+</style>
+
+<promptiful-tool
+  class="promptiful-tool"
+  show-logo="<?= $showLogo ? 'true' : 'false' ?>"
+  show-history="<?= $showHistory ? 'true' : 'false' ?>"
+  show-topbar="<?= $showTopbar ? 'true' : 'false' ?>"
+  <?= $limit !== null ? 'limit="' . (int) $limit . '"' : '' ?>
+>
+  <?php if ($showTopbar): ?>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="about-link" id="aboutLink">Sobre Promptiful</button>
+    </div>
+    <button type="button" class="about-link" id="peLink">Prompt engineering</button>
+  </header>
+
+  <dialog class="pf-dialog" id="peDialog" aria-labelledby="peTitle">
+    <div class="modal-body">
+      <h2 id="peTitle">Qué es el prompt engineering</h2>
+      <p>El prompt engineering (ingeniería de prompts) es el arte de escribir instrucciones claras para que una IA te dé justo lo que necesitas. Una petición vaga produce resultados genéricos; una petición bien estructurada produce resultados útiles y previsibles.</p>
+      <p>Promptiful organiza tu idea en apartados profesionales según el tipo de producto solicitado.</p>
+      <div class="row"><button type="button" class="primary" id="peClose">Cerrar</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="pf-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="modal-body">
+      <h2 id="aboutTitle">Sobre Promptiful</h2>
+      <p>Promptiful (beautiful prompt) convierte una idea sencilla en un prompt profesional para cualquier IA. Escribes lo que quieres con tus palabras y Promptiful se encarga del resto.</p>
+      <p class="privacy">Tu texto se envía a un servicio de IA (DeepSeek) para generar el prompt: evita incluir datos personales o confidenciales.</p>
+      <div class="row"><button type="button" class="primary" id="aboutClose">Cerrar</button></div>
+    </div>
+  </dialog>
+  <?php endif; ?>
+
+  <?php if ($showHistory): ?>
+  <aside class="sidebar" id="sidebar" aria-label="Historial de prompts">
+    <div class="side-head">
+      <button type="button" class="rail-btn" id="sideToggle" aria-expanded="false" aria-controls="sideContent" aria-label="Abrir historial" title="Abrir historial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9.5 4v16"/></svg>
+      </button>
+      <span class="side-title">Historial</span>
+    </div>
+    <div class="side-content" id="sideContent">
+      <input type="search" id="historySearch" placeholder="Buscar en el historial" aria-label="Buscar en el historial" autocomplete="off">
+      <div id="historyList" class="history-list"></div>
+      <p class="drawer-note">Se guarda en el servidor, asociado a este navegador (sin cuenta), hasta <span id="histMax">5</span> prompts.</p>
+      <button type="button" class="danger-link" id="historyClear" hidden>Borrar todo el historial</button>
+    </div>
+  </aside>
+  <div class="scrim" id="sideScrim"></div>
+  <?php endif; ?>
+
+  <?php if ($showLogo): ?>
+  <a class="brand" id="brandLink" href="<?= esc($appUrl, 'attr') ?>" title="Ir al inicio">
+    <h1 class="logo" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></h1>
+    <p class="tagline">beautiful prompt</p>
+  </a>
+  <?php endif; ?>
+
+  <div class="searchwrap" id="searchWrap">
+    <form class="searchbox" id="searchForm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
+      <textarea id="basicPrompt" rows="1" maxlength="1500" placeholder="Escribe tu idea, p. ej.: créame un post para mi blog sobre viajes por América" aria-label="Tu prompt básico" autofocus></textarea>
+    </form>
+    <ul class="suggest" id="suggest" role="listbox" aria-label="Prompts recientes" hidden></ul>
+  </div>
+
+  <div class="actions" id="mainActions">
+    <button type="button" class="primary" id="btnImprove">Mejorar prompt</button>
+    <button type="button" id="btnReset">Empezar de nuevo</button>
+  </div>
+
+  <p class="hint" id="hint">Escribe lo que quieres pedirle a una IA, tal como se te ocurra.<br>Promptiful te hará unas preguntas y lo convertirá en un prompt profesional.</p>
+  <p class="quota" id="quotaLine"></p>
+
+  <div class="loader" id="loader" hidden aria-live="polite" aria-label="Cargando"><i></i><i></i><i></i><i></i></div>
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <!-- Preguntas de la IA -->
+  <section class="panel" id="questionsPanel" hidden>
+    <div class="q-header-row">
+      <div class="q-header-titles">
+        <h2 id="questionsIntro">Para afinar tu prompt, cuéntame un poco más</h2>
+        <p class="sub">Responde lo que sepas. Lo que dejes en blanco lo decidiré yo.</p>
+      </div>
+      <div class="q-category-picker" id="categoryPickerWrap">
+        <span class="q-cat-label">Categoría:</span>
+        <div class="q-cat-dropdown">
+          <button type="button" class="q-cat-btn" id="categoryBtn" aria-haspopup="listbox" aria-expanded="false" title="Cambiar categoría">
+            <span id="categoryCurrentIcon">📝</span>
+            <span id="categoryCurrentLabel">Texto</span>
+            <span class="q-cat-arrow">▾</span>
+          </button>
+          <div class="q-cat-menu" id="categoryMenu" role="listbox" hidden></div>
+        </div>
+      </div>
+    </div>
+    <form id="questionsForm"></form>
+    <div class="row">
+      <button type="button" class="primary" id="btnSendAnswers">Continuar</button>
+      <button type="button" id="btnSkip">Omitir y generar ya</button>
+    </div>
+  </section>
+
+  <!-- Resultado -->
+  <section class="panel" id="resultPanel" hidden>
+    <h2>Tu prompt profesional</h2>
+    <p class="sub">Puedes editarlo antes de usarlo.</p>
+    <textarea id="output" spellcheck="false" aria-label="Prompt profesional"></textarea>
+    <div class="row">
+      <button type="button" class="primary" id="btnCopy">Copiar prompt</button>
+      <button type="button" id="btnRegenerate">Generar otra versión</button>
+    </div>
+
+    <p class="ia-title">Dónde usar este prompt</p>
+    <p class="note" id="imgNote" hidden>Este prompt es para generar una imagen. Los generadores a veces fallan con textos largos y logotipos: si pasa, genera el fondo y la ilustración y añade los textos y logos oficiales después con un editor gráfico.</p>
+    <ol class="rec-list" id="recList"></ol>
+    <details class="rec-more" id="recMore">
+      <summary>Otras opciones y por qué no son las primeras</summary>
+      <div id="recOthers"></div>
+    </details>
+    <p class="note" id="recNote"></p>
+    <p class="note" id="iaNote">Al pulsar, el prompt se copia al portapapeles. En las IAs que lo admiten se abre con el prompt ya escrito; en el resto, solo tienes que pegarlo (Ctrl+V).</p>
+  </section>
+</promptiful-tool>
+
+<script>
+if (!customElements.get('promptiful-tool')) {
+  class PromptifulTool extends HTMLElement {
+    connectedCallback() {
+      if (this._initialized) return;
+      this._initialized = true;
+
+      const PF = window.PF || {};
+      const API_URL = PF.api;
+      const appUrl = PF.appUrl || '/app';
+
+      const showLogo = this.getAttribute('show-logo') !== 'false';
+      const showHistory = this.getAttribute('show-history') !== 'false';
+      const showTopbar = this.getAttribute('show-topbar') !== 'false';
+      const limitAttr = this.getAttribute('limit');
+      const viewLimit = limitAttr ? parseInt(limitAttr, 10) : null;
+
+      const $ = id => this.querySelector('#' + id);
+      const el = {
+        topbar: $('topbar'),
+        sidebar: $('sidebar'),
+        sideScrim: $('sideScrim'),
+        brand: $('brandLink'),
+        form: $('searchForm'), basic: $('basicPrompt'), improve: $('btnImprove'), reset: $('btnReset'),
+        hint: $('hint'), loader: $('loader'), error: $('error'), quotaLine: $('quotaLine'),
+        qPanel: $('questionsPanel'), qIntro: $('questionsIntro'), qForm: $('questionsForm'),
+        send: $('btnSendAnswers'), skip: $('btnSkip'),
+        categoryBtn: $('categoryBtn'),
+        categoryCurrentIcon: $('categoryCurrentIcon'),
+        categoryCurrentLabel: $('categoryCurrentLabel'),
+        categoryMenu: $('categoryMenu'),
+        categoryPickerWrap: $('categoryPickerWrap'),
+        rPanel: $('resultPanel'), output: $('output'), copy: $('btnCopy'), regen: $('btnRegenerate'),
+        recList: $('recList'), recOthers: $('recOthers'), recNote: $('recNote'), recMore: $('recMore'), imgNote: $('imgNote'),
+        suggest: $('suggest'), searchWrap: $('searchWrap'),
+      };
+
+      if (showHistory && document.body.classList.contains('tool-standalone')) {
+        document.body.classList.add('has-history-rail');
+      }
+
+      function pfHeaders(json = true) {
+        const h = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', [PF.csrfHeader]: PF.csrf };
+        if (json) h['Content-Type'] = 'application/json';
+        return h;
+      }
+      const CSRF_MSG = 'La sesión de seguridad ha caducado. Recarga la página e inténtalo de nuevo.';
+
+      // Consultas de prueba y límite de vista
+      function getViewUsed() {
+        if (viewLimit === null) return 0;
+        return parseInt(sessionStorage.getItem('pf_view_used') || '0', 10);
+      }
+      function incViewUsed() {
+        if (viewLimit === null) return;
+        const n = getViewUsed() + 1;
+        sessionStorage.setItem('pf_view_used', String(n));
+      }
+
+      function renderQuota(q) {
+        if (!el.quotaLine || !q) return;
+        const usedView = getViewUsed();
+        const globalBlocked = q.blocked || q.remaining <= 0;
+        const viewBlocked = viewLimit !== null && usedView >= viewLimit;
+        const isBlocked = globalBlocked || viewBlocked;
+
+        if (viewBlocked && !globalBlocked && q.remaining > 0) {
+          el.quotaLine.innerHTML = `Has usado las ${viewLimit} consultas de prueba en esta página. Para seguir usando tus consultas gratuitas (${q.remaining} restantes), <a href="${appUrl}">abre la herramienta completa</a>.`;
+          el.quotaLine.classList.add('low');
+          el.improve.disabled = true;
+          el.basic.disabled = true;
+          return;
+        }
+
+        if (globalBlocked) {
+          el.quotaLine.textContent = 'Has agotado tus consultas de prueba gratuitas.';
+          el.quotaLine.classList.add('low');
+          el.improve.disabled = true;
+          el.basic.disabled = true;
+          return;
+        }
+
+        el.improve.disabled = false;
+        el.basic.disabled = false;
+
+        if (viewLimit !== null) {
+          const remView = Math.max(0, viewLimit - usedView);
+          el.quotaLine.textContent = `Te quedan ${remView} de ${viewLimit} consultas de prueba en esta página.`;
+          el.quotaLine.classList.toggle('low', remView === 1);
+        } else {
+          el.quotaLine.textContent = `Te quedan ${q.remaining} de ${q.limit} consultas de prueba gratuitas.`;
+          el.quotaLine.classList.toggle('low', q.remaining === 1);
+        }
+      }
+
+      const MAX_ROUNDS = 2;
+      let messages = [];
+      let rounds = 0;
+      let currentQuestions = [];
+      let currentId = null;
+      let currentRequest = '';
+      let currentCategory = 'texto';
+      let gen = 0;
+
+      const CATEGORIES = {
+        texto: {
+          label: 'Texto', icon: '📝', tools: 'ChatGPT, Claude, Gemini',
+          sections: [
+            ['rol', 'Rol / Persona'], ['contexto', 'Contexto'], ['tema', 'Tema / Objetivo'],
+            ['formato', 'Formato de salida'], ['tono', 'Tono y estilo'], ['ejemplo', 'Ejemplo de referencia'],
+            ['restricciones', 'Restricciones'], ['indicadores_exito', 'Indicadores de éxito'], ['instruccion_ejecucion', 'Instrucción de ejecución'],
+          ],
+        },
+        imagen: {
+          label: 'Imagen', icon: '🎨', tools: 'Midjourney, FLUX, DALL-E, Firefly',
+          sections: [
+            ['sujeto_principal', 'Sujeto principal'], ['estilo_artistico', 'Estilo artístico y estética'],
+            ['iluminacion_atmosfera', 'Iluminación y atmósfera'], ['composicion_encuadre', 'Composición y encuadre'],
+            ['detalles_texturas', 'Detalles, materiales y texturas'], ['parametros_tecnicos', 'Parámetros técnicos (aspect ratio, render)'],
+            ['prompt_negativo', 'Restricciones y prompt negativo'], ['instruccion_ejecucion', 'Instrucción de ejecución'],
+          ],
+        },
+        video: {
+          label: 'Vídeo', icon: '🎬', tools: 'Runway Gen-3, Luma Dream Machine, Kling, Sora',
+          sections: [
+            ['escena_sujeto', 'Escena y sujeto'], ['movimiento_camara', 'Movimiento de cámara'],
+            ['ritmo_dinamica', 'Ritmo y dinámica del movimiento'], ['estilo_iluminacion', 'Estilo visual e iluminación'],
+            ['audio_ambiente', 'Audio ambiental y efectos sonoros (SFX)'], ['parametros_video', 'Parámetros de vídeo (duración, FPS, formato)'],
+            ['instruccion_ejecucion', 'Instrucción de ejecución'],
+          ],
+        },
+        audio: {
+          label: 'Audio / Música', icon: '🎵', tools: 'Suno, Udio, ElevenLabs',
+          sections: [
+            ['genero_estilo', 'Género musical y estilo'], ['instrumentacion', 'Instrumentación y arreglos'],
+            ['ritmo_tempo', 'Tempo y estructura'], ['tipo_voz', 'Tipo de voz e interpretación'],
+            ['letra_tematica', 'Letra o guion temático'], ['calidad_produccion', 'Efectos y producción sonora'],
+            ['instruccion_ejecucion', 'Instrucción de ejecución'],
+          ],
+        },
+        datos: {
+          label: 'Datos / SQL', icon: '📊', tools: 'ChatGPT Code Interpreter, Claude, SQL, Python',
+          sections: [
+            ['fuente_datos', 'Estructura y fuente de los datos'], ['objetivo_analisis', 'Objetivo del análisis'],
+            ['transformaciones', 'Transformaciones y limpieza requerida'], ['herramienta_lenguaje', 'Herramienta o lenguaje objetivo (SQL, Python, Excel)'],
+            ['formato_salida', 'Formato de entrega (tablas, CSV, dashboards)'], ['criterios_validacion', 'Validaciones y comprobaciones de precisión'],
+            ['instruccion_ejecucion', 'Instrucción de ejecución'],
+          ],
+        },
+        codigo: {
+          label: 'Código', icon: '💻', tools: 'Cursor, Claude Code, GitHub Copilot',
+          sections: [
+            ['stack_tecnologico', 'Stack tecnológico (lenguaje, framework y versión)'], ['objetivo_tarea', 'Objetivo y comportamiento esperado'],
+            ['arquitectura_patron', 'Arquitectura y patrones de diseño'], ['entradas_salidas', 'Entradas, salidas y contratos de datos'],
+            ['restricciones_codigo', 'Restricciones y dependencias a evitar'], ['casos_borde_pruebas', 'Casos borde y estrategia de tests'],
+            ['instruccion_ejecucion', 'Instrucción de ejecución'],
+          ],
+        },
+        proyecto: {
+          label: 'Proyecto / App', icon: '🚀', tools: 'v0 by Vercel, Stitch, Antigravity, Lovable',
+          sections: [
+            ['vision_producto', 'Visión del producto y usuarios objetivo'], ['stack_recomendado', 'Stack y arquitectura recomendada'],
+            ['layout_navegacion', 'Estructura de páginas y navegación'], ['componentes_clave', 'Componentes y pantallas clave'],
+            ['diseno_estilo', 'Sistema de diseño y tokens visuales (Tailwind, Radix)'], ['interacciones_estado', 'Manejo de estado y flujos de interacción'],
+            ['instruccion_ejecucion', 'Instrucción de ejecución'],
+          ],
+        },
+      };
+
+      const SECTION_TITLE = {};
+      Object.values(CATEGORIES).forEach(c => c.sections.forEach(([k, t]) => { SECTION_TITLE[k] = t; }));
+
+      const AI_CATALOG = {
+        revisado: 'noviembre de 2026',
+        ias: [
+          { name: 'ChatGPT', url: 'https://chatgpt.com', param: 'q', busqueda: 2, imagen: true, video: false, audio: true, fortaleza: 'Muy versátil en texto, razonamiento, análisis de datos y código.', afinidad: { texto: 3, imagen: 2, video: 1, audio: 2, datos: 3, codigo: 3, proyecto: 2 } },
+          { name: 'Claude', url: 'https://claude.ai', param: 'q', busqueda: 1, imagen: false, video: false, audio: false, fortaleza: 'Sobresale en redacción cuidada, síntesis de textos largos y código.', afinidad: { texto: 3, imagen: 0, video: 0, audio: 0, datos: 2, codigo: 3, proyecto: 3 } },
+          { name: 'Gemini', url: 'https://gemini.google.com', param: 'text', busqueda: 2, imagen: true, video: false, audio: false, fortaleza: 'Integrado con el ecosistema de Google y búsqueda web en tiempo real.', afinidad: { texto: 3, imagen: 2, video: 1, audio: 1, datos: 2, codigo: 2, proyecto: 2 } },
+          { name: 'Midjourney', url: 'https://www.midjourney.com', param: '', busqueda: 0, imagen: true, video: false, audio: false, fortaleza: 'Calidad artística excepcional y control de composición en imágenes.', afinidad: { texto: 0, imagen: 3, video: 0, audio: 0, datos: 0, codigo: 0, proyecto: 0 } },
+          { name: 'Runway', url: 'https://runwayml.com', param: '', busqueda: 0, imagen: true, video: true, audio: false, fortaleza: 'Líder en generación y edición de vídeo generativo cinematográfico.', afinidad: { texto: 0, imagen: 1, video: 3, audio: 0, datos: 0, codigo: 0, proyecto: 0 } },
+          { name: 'Suno', url: 'https://suno.com', param: '', busqueda: 0, imagen: false, video: false, audio: true, fortaleza: 'Composición musical completa con voces e instrumentos generativos.', afinidad: { texto: 0, imagen: 0, video: 0, audio: 3, datos: 0, codigo: 0, proyecto: 0 } },
+          { name: 'v0 by Vercel', url: 'https://v0.dev', param: 'q', busqueda: 0, imagen: false, video: false, audio: false, fortaleza: 'Generación instantánea de interfaces y aplicaciones React completas.', afinidad: { texto: 0, imagen: 0, video: 0, audio: 0, datos: 0, codigo: 3, proyecto: 3 } },
+          { name: 'Cursor', url: 'https://www.cursor.com', param: '', busqueda: 1, imagen: false, video: false, audio: false, fortaleza: 'Editor de código con asistencia profunda e indexación de repositorios.', afinidad: { texto: 0, imagen: 0, video: 0, audio: 0, datos: 2, codigo: 3, proyecto: 3 } },
+        ],
+      };
+
+      function updateCategoryUI() {
+        const cat = CATEGORIES[currentCategory] || CATEGORIES.texto;
+        if (el.categoryCurrentIcon) el.categoryCurrentIcon.textContent = cat.icon;
+        if (el.categoryCurrentLabel) el.categoryCurrentLabel.textContent = cat.label;
+        if (el.categoryMenu) {
+          el.categoryMenu.querySelectorAll('.q-cat-item').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.cat === currentCategory);
+          });
+        }
+      }
+
+      function initCategoryMenu() {
+        if (!el.categoryMenu) return;
+        el.categoryMenu.replaceChildren();
+        Object.entries(CATEGORIES).forEach(([key, cat]) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'q-cat-item' + (key === currentCategory ? ' active' : '');
+          item.dataset.cat = key;
+          item.innerHTML = `<span class="q-cat-item-icon">${cat.icon}</span><div class="q-cat-item-info"><span class="q-cat-item-name">${cat.label}</span><span class="q-cat-item-tools">${cat.tools}</span></div>`;
+          item.addEventListener('click', () => switchCategory(key));
+          el.categoryMenu.append(item);
+        });
+
+        if (el.categoryBtn) {
+          el.categoryBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            const open = !el.categoryMenu.hidden;
+            el.categoryMenu.hidden = open;
+            el.categoryBtn.setAttribute('aria-expanded', !open);
+          });
+        }
+
+        document.addEventListener('click', e => {
+          if (el.categoryPickerWrap && !el.categoryPickerWrap.contains(e.target)) {
+            el.categoryMenu.hidden = true;
+            el.categoryBtn?.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      function switchCategory(newCat) {
+        if (newCat === currentCategory) {
+          el.categoryMenu.hidden = true;
+          el.categoryBtn?.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        currentCategory = newCat;
+        updateCategoryUI();
+        el.categoryMenu.hidden = true;
+        el.categoryBtn?.setAttribute('aria-expanded', 'false');
+        messages.push({ role: 'user', content: `Cambio de categoría solicitado por el usuario: Quiero que trabajes obligatoriamente en la categoría "${newCat}". Hazme las preguntas necesarias adaptadas a esta categoría.` });
+        show(el.qPanel, false);
+        callApi(false, newCat);
+      }
+
+      function show(element, visible) { if (element) element.hidden = !visible; }
+      function setBusy(busy) {
+        show(el.loader, busy);
+        el.improve.disabled = busy;
+        el.reset.disabled = busy;
+        if (el.send) el.send.disabled = busy;
+        if (el.skip) el.skip.disabled = busy;
+        if (el.regen) el.regen.disabled = busy;
+      }
+      function showError(msg) {
+        if (!el.error) return;
+        el.error.textContent = msg;
+        show(el.error, Boolean(msg));
+      }
+      function autoGrow() {
+        if (!el.basic) return;
+        el.basic.style.height = 'auto';
+        el.basic.style.height = Math.min(el.basic.scrollHeight, 160) + 'px';
+      }
+
+      function resetAll() {
+        messages = []; rounds = 0; currentQuestions = [];
+        currentId = null; currentRequest = ''; currentCategory = 'texto'; gen++;
+        hideSuggest();
+        updateCategoryUI();
+        el.basic.value = ''; autoGrow();
+        show(el.qPanel, false); show(el.rPanel, false); show(el.hint, true);
+        showError(''); setBusy(false);
+        document.body.classList.remove('has-output');
+        this.classList.remove('has-output');
+        el.basic.focus();
+      }
+
+      async function callApi(forceFinal = false, categoria = null) {
+        showError(''); setBusy(true);
+        try {
+          const payload = { messages, force_final: forceFinal };
+          if (categoria) payload.categoria = categoria;
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: pfHeaders(),
+            body: JSON.stringify(payload),
+          });
+          if (res.status === 403) throw new Error(CSRF_MSG);
+          let json;
+          try { json = await res.json(); } catch { throw new Error('Respuesta no válida del servidor.'); }
+          if (json.quota) renderQuota(json.quota);
+          if (!res.ok || !json.ok) throw new Error(json.error || 'Error inesperado.');
+
+          messages.push({ role: 'assistant', content: json.raw });
+          handleResponse(json.data);
+        } catch (err) {
+          if (messages.length && messages[messages.length - 1].role === 'user') messages.pop();
+          if (messages.length && el.rPanel.hidden && currentQuestions.length) show(el.qPanel, true);
+          showError(err.message || 'No se pudo completar la petición.');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function handleResponse(data) {
+        show(el.hint, false);
+        document.body.classList.add('has-output');
+        this.classList.add('has-output');
+        if (data.categoria && CATEGORIES[data.categoria]) {
+          currentCategory = data.categoria;
+          updateCategoryUI();
+        }
+        if (data.type === 'questions') {
+          rounds++;
+          renderQuestions(data);
+        } else {
+          incViewUsed();
+          renderResult(data.prompt, data.categoria || data.prompt.tipo_salida || currentCategory);
+          renderQuota(PF.quota);
+        }
+      }
+
+      function renderQuestions(data) {
+        show(el.rPanel, false);
+        currentQuestions = (data.questions || []).map(q => {
+          if (typeof q === 'string') return { apartado: null, pregunta: q, tipo: 'abierta', opciones: [] };
+          return {
+            apartado: q.apartado || null,
+            pregunta: q.pregunta || '',
+            tipo: ['unica', 'multiple'].includes(q.tipo) ? q.tipo : 'abierta',
+            opciones: Array.isArray(q.opciones) ? q.opciones.map(o => String(o).trim()).filter(Boolean) : [],
+          };
+        });
+
+        el.qIntro.textContent = data.intro || 'Para afinar tu prompt, cuéntame un poco más';
+        el.qForm.replaceChildren();
+
+        const colors = ['c-blue', 'c-red', 'c-yellow', 'c-green'];
+        currentQuestions.forEach((q, i) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'question';
+
+          const mainLabel = document.createElement('label');
+          mainLabel.className = 'q-main-label';
+          if (q.tipo === 'abierta') mainLabel.htmlFor = 'q' + i;
+
+          if (q.apartado) {
+            const badge = document.createElement('span');
+            badge.className = 'q-badge ' + colors[i % colors.length];
+            badge.textContent = SECTION_TITLE[q.apartado] || q.apartado;
+            mainLabel.append(badge);
+          }
+          const textSpan = document.createElement('span');
+          textSpan.textContent = q.pregunta;
+          mainLabel.append(textSpan);
+          wrap.append(mainLabel);
+
+          if ((q.tipo === 'unica' || q.tipo === 'multiple') && q.opciones.length > 0) {
+            const optContainer = document.createElement('div');
+            optContainer.className = `q-options q-tipo-${q.tipo}`;
+            const groupName = `q_opt_${i}`;
+            const inputType = q.tipo === 'unica' ? 'radio' : 'checkbox';
+
+            const customWrap = document.createElement('div');
+            customWrap.className = 'q-custom-wrap';
+            customWrap.hidden = true;
+            const customInput = document.createElement('input');
+            customInput.type = 'text';
+            customInput.placeholder = 'Escribe tu respuesta personalizada...';
+            customWrap.append(customInput);
+
+            const updateSelectedClasses = () => {
+              optContainer.querySelectorAll('.q-option').forEach(label => {
+                const inp = label.querySelector('.q-opt-input');
+                label.classList.toggle('selected', Boolean(inp && inp.checked));
+              });
+            };
+
+            q.opciones.forEach((opText, opIdx) => {
+              const label = document.createElement('label');
+              label.className = 'q-option';
+              const input = document.createElement('input');
+              input.type = inputType;
+              input.name = groupName;
+              input.value = opText;
+              input.className = 'q-opt-input';
+              input.addEventListener('change', () => {
+                if (q.tipo === 'unica' && otherInput.checked) {
+                  otherInput.checked = false;
+                  customWrap.hidden = true;
+                }
+                updateSelectedClasses();
+              });
+              const indicator = document.createElement('span');
+              indicator.className = 'q-opt-indicator';
+              const text = document.createElement('span');
+              text.className = 'q-opt-text';
+              text.textContent = opText;
+              label.append(input, indicator, text);
+              optContainer.append(label);
+            });
+
+            const otherLabel = document.createElement('label');
+            otherLabel.className = 'q-option q-opt-other';
+            const otherInput = document.createElement('input');
+            otherInput.type = inputType;
+            otherInput.name = groupName;
+            otherInput.value = '__custom__';
+            otherInput.className = 'q-opt-input q-opt-other-input';
+            otherInput.addEventListener('change', () => {
+              if (otherInput.checked) {
+                customWrap.hidden = false;
+                customInput.focus();
+              } else {
+                customWrap.hidden = true;
+              }
+              updateSelectedClasses();
+            });
+            customInput.addEventListener('input', () => {
+              if (!otherInput.checked) {
+                otherInput.checked = true;
+                updateSelectedClasses();
+              }
+            });
+            const otherIndicator = document.createElement('span');
+            otherIndicator.className = 'q-opt-indicator';
+            const otherTextSpan = document.createElement('span');
+            otherTextSpan.className = 'q-opt-text';
+            otherTextSpan.textContent = '+ Otra respuesta...';
+            otherLabel.append(otherInput, otherIndicator, otherTextSpan);
+            optContainer.append(otherLabel);
+            wrap.append(optContainer, customWrap);
+          } else {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.id = 'q' + i;
+            input.autocomplete = 'off';
+            input.maxLength = 500;
+            wrap.append(input);
+          }
+
+          el.qForm.append(wrap);
+        });
+
+        show(el.qPanel, true);
+        const firstInp = el.qForm.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
+        firstInp?.focus();
+      }
+
+      function collectAnswers() {
+        const lines = currentQuestions.map((q, i) => {
+          let ansText = '';
+          if (q.tipo === 'unica' || q.tipo === 'multiple') {
+            const groupName = `q_opt_${i}`;
+            const checkedInputs = Array.from(el.qForm.querySelectorAll(`input[name="${groupName}"]:checked`));
+            const hasCustom = checkedInputs.some(inp => inp.value === '__custom__');
+            const customVal = (el.qForm.querySelectorAll('.q-custom-wrap input')[i]?.value || '').trim();
+            const selectedOps = checkedInputs.filter(inp => inp.value !== '__custom__').map(inp => inp.value);
+            if (q.tipo === 'unica') {
+              ansText = hasCustom && customVal ? customVal : (selectedOps[0] || '');
+            } else {
+              if (hasCustom && customVal) selectedOps.push(customVal);
+              ansText = selectedOps.join(', ');
+            }
+          } else {
+            ansText = (this.querySelector('#q' + i)?.value || '').trim();
+          }
+          return `${i + 1}. ${SECTION_TITLE[q.apartado] ? '[' + SECTION_TITLE[q.apartado] + '] ' : ''}${q.pregunta}\n   Respuesta: ${ansText || '(sin respuesta, decide tú lo más razonable)'}`;
+        });
+        return 'Mis respuestas a tus preguntas:\n' + lines.join('\n');
+      }
+
+      function submitAnswers(skip = false) {
+        messages.push({ role: 'user', content: skip ? 'Prefiero no responder. Genera el prompt final con lo que ya sabes.' : collectAnswers() });
+        show(el.qPanel, false);
+        callApi(skip || rounds >= MAX_ROUNDS, currentCategory);
+      }
+
+      function assemble(p, tipo = currentCategory) {
+        const cat = CATEGORIES[tipo] || CATEGORIES[p.tipo_salida] || CATEGORIES.texto;
+        const parts = [];
+        const usedKeys = new Set(['tipo_salida', 'necesita_fuentes', 'categoria']);
+
+        cat.sections.forEach(([key, title]) => {
+          const val = (p[key] || '').trim();
+          if (val) {
+            parts.push(`## ${title}\n${val}`);
+            usedKeys.add(key);
+          }
+        });
+
+        Object.entries(p).forEach(([key, val]) => {
+          if (usedKeys.has(key)) return;
+          if (typeof val === 'string' && val.trim()) {
+            const title = SECTION_TITLE[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            parts.push(`## ${title}\n${val.trim()}`);
+          }
+        });
+
+        return parts.join('\n\n');
+      }
+
+      function renderResult(p, tipo = currentCategory) {
+        show(el.qPanel, false);
+        el.output.value = assemble(p, tipo);
+        show(el.rPanel, true);
+        el.output.focus();
+        buildAiLinks(tipo, Boolean(p.necesita_fuentes));
+        saveCurrent(tipo, Boolean(p.necesita_fuentes));
+      }
+
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; }
+        catch {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;';
+          document.body.append(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch {}
+          ta.remove();
+          return ok;
+        }
+      }
+
+      function flash(btn, msg) {
+        const old = btn.dataset.label || btn.textContent; btn.dataset.label = old;
+        btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 1600);
+      }
+
+      function recommend(tipo, fuentes) {
+        const valid = ['texto', 'imagen', 'video', 'audio', 'datos', 'codigo', 'proyecto'];
+        const t = valid.includes(tipo) ? tipo : 'texto';
+        const rows = AI_CATALOG.ias.map(ai => {
+          const blocked = (t === 'imagen' && !ai.imagen) || (t === 'video' && !ai.video) || (t === 'audio' && !ai.audio);
+          let score = ai.afinidad[t] ?? 1;
+          if (fuentes) score += ai.busqueda === 2 ? 3 : (ai.busqueda === 1 ? 0 : -1);
+          return { ai, blocked, score };
+        });
+        rows.sort((a, b) => (a.blocked - b.blocked) || (b.score - a.score));
+        const top = rows.slice(0, 3).map(r => ({ ai: r.ai, why: reasonTop(r.ai, t, fuentes) }));
+        const groups = new Map();
+        rows.slice(3).forEach(r => {
+          const why = reasonNot(r.ai, t, fuentes);
+          if (!groups.has(why)) groups.set(why, []);
+          groups.get(why).push(r.ai);
+        });
+        return { top, groups: [...groups].map(([why, ias]) => ({ why, ias })) };
+      }
+
+      function reasonTop(ai, t, fuentes) {
+        if (t === 'video') return `Especializada en generación de vídeo cinemático. ${ai.fortaleza}`;
+        if (t === 'audio') return `Especializada en audio y música generativa. ${ai.fortaleza}`;
+        if (t === 'proyecto') return `Diseñada para generación de software y apps. ${ai.fortaleza}`;
+        if (t === 'imagen') return `Genera imágenes de forma nativa. ${ai.fortaleza}`;
+        if (t === 'codigo') return `Especializada en código y programación. ${ai.fortaleza}`;
+        if (fuentes && ai.busqueda === 2) return 'Busca en la web y cita fuentes.';
+        return ai.fortaleza;
+      }
+
+      function reasonNot(ai, t, fuentes) {
+        if (t === 'video' && !ai.video) return 'No genera vídeo de forma nativa.';
+        if (t === 'audio' && !ai.audio) return 'No genera pistas de audio.';
+        if (t === 'imagen' && !ai.imagen) return 'No genera imágenes de forma nativa.';
+        if (fuentes && ai.busqueda !== 2) return 'Menos centrada en buscar y citar fuentes.';
+        return 'Alternativa para este tipo de tarea.';
+      }
+
+      function makeAiLink(ai, text, cls) {
+        const a = document.createElement('a');
+        a.textContent = text; a.href = ai.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        if (cls) a.className = cls;
+        a.title = `Copia el prompt y abre ${ai.name}`;
+        a.addEventListener('click', () => {
+          const prompt = el.output.value.trim();
+          copyText(prompt);
+          const enc = encodeURIComponent(prompt);
+          a.href = (ai.param && enc.length <= 1800) ? `${ai.url}?${ai.param}=${enc}` : ai.url;
+        });
+        return a;
+      }
+
+      function buildAiLinks(tipo, fuentes = false) {
+        show(el.imgNote, tipo === 'imagen');
+        const { top, groups } = recommend(tipo, fuentes);
+        const colors = ['blue', 'red', 'yellow'];
+        el.recList.replaceChildren();
+        top.forEach(({ ai, why }, i) => {
+          const li = document.createElement('li'); li.className = 'rec-item c-' + colors[i];
+          const num = document.createElement('span'); num.className = 'rec-num'; num.textContent = String(i + 1);
+          const body = document.createElement('div'); body.className = 'rec-body';
+          const head = document.createElement('div'); head.className = 'rec-head';
+          const name = document.createElement('strong'); name.textContent = ai.name; head.append(name);
+          if (i === 0) {
+            const tag = document.createElement('span'); tag.className = 'rec-star'; tag.textContent = 'Recomendada'; head.append(tag);
+          }
+          const reason = document.createElement('p'); reason.textContent = why;
+          body.append(head, reason);
+          const open = makeAiLink(ai, 'Abrir', 'rec-open');
+          open.setAttribute('aria-label', `Copiar el prompt y abrir ${ai.name}`);
+          li.append(num, body, open);
+          el.recList.append(li);
+        });
+        el.recOthers.replaceChildren();
+        groups.forEach(({ why, ias }) => {
+          const g = document.createElement('div'); g.className = 'rec-group';
+          const r = document.createElement('p'); r.className = 'rec-reason'; r.textContent = why;
+          const list = document.createElement('div'); list.className = 'ia-list';
+          ias.forEach(ai => list.append(makeAiLink(ai, ai.name)));
+          g.append(r, list);
+          el.recOthers.append(g);
+        });
+        el.recMore.open = false;
+        el.recNote.textContent = `Recomendaciones orientativas según el criterio editorial de Promptiful (${AI_CATALOG.revisado}).`;
+      }
+
+      // Guardar en historial (se ejecuta silenciosamente en segundo plano en ambas vistas)
+      async function hApi(body) {
+        if (!PF.history) return { ok: false };
+        const res = await fetch(PF.history, body
+          ? { method: 'POST', headers: pfHeaders(), body: JSON.stringify(body) }
+          : { method: 'GET', headers: pfHeaders(false) });
+        if (res.status === 403) throw new Error(CSRF_MSG);
+        const json = await res.json();
+        if (!res.ok || !json.ok) throw new Error(json.error || 'Error en el historial.');
+        return json;
+      }
+      async function mutate(body) {
+        try {
+          const j = await hApi(body);
+          if (showHistory && j && j.items) { historyItems = j.items; renderHistory(); }
+          return j;
+        } catch { return null; }
+      }
+      async function saveCurrent(tipo, fuentes = false) {
+        if (!currentRequest) return;
+        const prompt = el.output.value;
+        if (currentId) { await mutate({ action: 'update', id: currentId, prompt, messages }); return; }
+        const myGen = gen;
+        const j = await mutate({ action: 'add', request: currentRequest, prompt, type: tipo || 'otro', fuentes, messages });
+        if (j && j.id && myGen === gen) currentId = j.id;
+      }
+
+      // Historial lateral (solo se inicializa si showHistory === true)
+      let historyItems = [];
+      let editingId = null;
+      let sugItems = [], sugActive = -1;
+
+      function renderHistory() {
+        if (!showHistory || !el.sidebar) return;
+        const list = $('historyList');
+        if (!list) return;
+        list.replaceChildren();
+        if (historyItems.length === 0) {
+          const empty = document.createElement('p'); empty.className = 'h-empty'; empty.textContent = 'Aquí aparecerán tus prompts recientes.'; list.append(empty);
+          return;
+        }
+        historyItems.forEach(item => {
+          const row = document.createElement('div'); row.className = 'h-item';
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'h-main';
+          btn.innerHTML = `<span class="h-title">${item.request}</span><span class="h-meta">${item.type}</span>`;
+          btn.addEventListener('click', () => {
+            currentId = item.id;
+            currentRequest = item.request;
+            el.basic.value = item.request;
+            autoGrow();
+            el.output.value = item.prompt;
+            show(el.qPanel, false);
+            show(el.rPanel, true);
+            show(el.hint, false);
+            buildAiLinks(item.type, item.fuentes);
+          });
+          row.append(btn);
+          list.append(row);
+        });
+      }
+
+      function initHistory() {
+        if (!showHistory || !el.sidebar) return;
+        const toggle = $('sideToggle'), scrim = $('sideScrim');
+        const setSidebar = open => {
+          el.sidebar.classList.toggle('open', open);
+          document.body.classList.toggle('side-open', open);
+          toggle?.setAttribute('aria-expanded', open);
+        };
+        toggle?.addEventListener('click', () => setSidebar(!el.sidebar.classList.contains('open')));
+        scrim?.addEventListener('click', () => setSidebar(false));
+        hApi().then(j => { if (j && j.items) { historyItems = j.items; renderHistory(); } }).catch(() => {});
+      }
+
+      // Diálogos informativos
+      function wireDialog(dlgId, openId, closeId) {
+        const dlg = $(dlgId), openBtn = $(openId), closeBtn = $(closeId);
+        if (!dlg || !openBtn) return;
+        openBtn.addEventListener('click', () => dlg.showModal());
+        closeBtn?.addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      }
+      if (showTopbar) {
+        wireDialog('aboutDialog', 'aboutLink', 'aboutClose');
+        wireDialog('peDialog', 'peLink', 'peClose');
+      }
+
+      // Sugerencias
+      function hideSuggest() { if (el.suggest) { el.suggest.hidden = true; el.searchWrap?.classList.remove('open'); } }
+
+      // Eventos de inicio y respuesta
+      function start() {
+        const text = el.basic.value.trim();
+        if (!text) { el.basic.focus(); return; }
+        messages = []; rounds = 0;
+        currentId = null; currentRequest = text; gen++;
+        hideSuggest();
+        show(el.qPanel, false); show(el.rPanel, false);
+        messages.push({ role: 'user', content: 'Petición del usuario: ' + text });
+        callApi(false, null);
+      }
+
+      el.form.addEventListener('submit', e => { e.preventDefault(); start(); });
+      el.improve.addEventListener('click', start);
+      el.reset.addEventListener('click', () => resetAll.call(this));
+      el.basic.addEventListener('input', autoGrow);
+
+      if (el.brand) {
+        el.brand.addEventListener('click', e => {
+          if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          resetAll.call(this);
+          window.scrollTo(0, 0);
+        });
+      }
+
+      el.send.addEventListener('click', () => submitAnswers(false));
+      el.skip.addEventListener('click', () => submitAnswers(true));
+      el.qForm.addEventListener('submit', e => { e.preventDefault(); submitAnswers(false); });
+      el.copy.addEventListener('click', async () => flash(el.copy, (await copyText(el.output.value)) ? '¡Copiado!' : 'No se pudo copiar'));
+      el.regen.addEventListener('click', () => {
+        messages.push({ role: 'user', content: 'Genera otra versión distinta y mejorada del prompt final.' });
+        callApi(true, currentCategory);
+      });
+
+      initCategoryMenu();
+      updateCategoryUI();
+      renderQuota(PF.quota);
+      if (showHistory) initHistory();
+
+      // Recoger idea desde landing si se navega a /app
+      if (!viewLimit) {
+        try {
+          const idea = sessionStorage.getItem('pf_idea');
+          if (idea) {
+            sessionStorage.removeItem('pf_idea');
+            el.basic.value = idea.slice(0, 1500);
+            autoGrow();
+            start();
+          }
+        } catch (_) {}
+      }
+    }
+  }
+  customElements.define('promptiful-tool', PromptifulTool);
+}
+</script>

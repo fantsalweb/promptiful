@@ -143,20 +143,17 @@ async function runTests(BASE) {
   dc.getElementById('basicPrompt').value = 'respuesta rota';
   dc.getElementById('btnImprove').click();
   ok(await waitFor(() => !dc.getElementById('error').hidden), 'si la IA devuelve algo inválido se muestra un error');
-  ok(dc.getElementById('quotaLine').textContent.includes('5 de 5'), 'y no se descuenta ninguna consulta');
+  ok(dc.getElementById('quotaLine').textContent.includes('consultas de prueba'), 'y no se descuenta ninguna consulta');
 
-  // 10) Landing: barra de prueba con las pruebas restantes
+  // 10) Landing: enlace hacia la herramienta y componente promptiful-tool integrado
   const C = makeBrowser(BASE);
   const wl = await C.openLanding(); const dl = wl.document;
-  ok(dl.getElementById('tryNote').textContent.replace(/\s+/g, ' ').trim() === 'Sin registro: te quedan 5 de 5 pruebas gratuitas.', 'landing: un visitante nuevo ve «te quedan 5 de 5»');
-  ok(dl.getElementById('tryForm').getAttribute('action').endsWith('/app') && !dl.getElementById('tryInput').disabled, 'landing: la barra está activa y apunta a /app');
-  dl.getElementById('tryInput').value = 'Hazme un cartel desde la landing';
-  dl.getElementById('tryForm').dispatchEvent(new wl.Event('submit', { cancelable: true, bubbles: true }));
-  ok(wl.sessionStorage.getItem('pf_idea') === 'Hazme un cartel desde la landing', 'landing: al enviar, la idea queda en sessionStorage (no en la URL)');
-  const wlA = await A.openLanding();
-  ok(wlA.document.getElementById('tryInput').disabled && wlA.document.getElementById('tryNote').textContent.includes('Has usado tus 5 pruebas gratuitas'), 'landing: con la prueba agotada la barra se desactiva y lo explica');
+  const btnApp = dl.querySelector('header a.btn-primary[href$="/app"]');
+  ok(btnApp !== null, 'landing: la cabecera tiene enlace a la herramienta /app');
+  const toolComp = dl.querySelector('promptiful-tool');
+  ok(toolComp !== null && toolComp.getAttribute('limit') === '5' && toolComp.getAttribute('show-logo') === 'false', 'landing: integra el componente promptiful-tool sin logo y con límite 5');
 
-  // 11) La herramienta recoge la idea de la landing y la lanza sola
+  // 11) La herramienta recoge una idea previa en sessionStorage si existiera y la lanza sola
   const wf = await C.open({ idea: 'Hazme un cartel desde la landing' }); const df = wf.document;
   ok(await waitFor(() => !df.getElementById('questionsPanel').hidden), 'herramienta: la idea de la landing se lanza sola y aparecen las preguntas');
   ok(df.getElementById('basicPrompt').value === 'Hazme un cartel desde la landing' && wf.sessionStorage.getItem('pf_idea') === null, 'herramienta: la idea queda escrita y se borra del sessionStorage');

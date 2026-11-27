@@ -8,16 +8,27 @@ use Config\Promptiful;
 
 class Home extends BaseController
 {
-    /** Landing page, con la barra de prueba y las pruebas gratuitas que le quedan al visitante. */
+    /** Landing page, con la herramienta interactiva y las pruebas gratuitas que le quedan al visitante. */
     public function index(): string
     {
+        helper('form');
         $cfg     = config(Promptiful::class);
         $visitor = new Visitor($this->request, $this->response, $cfg);
+        $quota   = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
 
         return view('landing', [
             'appUrl' => site_url('app'),
-            'quota'  => (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash()),
+            'quota'  => $quota,
             'media'  => $this->heroMedia(),
+            'pf'     => [
+                'api'         => site_url('api/generate'),
+                'history'     => site_url('api/history'),
+                'csrf'        => csrf_hash(),
+                'csrfHeader'  => csrf_header(),
+                'quota'       => $quota,
+                'historyMax'  => $cfg->anonHistoryMax,
+                'appUrl'      => site_url('app'),
+            ],
         ]);
     }
 
@@ -58,6 +69,7 @@ class Home extends BaseController
                 'csrfHeader'  => csrf_header(),
                 'quota'       => $quota,
                 'historyMax'  => $cfg->anonHistoryMax,
+                'appUrl'      => site_url('app'),
             ],
         ]);
     }
