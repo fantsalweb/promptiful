@@ -192,6 +192,7 @@ $limit       = $limit ?? null;
   /* Bloques de contenido (preguntas, resultado) */
   promptiful-tool .panel { width: 100%; margin-top: 28px; text-align: left; box-sizing: border-box; }
   promptiful-tool .panel[hidden] { display: none; }
+  promptiful-tool .panel.panel-busy { opacity: .65; pointer-events: none; transition: opacity .2s ease; }
   promptiful-tool .panel h2 { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
   promptiful-tool .panel p.sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 
@@ -789,6 +790,13 @@ if (!customElements.get('promptiful-tool')) {
         if (el.send) el.send.disabled = busy;
         if (el.skip) el.skip.disabled = busy;
         if (el.regen) el.regen.disabled = busy;
+        if (el.categoryBtn) el.categoryBtn.disabled = busy;
+        if (el.qPanel) el.qPanel.classList.toggle('panel-busy', busy);
+        if (el.qForm) {
+          el.qForm.querySelectorAll('input, button, select, textarea').forEach(inp => {
+            inp.disabled = busy;
+          });
+        }
       }
       function showError(msg) {
         if (!el.error) return;
@@ -984,6 +992,9 @@ if (!customElements.get('promptiful-tool')) {
         show(el.qPanel, true);
         const firstInp = el.qForm.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
         firstInp?.focus();
+        setTimeout(() => {
+          el.qPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
       }
 
       function collectAnswers() {
@@ -1011,7 +1022,6 @@ if (!customElements.get('promptiful-tool')) {
 
       function submitAnswers(skip = false) {
         messages.push({ role: 'user', content: skip ? 'Prefiero no responder. Genera el prompt final con lo que ya sabes.' : collectAnswers() });
-        show(el.qPanel, false);
         callApi(skip || rounds >= MAX_ROUNDS, currentCategory);
       }
 
@@ -1046,6 +1056,9 @@ if (!customElements.get('promptiful-tool')) {
         el.output.focus();
         buildAiLinks(tipo, Boolean(p.necesita_fuentes));
         saveCurrent(tipo, Boolean(p.necesita_fuentes));
+        setTimeout(() => {
+          el.rPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
       }
 
       async function copyText(text) {
