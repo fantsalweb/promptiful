@@ -4,7 +4,7 @@ Promptiful convierte una idea sencilla («créame un post para mi blog sobre via
 
 La interfaz imita la portada de un buscador (logo con letras de colores y una barra centrada). Los prompts se generan con la API de DeepSeek a través de un backend en **CodeIgniter 4** que oculta la API key y controla el uso.
 
-> **Estado:** prototipo en desarrollo. Esta es la *fase 1* de la migración a CodeIgniter 4: misma funcionalidad que la versión en PHP simple, con prueba gratuita limitada e historial en base de datos. Todavía **no hay cuentas de usuario, panel de administración ni cobros**. Lee [Estado y limitaciones](#estado-y-limitaciones) antes de exponerlo públicamente.
+> **Estado:** prototipo funcional en evolución. Cuenta con backend en CodeIgniter 4, prueba gratuita limitada, historial en base de datos, registro/acceso de usuarios y área privada `/admin`. Todavía **no hay panel de administración global ni sistema de cobros**. Lee [Seguridad y privacidad](#seguridad-y-privacidad) antes de exponerlo públicamente.
 
 ## Características
 
@@ -17,12 +17,13 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
   - 💻 **Código** *(Cursor, Gemini CLI, Antigravity, GitHub Copilot)*: Lenguaje y versión, Contexto/Entorno, Entrada esperada, Lógica/Requisitos, Manejo de errores, Restricciones de rendimiento y Casos de prueba.
   - 🚀 **Proyecto** *(Google Stitch, v0, Antigravity)*: Visión del producto, Arquitectura UI / Secciones, Design System, Funcionalidades clave, Flujo de usuario y Preparación para backend.
 - **Selector interactivo de categoría:** Si la IA detecta una categoría pero el usuario prefiere otro enfoque, un selector desplegable en la cabecera permite cambiarla en vivo, recargando las preguntas adaptadas a la nueva categoría.
-- **Preguntas dinámicas e interactivas:** Botones tipo chip (*píldoras*) para responder en un clic mediante selección única (*radio buttons*) o selección múltiple (*checkboxes*), con opción «+ Otra respuesta...» para añadir detalles propios o escribir respuestas personalizadas.
+- **Preguntas dinámicas e interactivas:** Botones tipo chip (*píldoras*) para responder en un clic mediante selección única (*radio buttons*) o selección múltiple (*checkboxes*), con indicador visual («Elige una opción» / «Puedes elegir varias opciones») y opción «+ Otra respuesta...».
 - **Prompt final estructurado:** Montado en un cuadro editable con encabezados `##` para cada parámetro y bloque de prompt continuo en herramientas visuales.
 - **Recomendador de IA especializado:** Prioriza las mejores herramientas según la categoría detectada (Midjourney, Flux, Veo, Sora, Runway, ElevenLabs, Suno, Cursor, v0, Stitch, ChatGPT, Claude, Gemini, etc.), copiando el prompt al portapapeles y abriendo la consulta donde esté soportado.
 - **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
 - **Web Component nativo `<promptiful-tool>`:** Componente modular reutilizable que permite embeber el generador en cualquier página con props configurables (`show-logo`, `show-history`, `show-topbar`, `limit`).
-- **Prueba interactiva en la landing:** La portada integra una sección completa con `<promptiful-tool>` sin logo ni barra lateral y con límite de 5 consultas locales, permitiendo probar la IA sin salir de la página principal.
+- **Landing actualizada y prueba interactiva:** La portada integra `<promptiful-tool>` con límite de 5 consultas locales, pestañas interactivas en «Anatomía de un prompt» para explorar las 7 categorías y modal de **Acceder / Crear cuenta**.
+- **Cuentas de usuario y panel privado `/admin`:** Registro e inicio de sesión nativos en CodeIgniter 4 (`users`) que redirigen al área privada `/admin`, manteniendo `/app` accesible de forma pública para visitantes anónimos.
 - **Transición y scroll inteligente:** Las preguntas se inhabilitan suavemente mientras se procesa la solicitud para evitar saltos de pantalla, y la vista se desplaza con animación fluida (*smooth scroll*) al resultado una vez generado.
 - **Historial anónimo sincronizado:** Guarda silenciosamente los prompts generados en la landing para que sigan disponibles si el usuario abre la herramienta completa en `/app`.
 - **Prueba gratuita sin registro:** Consultas gratuitas por navegador (cookie), con un tope más holgado por IP para no castigar a redes compartidas. El contador caduca a los 30 días.
@@ -34,10 +35,13 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /` | Landing page |
-| `GET /app` | La herramienta (recibe las rutas de la API, el token CSRF y el estado de la prueba) |
+| `GET /` | Landing page con herramienta embebida y modal de acceso/registro |
+| `GET /app` | La herramienta pública para visitantes anónimos |
+| `GET /admin` | Área privada de la herramienta para usuarios registrados (protegida por `AuthFilter`) |
+| `GET /logout` | Cierra la sesión del usuario y redirige a `/` |
 | `POST /api/generate` | Conversación con DeepSeek: devuelve preguntas o el prompt final |
 | `GET /api/history`, `POST /api/history` | Historial del navegador (`add`, `get`, `update`, `delete`, `clear`) |
+| `POST /api/auth/login`, `register`, `logout` | Endpoints JSON de autenticación protegidos por CSRF |
 
 ```
 Api\Generate:  CSRF → límite de peticiones → cuota de prueba → tope de gasto
@@ -53,13 +57,15 @@ Api\Generate:  CSRF → límite de peticiones → cuota de prueba → tope de ga
 app/
 ├── Config/Promptiful.php         Ajustes de Promptiful (se sobrescriben desde .env)
 ├── Controllers/
-│   ├── Home.php                  Landing y herramienta
-│   └── Api/{Generate,History}.php
+│   ├── Home.php                  Landing y herramienta pública
+│   ├── Admin.php                 Área privada /admin
+│   └── Api/{Auth,Generate,History}.php
+├── Filters/AuthFilter.php        Protección de rutas privadas
 ├── Libraries/                    PromptRules (prompt de sistema + validación), DeepSeekClient,
 │                                 Visitor (cookie + IP hasheada), TrialQuota
-├── Models/                       HistoryModel, TrialUsageModel, ApiCallModel
-├── Database/Migrations/          trial_usage, api_calls, history_entries
-└── Views/                        landing.php, tool.php, partials/tool_component.php
+├── Models/                       UserModel, HistoryModel, TrialUsageModel, ApiCallModel
+├── Database/Migrations/          trial_usage, api_calls, history_entries, users
+└── Views/                        landing.php, tool.php, admin/tool.php, partials/tool_component.php
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```
@@ -137,10 +143,11 @@ Todo se ajusta en `.env` con el prefijo `promptiful.` (los valores por defecto e
 - Identificación anónima con una cookie `HttpOnly` y `SameSite=Lax` de 128 bits aleatorios. **La IP se guarda solo como hash** (HMAC con sal), nunca en claro.
 - El historial de un navegador solo es accesible con su cookie; las consultas a base de datos usan el constructor de consultas de CodeIgniter.
 - La interfaz inserta el contenido del usuario o de la IA con `textContent`; `innerHTML` solo se usa con iconos SVG constantes.
+- Contraseñas almacenadas con `password_hash(..., PASSWORD_DEFAULT)`, verificación con `password_verify()`, regeneración de sesión al autenticar y filtro `AuthFilter` en `/admin`.
 
 **No implementado todavía**
 
-- CAPTCHA, cuentas de usuario, panel de administración y cobros.
+- CAPTCHA, panel de administración global (gestión de usuarios/métricas) y cobros.
 - Cifrado de los historiales: se guardan en texto plano en la base de datos.
 - Política de privacidad, términos de uso y aviso de cookies (necesarios antes de abrirlo al público).
 - Una prueba gratuita por IP puede esquivarse con una VPN; el tope global de gasto limita el daño, no lo impide.

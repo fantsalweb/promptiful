@@ -119,6 +119,15 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Transición y feedback visual mejorados:** las preguntas se mantienen visibles pero inhabilitadas (`.panel-busy`) mientras se genera el prompt para evitar saltos bruscos en el diseño, seguido de un desplazamiento suave (*smooth scroll*) al panel de resultado cuando el prompt está listo.
 - **Corrección de ámbito léxico:** uso de una referencia fija `host` dentro del Custom Element para asegurar el acceso a propiedades y métodos desde cualquier callback asíncrono sin depender de `this`.
 
+## Hito 17 · Actualización de la landing, indicadores de selección y cuentas de usuario (`/admin`)
+
+- **Contenido de la landing adaptado a las 7 categorías:** actualización de *«Qué incluye»*, *«Cómo funciona»*, *«Ejemplos»* (ampliados a 6 categorías) y *«Preguntas frecuentes»*, además de **7 pestañas interactivas** en *«Anatomía de un prompt»* para consultar la estructura específica de cada categoría.
+- **Indicador de selección en preguntas:** aviso discreto (`<small class="q-type-hint">`) sobre los chips indicando *«Elige una opción»* (radio) o *«Puedes elegir varias opciones»* (checkbox).
+- **Cuentas de usuario en CodeIgniter 4:** nueva migración (`users`), `UserModel` con `password_hash`/`password_verify`, controlador `Api\Auth` (`/api/auth/login`, `/api/auth/register`, `/api/auth/logout`) y filtro `AuthFilter`.
+- **Modal de Acceso / Registro en la portada:** botón **Acceder** junto a *«Probar ahora»* y *«Probar Promptiful»* en `landing.php`, con vista inicial de *Iniciar sesión* y cambio al formulario de *Crear una cuenta* desde el pie (*«¿Eres nuevo en Promptiful?»*).
+- **Área privada `/admin`:** nueva vista protegida `app/Views/admin/tool.php` a la que se redirige tras iniciar sesión o registrarse, mostrando el email del usuario y el enlace **Cerrar sesión** en la barra superior, manteniendo `/app` pública para visitantes anónimos.
+
+
 
 
 
