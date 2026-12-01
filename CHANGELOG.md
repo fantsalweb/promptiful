@@ -135,6 +135,7 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - *Prompt engineering:* selector interactivo para las 7 categorías reales de `PromptRules.php` con acordeones desplegables (`Qué es`, `Para qué sirve`, `Ejemplo`) adaptados a los parámetros reales de cada categoría.
   - *Privacidad y uso de datos:* resumen verificado sobre el envío a DeepSeek, cookie de historial, hash de IP y cifrado de contraseñas.
 - **Ayuda contextual en preguntas dinámicas:** botón discreto `(i)` junto al enunciado de cada pregunta (solo cuando existe una explicación segura asociada a su `apartado`), que despliega en línea para qué sirve esa información sin interferir con la selección de respuestas ni con DeepSeek.
+- **Refinamiento de CTAs en la landing (`landing.php`):** unificación del botón principal a **«Probar ahora»**, incorporación de **«Acceder»** en el pie de página y botón **«Crear cuenta gratis»** en el CTA final (abriendo el modal directamente en modo registro).
 
 
 

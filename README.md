@@ -29,7 +29,8 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 - **Prueba gratuita sin registro:** Consultas gratuitas por navegador (cookie), con un tope más holgado por IP para no castigar a redes compartidas. El contador caduca a los 30 días.
 - **Control de abuso y de coste:** límite de peticiones por visitante, tope global diario de gasto (opcional) y registro de los tokens de cada llamada.
 - **Vídeo de demostración en el hero:** la landing muestra el vídeo (o el GIF) que pongas en `public/media/`, sin tocar código. Hasta entonces, un hueco «Próximamente».
-- Landing page, modales de ayuda, modo oscuro y diseño adaptable a móvil.
+- **Centro de ayuda unificado y ayuda contextual:** Acceso único **Ayuda** en la barra superior con modal de 3 pestañas (*Sobre Promptiful*, *Prompt engineering* por 7 categorías y *Privacidad y uso de datos*), además de iconos `(i)` opcionales en las preguntas dinámicas.
+- Landing page con CTAs unificados (*«Probar ahora»*, *«Acceder»* en cabecera/footer y *«Crear cuenta gratis»*), modo oscuro y diseño adaptable a móvil.
 
 ## Cómo funciona
 
@@ -65,7 +66,7 @@ app/
 │                                 Visitor (cookie + IP hasheada), TrialQuota
 ├── Models/                       UserModel, HistoryModel, TrialUsageModel, ApiCallModel
 ├── Database/Migrations/          trial_usage, api_calls, history_entries, users
-└── Views/                        landing.php, tool.php, admin/tool.php, partials/tool_component.php
+└── Views/                        landing.php, tool.php, admin/tool.php, partials/{tool_component,help_modal}.php
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```
