@@ -207,6 +207,24 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   promptiful-tool .q-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
   promptiful-tool .question { margin-bottom: 20px; }
   promptiful-tool .question label.q-main-label { display: block; font-size: 14px; margin-bottom: 4px; line-height: 1.4; }
+  promptiful-tool .q-help-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; padding: 0; margin-left: 6px; vertical-align: middle;
+    border-radius: 50%; border: 1px solid var(--line); background: var(--chip);
+    color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  promptiful-tool .q-help-btn:hover,
+  promptiful-tool .q-help-btn[aria-expanded="true"] {
+    border-color: var(--blue); color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  }
+  promptiful-tool .q-help-box {
+    margin: 4px 0 8px; padding: 9px 12px; border-radius: 8px;
+    background: var(--chip); border-left: 3px solid var(--blue);
+    font-size: 12.5px; line-height: 1.5; color: var(--muted);
+  }
+  promptiful-tool .q-help-box[hidden] { display: none; }
   promptiful-tool .q-type-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
   promptiful-tool .question input[type="text"] {
     width: 100%; font: 15px Roboto, Arial, sans-serif; color: var(--text); background: var(--surface);
@@ -426,34 +444,17 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   <?php if ($showTopbar): ?>
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="about-link" id="aboutLink">Sobre Promptiful</button>
+      <button type="button" class="about-link" id="helpLink">Ayuda</button>
     </div>
+    <?php if ($userEmail !== ''): ?>
     <div style="display:flex; align-items:center; gap:14px;">
-      <button type="button" class="about-link" id="peLink">Prompt engineering</button>
-      <?php if ($userEmail !== ''): ?>
-        <span style="font-size:13px; color:var(--muted);"><?= esc($userEmail) ?></span>
-        <a href="<?= esc($logoutUrl, 'attr') ?>" class="about-link" style="text-decoration:none; color:var(--red); font-weight:500;">Cerrar sesión</a>
-      <?php endif; ?>
+      <span style="font-size:13px; color:var(--muted);"><?= esc($userEmail) ?></span>
+      <a href="<?= esc($logoutUrl, 'attr') ?>" class="about-link" style="text-decoration:none; color:var(--red); font-weight:500;">Cerrar sesión</a>
     </div>
+    <?php endif; ?>
   </header>
 
-  <dialog class="pf-dialog" id="peDialog" aria-labelledby="peTitle">
-    <div class="modal-body">
-      <h2 id="peTitle">Qué es el prompt engineering</h2>
-      <p>El prompt engineering (ingeniería de prompts) es el arte de escribir instrucciones claras para que una IA te dé justo lo que necesitas. Una petición vaga produce resultados genéricos; una petición bien estructurada produce resultados útiles y previsibles.</p>
-      <p>Promptiful organiza tu idea en apartados profesionales según el tipo de producto solicitado.</p>
-      <div class="row"><button type="button" class="primary" id="peClose">Cerrar</button></div>
-    </div>
-  </dialog>
-
-  <dialog class="pf-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
-    <div class="modal-body">
-      <h2 id="aboutTitle">Sobre Promptiful</h2>
-      <p>Promptiful (beautiful prompt) convierte una idea sencilla en un prompt profesional para cualquier IA. Escribes lo que quieres con tus palabras y Promptiful se encarga del resto.</p>
-      <p class="privacy">Tu texto se envía a un servicio de IA (DeepSeek) para generar el prompt: evita incluir datos personales o confidenciales.</p>
-      <div class="row"><button type="button" class="primary" id="aboutClose">Cerrar</button></div>
-    </div>
-  </dialog>
+  <?= view('partials/help_modal') ?>
   <?php endif; ?>
 
   <?php if ($showHistory): ?>
@@ -876,6 +877,57 @@ if (!customElements.get('promptiful-tool')) {
         }
       }
 
+      const PARAM_HELP = {
+        rol: 'Indicar el perfil o especialidad ayuda a la IA a responder con el criterio y el vocabulario propios de ese profesional.',
+        objetivo_principal: 'Definir exactamente qué quieres conseguir evita respuestas ambiguas y centra el prompt en el resultado útil.',
+        tema: 'Definir exactamente qué quieres conseguir evita respuestas ambiguas y centra el prompt en el resultado útil.',
+        contexto: 'Aportar la situación de partida y la finalidad reduce suposiciones y hace el resultado mucho más relevante.',
+        tono_estilo: 'Elegir el tono (cercano, formal, técnico, persuasivo...) adapta la voz del resultado al canal y al lector.',
+        tono: 'Elegir el tono (cercano, formal, técnico, persuasivo...) adapta la voz del resultado al canal y al lector.',
+        estructura_formato: 'Indicar secciones, listas, tablas o extensión te entrega el resultado listo para usar sin tener que maquetarlo.',
+        formato: 'Indicar secciones, listas, tablas o extensión te entrega el resultado listo para usar sin tener que maquetarlo.',
+        publico_lector: 'Esta información permite adaptar el vocabulario, el nivel de detalle y los ejemplos al público que leerá el contenido.',
+        restricciones: 'Fijar límites claros evita errores frecuentes, datos inventados, relleno innecesario o enfoques que quieres descartar.',
+        ejemplos: 'Mostrar una referencia concreta es la forma más rápida de que la IA imite el estilo o el formato que buscas.',
+        ejemplo: 'Mostrar una referencia concreta es la forma más rápida de que la IA imite el estilo o el formato que buscas.',
+        sujeto_principal: 'Precisar quién o qué protagoniza la escena centra el foco del generador visual en el elemento principal.',
+        estilo_artistico: 'Indicar fotografía, 3D, ilustración o estética evita imágenes genéricas y define el acabado visual.',
+        composicion_encuadre: 'Definir el plano y la disposición en el lienzo controla el protagonismo y deja espacio libre si lo necesitas.',
+        iluminacion: 'La luz aporta realismo, volumen y atmósfera emocional a la escena visual o audiovisual.',
+        paleta_color: 'Fijar los colores dominantes ayuda a mantener coherencia con tu marca o con la sensación que buscas.',
+        aspect_ratio: 'La proporción (16:9, 1:1, 9:16...) adapta la imagen al formato exacto donde la vas a publicar.',
+        negative_prompt: 'Indicar qué elementos evitar reduce defectos visuales, textos borrosos o detalles no deseados.',
+        escena_inicial: 'Establecer el punto de partida visual da coherencia al clip desde el primer segundo.',
+        accion_movimiento: 'Describir qué ocurre en la toma evita vídeos estáticos y aporta movimiento natural.',
+        movimiento_camara: 'Indicar cómo se desplaza la cámara (paneo, dron, zoom) aporta dinamismo cinematográfico.',
+        duracion_ritmo: 'Controlar la duración y velocidad evita transiciones bruscas o movimientos poco naturales.',
+        estilo_visual: 'Define el acabado cinematográfico o animado para unificar toda la secuencia.',
+        consistencia_personaje: 'Fijar rasgos clave evita que los personajes o prendas cambien de aspecto durante el clip.',
+        tipo_audio: 'Aclarar si buscas música, voz o efecto sonoro ajusta la estructura y el formato del resultado.',
+        genero_emocion: 'Indicar el estilo o emoción guía la armonía, la energía y la expresividad del audio.',
+        tempo_velocidad: 'El tempo (BPM) o velocidad de locución controla el ritmo y la intensidad de la pista.',
+        instrumentacion_timbre: 'Especificar instrumentos o timbre vocal define la textura sonora exacta.',
+        estructura_temporal: 'Organizar introducción, desarrollo y cierre evita cortes bruscos o repeticiones.',
+        contexto_dataset: 'Explicar qué representan los datos ayuda a la IA a interpretar correctamente métricas y registros.',
+        esquema_columnas: 'Conocer los nombres reales de columnas o tablas evita que la IA invente campos inexistentes.',
+        objetivo_analisis: 'Concretar la métrica o limpieza necesaria orienta las fórmulas o consultas hacia el cálculo exacto.',
+        formato_salida: 'Indicar SQL, Python, Excel o tabla entrega la solución lista para ejecutar en tu herramienta.',
+        reglas_validacion: 'Definir cómo tratar nulos o duplicados previene errores silenciosos en los totales.',
+        lenguaje_version: 'Indicar lenguaje y versión exacta evita sintaxis incompatible con tu proyecto.',
+        contexto_entorno: 'Explicar dónde encaja el código ayuda a respetar las convenciones de tu arquitectura.',
+        entrada_esperada: 'Precisar qué datos recibe el código garantiza contratos de tipos claros.',
+        logica_requisitos: 'Detallar el comportamiento esperado traduce tu necesidad en reglas concretas.',
+        manejo_errores: 'Definir cómo responder ante fallos produce código más seguro y estable.',
+        restricciones_rendimiento: 'Marcar límites de dependencias o recursos evita soluciones pesadas o innecesarias.',
+        casos_prueba: 'Aportar casos límite ayuda a verificar que el código funciona en escenarios reales.',
+        vision_producto: 'Resumir el problema y los usuarios da coherencia a todas las pantallas de la app.',
+        arquitectura_ui: 'Definir vistas y navegación ordena la interfaz antes de generar código.',
+        design_system: 'Concretar paleta, tipografía y modo oscuro unifica el acabado visual de la aplicación.',
+        funcionalidades_clave: 'Priorizar las acciones esenciales evita que se añadan funciones que no necesitas.',
+        flujo_usuario: 'Explicar el recorrido paso a paso asegura que no falten estados intermedios.',
+        preparacion_backend: 'Definir qué datos deben persistir facilita conectar la interfaz con tu servidor o base de datos.',
+      };
+
       function renderQuestions(data) {
         show(el.rPanel, false);
         currentQuestions = (data.questions || []).map(q => {
@@ -909,7 +961,34 @@ if (!customElements.get('promptiful-tool')) {
           const textSpan = document.createElement('span');
           textSpan.textContent = q.pregunta;
           mainLabel.append(textSpan);
+
+          const helpText = q.apartado && PARAM_HELP[q.apartado] ? PARAM_HELP[q.apartado] : '';
+          let helpBox = null;
+          if (helpText) {
+            const helpBtn = document.createElement('button');
+            helpBtn.type = 'button';
+            helpBtn.className = 'q-help-btn';
+            helpBtn.textContent = 'i';
+            helpBtn.setAttribute('aria-label', 'Más información sobre esta pregunta');
+            helpBtn.setAttribute('aria-expanded', 'false');
+
+            helpBox = document.createElement('div');
+            helpBox.className = 'q-help-box';
+            helpBox.hidden = true;
+            helpBox.textContent = helpText;
+
+            helpBtn.addEventListener('click', e => {
+              e.preventDefault();
+              e.stopPropagation();
+              const isOpen = !helpBox.hidden;
+              helpBox.hidden = isOpen;
+              helpBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            });
+            mainLabel.append(helpBtn);
+          }
+
           wrap.append(mainLabel);
+          if (helpBox) wrap.append(helpBox);
 
           if ((q.tipo === 'unica' || q.tipo === 'multiple') && q.opciones.length > 0) {
             const typeHint = document.createElement('small');
@@ -1263,8 +1342,7 @@ if (!customElements.get('promptiful-tool')) {
         dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
       }
       if (showTopbar) {
-        wireDialog('aboutDialog', 'aboutLink', 'aboutClose');
-        wireDialog('peDialog', 'peLink', 'peClose');
+        wireDialog('helpDialog', 'helpLink', 'helpClose');
       }
 
       // Sugerencias

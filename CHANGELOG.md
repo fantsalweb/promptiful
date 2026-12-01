@@ -127,6 +127,16 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Modal de Acceso / Registro en la portada:** botón **Acceder** junto a *«Probar ahora»* y *«Probar Promptiful»* en `landing.php`, con vista inicial de *Iniciar sesión* y cambio al formulario de *Crear una cuenta* desde el pie (*«¿Eres nuevo en Promptiful?»*).
 - **Área privada `/admin`:** nueva vista protegida `app/Views/admin/tool.php` a la que se redirige tras iniciar sesión o registrarse, mostrando el email del usuario y el enlace **Cerrar sesión** en la barra superior, manteniendo `/app` pública para visitantes anónimos.
 
+## Hito 18 · Centro de Ayuda unificado y ayuda contextual en preguntas
+
+- **Navegación superior simplificada:** se sustituyen los dos accesos anteriores (*Sobre Promptiful* y *Prompt engineering*) por un único enlace **Ayuda** en `tool_component.php`.
+- **Modal único con 3 pestañas (`app/Views/partials/help_modal.php`):**
+  - *Sobre Promptiful:* explicación clara de funcionamiento en 3 pasos, lista de los 7 tipos de contenido, cierre y nota de privacidad sobre DeepSeek.
+  - *Prompt engineering:* selector interactivo para las 7 categorías reales de `PromptRules.php` con acordeones desplegables (`Qué es`, `Para qué sirve`, `Ejemplo`) adaptados a los parámetros reales de cada categoría.
+  - *Privacidad y uso de datos:* resumen verificado sobre el envío a DeepSeek, cookie de historial, hash de IP y cifrado de contraseñas.
+- **Ayuda contextual en preguntas dinámicas:** botón discreto `(i)` junto al enunciado de cada pregunta (solo cuando existe una explicación segura asociada a su `apartado`), que despliega en línea para qué sirve esa información sin interferir con la selección de respuestas ni con DeepSeek.
+
+
 
 
 
