@@ -13,6 +13,8 @@ $showLogo    = $showLogo ?? true;
 $showHistory = $showHistory ?? true;
 $showTopbar  = $showTopbar ?? true;
 $limit       = $limit ?? null;
+$userEmail   = $userEmail ?? ($pf['userEmail'] ?? '');
+$logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
 ?>
 <script>
   window.PF = <?= json_encode($pf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
@@ -426,7 +428,13 @@ $limit       = $limit ?? null;
     <div class="topbar-left">
       <button type="button" class="about-link" id="aboutLink">Sobre Promptiful</button>
     </div>
-    <button type="button" class="about-link" id="peLink">Prompt engineering</button>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button type="button" class="about-link" id="peLink">Prompt engineering</button>
+      <?php if ($userEmail !== ''): ?>
+        <span style="font-size:13px; color:var(--muted);"><?= esc($userEmail) ?></span>
+        <a href="<?= esc($logoutUrl, 'attr') ?>" class="about-link" style="text-decoration:none; color:var(--red); font-weight:500;">Cerrar sesión</a>
+      <?php endif; ?>
+    </div>
   </header>
 
   <dialog class="pf-dialog" id="peDialog" aria-labelledby="peTitle">

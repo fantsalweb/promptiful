@@ -199,6 +199,54 @@
   .cta .strip { position: absolute; inset: 0 0 auto 0; height: 6px; }
   .cta h2 { font-size: clamp(28px, 3.6vw, 40px); }
   .cta p { margin: 14px auto 28px; max-width: 32em; font-size: 18px; color: var(--muted); }
+  .bar-actions { display: flex; align-items: center; gap: 10px; }
+  .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+  /* Modal de Acceso / Registro */
+  .auth-dialog {
+    border: 0; padding: 0; border-radius: 20px; width: min(440px, calc(100% - 32px));
+    background: var(--surface); color: var(--text); box-shadow: 0 16px 48px rgba(0,0,0,.35);
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+  }
+  .auth-dialog::backdrop { background: rgba(32,33,36,.6); backdrop-filter: blur(2px); }
+  .auth-box { padding: 28px 28px 24px; }
+  .auth-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .auth-head h2 { margin: 0; font-size: 24px; font-weight: 600; }
+  .auth-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .auth-close {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--chip); color: var(--muted); font-size: 20px; line-height: 1;
+    cursor: pointer; display: grid; place-items: center; flex: none;
+  }
+  .auth-close:hover { color: var(--text); border-color: var(--muted); }
+  .auth-field { margin-bottom: 16px; text-align: left; }
+  .auth-field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+  .auth-field input {
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font: 15px Roboto, Arial, sans-serif; box-sizing: border-box;
+  }
+  .auth-field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 22%, transparent); }
+  .auth-pass-wrap { position: relative; }
+  .auth-pass-wrap input { padding-right: 76px; }
+  .auth-toggle-pass {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: none; border: 0; color: var(--btn); font-size: 13px; font-weight: 500; cursor: pointer; padding: 4px 8px;
+  }
+  .auth-error {
+    margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+    background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 35%, transparent);
+  }
+  .auth-error[hidden] { display: none; }
+  .auth-submit { width: 100%; justify-content: center; height: 44px; font-size: 15px; margin-top: 4px; }
+  .auth-submit:disabled { opacity: .6; cursor: not-allowed; }
+  .auth-footer {
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line);
+    text-align: center; font-size: 14px; color: var(--muted);
+  }
+  .auth-switch-btn {
+    background: none; border: 0; color: var(--btn); font: 600 14px Roboto, Arial, sans-serif;
+    cursor: pointer; padding: 2px 4px; text-decoration: underline;
+  }
 
   /* Footer */
   .site-footer { margin-top: 76px; background: var(--chip); }
@@ -216,7 +264,7 @@
   }
   @media (max-width: 760px) {
     .nav { display: none; }
-    .bar .btn { margin-left: auto; }
+    .bar-actions { margin-left: auto; }
     .hero { padding: 48px 0 56px; }
     .section { padding: 56px 0; }
     .foot { grid-template-columns: 1fr; }
@@ -240,7 +288,14 @@
       <a href="#ejemplos">Ejemplos</a>
       <a href="#faq">Preguntas</a>
     </nav>
-    <a class="btn btn-primary" href="#probar">Probar ahora</a>
+    <div class="bar-actions">
+      <a class="btn btn-primary" href="#probar">Probar ahora</a>
+      <?php if (! empty($userEmail)): ?>
+        <a class="btn btn-ghost" href="<?= esc($adminUrl, 'attr') ?>">Mi panel</a>
+      <?php else: ?>
+        <button type="button" class="btn btn-ghost" data-open-auth>Acceder</button>
+      <?php endif; ?>
+    </div>
   </div>
 </header>
 
@@ -496,7 +551,14 @@
         <div class="strip" aria-hidden="true"></div>
         <h2>Prueba Promptiful ahora</h2>
         <p>Escribe una idea y mira cómo se convierte en un prompt profesional en menos de un minuto.</p>
-        <a class="btn btn-primary btn-lg" href="#probar">Probar Promptiful</a>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="#probar">Probar Promptiful</a>
+          <?php if (! empty($userEmail)): ?>
+            <a class="btn btn-ghost btn-lg" href="<?= esc($adminUrl, 'attr') ?>">Mi panel</a>
+          <?php else: ?>
+            <button type="button" class="btn btn-ghost btn-lg" data-open-auth>Acceder</button>
+          <?php endif; ?>
+        </div>
       </div>
     </div>
   </section>
@@ -663,6 +725,164 @@
         tab.setAttribute('aria-selected', 'true');
         renderAnat(tab.dataset.cat);
       });
+    });
+  })();
+</script>
+
+<dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+  <div class="auth-box">
+    <div class="auth-head">
+      <div>
+        <h2 id="authTitle">Iniciar sesión</h2>
+        <p class="auth-sub" id="authSub">Accede a tu espacio personal de Promptiful</p>
+      </div>
+      <button type="button" class="auth-close" id="authClose" aria-label="Cerrar">&times;</button>
+    </div>
+
+    <p class="auth-error" id="authError" role="alert" hidden></p>
+
+    <form id="authForm" novalidate>
+      <div class="auth-field">
+        <label for="authEmail">Correo electrónico</label>
+        <input type="email" id="authEmail" name="email" autocomplete="email" placeholder="tu@correo.com" required>
+      </div>
+
+      <div class="auth-field">
+        <label for="authPassword">Contraseña</label>
+        <div class="auth-pass-wrap">
+          <input type="password" id="authPassword" name="password" autocomplete="current-password" placeholder="••••••••" required>
+          <button type="button" class="auth-toggle-pass" id="authTogglePass">Mostrar</button>
+        </div>
+      </div>
+
+      <div class="auth-field" id="authConfirmWrap" hidden>
+        <label for="authConfirm">Confirmar contraseña</label>
+        <input type="password" id="authConfirm" name="password_confirm" autocomplete="new-password" placeholder="Repite la contraseña">
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-submit" id="authSubmit">Iniciar sesión</button>
+    </form>
+
+    <div class="auth-footer">
+      <span id="authFooterPrompt">¿Eres nuevo en Promptiful?</span>
+      <button type="button" class="auth-switch-btn" id="authSwitchMode">Crear una cuenta</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    const dlg = document.getElementById('authDialog');
+    if (!dlg) return;
+
+    const form = document.getElementById('authForm');
+    const title = document.getElementById('authTitle');
+    const sub = document.getElementById('authSub');
+    const emailInp = document.getElementById('authEmail');
+    const passInp = document.getElementById('authPassword');
+    const confirmWrap = document.getElementById('authConfirmWrap');
+    const confirmInp = document.getElementById('authConfirm');
+    const submitBtn = document.getElementById('authSubmit');
+    const errBox = document.getElementById('authError');
+    const footerPrompt = document.getElementById('authFooterPrompt');
+    const switchBtn = document.getElementById('authSwitchMode');
+    const closeBtn = document.getElementById('authClose');
+    const togglePassBtn = document.getElementById('authTogglePass');
+
+    let mode = 'login';
+
+    function showErr(msg) {
+      errBox.textContent = msg || '';
+      errBox.hidden = !msg;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      showErr('');
+      const isReg = mode === 'register';
+      title.textContent = isReg ? 'Crear una cuenta' : 'Iniciar sesión';
+      sub.textContent = isReg
+        ? 'Crea tu cuenta gratuita para guardar y gestionar tus prompts'
+        : 'Accede a tu espacio personal de Promptiful';
+      confirmWrap.hidden = !isReg;
+      confirmInp.required = isReg;
+      passInp.autocomplete = isReg ? 'new-password' : 'current-password';
+      passInp.placeholder = isReg ? 'Mínimo 8 caracteres' : '••••••••';
+      submitBtn.textContent = isReg ? 'Crear una cuenta' : 'Iniciar sesión';
+      footerPrompt.textContent = isReg ? '¿Ya tienes cuenta?' : '¿Eres nuevo en Promptiful?';
+      switchBtn.textContent = isReg ? 'Iniciar sesión' : 'Crear una cuenta';
+    }
+
+    document.querySelectorAll('[data-open-auth]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setMode('login');
+        form.reset();
+        dlg.showModal();
+        emailInp.focus();
+      });
+    });
+
+    closeBtn.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+    switchBtn.addEventListener('click', () => {
+      setMode(mode === 'login' ? 'register' : 'login');
+      emailInp.focus();
+    });
+
+    togglePassBtn.addEventListener('click', () => {
+      const show = passInp.type === 'password';
+      passInp.type = show ? 'text' : 'password';
+      togglePassBtn.textContent = show ? 'Ocultar' : 'Mostrar';
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      showErr('');
+
+      const email = emailInp.value.trim();
+      const password = passInp.value;
+      const password_confirm = confirmInp.value;
+
+      if (!email) { showErr('Introduce tu correo electrónico.'); emailInp.focus(); return; }
+      if (!password) { showErr('Introduce tu contraseña.'); passInp.focus(); return; }
+      if (mode === 'register') {
+        if (password.length < 8) { showErr('La contraseña debe tener al menos 8 caracteres.'); passInp.focus(); return; }
+        if (password !== password_confirm) { showErr('Las contraseñas no coinciden.'); confirmInp.focus(); return; }
+      }
+
+      const PF = window.PF || {};
+      const url = mode === 'register' ? PF.authRegister : PF.authLogin;
+
+      submitBtn.disabled = true;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = mode === 'register' ? 'Creando cuenta...' : 'Accediendo...';
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            [PF.csrfHeader]: PF.csrf,
+          },
+          body: JSON.stringify(mode === 'register' ? { email, password, password_confirm } : { email, password }),
+        });
+
+        let json = {};
+        try { json = await res.json(); } catch (_) {}
+
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || 'No se pudo completar la operación.');
+        }
+
+        window.location.href = json.redirect || '/admin';
+      } catch (err) {
+        showErr(err.message || 'Ha ocurrido un error inesperado.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
     });
   })();
 </script>

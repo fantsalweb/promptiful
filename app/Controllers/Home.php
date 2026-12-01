@@ -12,22 +12,27 @@ class Home extends BaseController
     public function index(): string
     {
         helper('form');
-        $cfg     = config(Promptiful::class);
-        $visitor = new Visitor($this->request, $this->response, $cfg);
-        $quota   = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
+        $cfg       = config(Promptiful::class);
+        $visitor   = new Visitor($this->request, $this->response, $cfg);
+        $quota     = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
+        $userEmail = (string) (session()->get('user_email') ?? '');
 
         return view('landing', [
-            'appUrl' => site_url('app'),
-            'quota'  => $quota,
-            'media'  => $this->heroMedia(),
-            'pf'     => [
-                'api'         => site_url('api/generate'),
-                'history'     => site_url('api/history'),
-                'csrf'        => csrf_hash(),
-                'csrfHeader'  => csrf_header(),
-                'quota'       => $quota,
-                'historyMax'  => $cfg->anonHistoryMax,
-                'appUrl'      => site_url('app'),
+            'appUrl'    => site_url('app'),
+            'adminUrl'  => site_url('admin'),
+            'userEmail' => $userEmail,
+            'quota'     => $quota,
+            'media'     => $this->heroMedia(),
+            'pf'        => [
+                'api'          => site_url('api/generate'),
+                'history'      => site_url('api/history'),
+                'authLogin'    => site_url('api/auth/login'),
+                'authRegister' => site_url('api/auth/register'),
+                'csrf'         => csrf_hash(),
+                'csrfHeader'   => csrf_header(),
+                'quota'        => $quota,
+                'historyMax'   => $cfg->anonHistoryMax,
+                'appUrl'       => site_url('app'),
             ],
         ]);
     }
