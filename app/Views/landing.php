@@ -254,8 +254,8 @@
   .foot .wordmark { font-size: 30px; }
   .foot p { margin: 10px 0 0; max-width: 28em; font-size: 14px; color: var(--muted); }
   .foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; align-content: flex-start; justify-content: flex-end; }
-  .foot nav a { padding: 4px 0; font-size: 15px; color: var(--muted); text-decoration: none; }
-  .foot nav a:hover { color: var(--text); text-decoration: underline; }
+  .foot nav a, .foot nav button { padding: 4px 0; font: 400 15px Roboto, Arial, sans-serif; color: var(--muted); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .foot nav a:hover, .foot nav button:hover { color: var(--text); text-decoration: underline; }
   .legal { padding: 16px 24px 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
   @media (max-width: 900px) {
@@ -552,11 +552,11 @@
         <h2>Prueba Promptiful ahora</h2>
         <p>Escribe una idea y mira cómo se convierte en un prompt profesional en menos de un minuto.</p>
         <div class="cta-actions">
-          <a class="btn btn-primary btn-lg" href="#probar">Probar Promptiful</a>
+          <a class="btn btn-primary btn-lg" href="#probar">Probar ahora</a>
           <?php if (! empty($userEmail)): ?>
             <a class="btn btn-ghost btn-lg" href="<?= esc($adminUrl, 'attr') ?>">Mi panel</a>
           <?php else: ?>
-            <button type="button" class="btn btn-ghost btn-lg" data-open-auth>Acceder</button>
+            <button type="button" class="btn btn-ghost btn-lg" data-open-auth="register">Crear cuenta gratis</button>
           <?php endif; ?>
         </div>
       </div>
@@ -579,6 +579,11 @@
         <a href="#ejemplos">Ejemplos</a>
         <a href="#faq">Preguntas</a>
         <a href="#probar">Probar ahora</a>
+        <?php if (! empty($userEmail)): ?>
+          <a href="<?= esc($adminUrl, 'attr') ?>">Mi panel</a>
+        <?php else: ?>
+          <button type="button" data-open-auth="login">Acceder</button>
+        <?php endif; ?>
       </nav>
     </div>
     <div class="legal">
@@ -815,7 +820,7 @@
 
     document.querySelectorAll('[data-open-auth]').forEach(btn => {
       btn.addEventListener('click', () => {
-        setMode('login');
+        setMode(btn.dataset.openAuth === 'register' ? 'register' : 'login');
         form.reset();
         dlg.showModal();
         emailInp.focus();
