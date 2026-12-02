@@ -181,7 +181,6 @@ function infoBtn(string $id): string
 <header class="topbar">
   <a class="brand-mini" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
   <div class="top-actions">
-    <button type="button" class="btn-ghost" id="analyticsHelpBtn">Ayuda</button>
     <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-ghost">Abrir generador</a>
     <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-ghost">Usuarios</a>
     <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-link">
@@ -201,10 +200,13 @@ function infoBtn(string $id): string
       <h1>Analítica de Promptiful</h1>
       <p class="sub">Separación estricta entre medición agregada sin identificadores (Nivel 1) y seguimiento consentido con <code>pf_aid</code> (Nivel 2).</p>
     </div>
-    <div class="range-pills">
-      <?php foreach (['today' => 'Hoy', '7d' => '7 días', '30d' => '30 días', 'all' => 'Todo'] as $rKey => $rLabel): ?>
-        <a href="<?= esc($analyticsUrl . '?range=' . $rKey, 'attr') ?>" class="range-pill<?= $range === $rKey ? ' active' : '' ?>"><?= $rLabel ?></a>
-      <?php endforeach; ?>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-left:auto;">
+      <div class="range-pills">
+        <?php foreach (['today' => 'Hoy', '7d' => '7 días', '30d' => '30 días', 'all' => 'Todo'] as $rKey => $rLabel): ?>
+          <a href="<?= esc($analyticsUrl . '?range=' . $rKey, 'attr') ?>" class="range-pill<?= $range === $rKey ? ' active' : '' ?>"><?= $rLabel ?></a>
+        <?php endforeach; ?>
+      </div>
+      <button type="button" class="btn-ghost" id="analyticsHelpBtn" style="cursor:pointer;">Ayuda</button>
     </div>
   </div>
 
