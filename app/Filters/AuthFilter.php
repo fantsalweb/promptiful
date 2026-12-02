@@ -20,6 +20,19 @@ class AuthFilter implements FilterInterface
 
             return redirect()->to('/');
         }
+
+        if (is_array($arguments) && $arguments !== []) {
+            $role = (string) (session()->get('user_role') ?? 'user');
+            if (! in_array($role, $arguments, true)) {
+                if ($request->isAJAX()) {
+                    return service('response')
+                        ->setStatusCode(403)
+                        ->setJSON(['ok' => false, 'error' => 'No tienes permisos para acceder a esta sección.']);
+                }
+
+                return redirect()->to('/admin');
+            }
+        }
     }
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)

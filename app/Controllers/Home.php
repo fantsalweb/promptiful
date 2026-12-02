@@ -16,10 +16,11 @@ class Home extends BaseController
         $visitor   = new Visitor($this->request, $this->response, $cfg);
         $quota     = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
         $userEmail = (string) (session()->get('user_email') ?? '');
+        $userRole  = (string) (session()->get('user_role') ?? 'user');
 
         return view('landing', [
             'appUrl'    => site_url('app'),
-            'adminUrl'  => site_url('admin'),
+            'adminUrl'  => $userRole === 'superadmin' ? site_url('admin/users') : site_url('admin'),
             'userEmail' => $userEmail,
             'quota'     => $quota,
             'media'     => $this->heroMedia(),

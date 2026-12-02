@@ -8,6 +8,7 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Home::index');
 $routes->get('app', 'Home::tool');
 $routes->get('admin', 'Admin::index', ['filter' => 'auth']);
+$routes->get('admin/users', 'Admin::users', ['filter' => 'auth:superadmin']);
 $routes->get('logout', 'Api\Auth::logout');
 
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function (RouteCollection $routes): void {

@@ -32,12 +32,13 @@ class Auth extends BaseController
             return $this->fail('El correo electrónico o la contraseña no son correctos.', 401);
         }
 
-        $this->startUserSession((int) $user['id'], $user['email']);
+        $role = (string) ($user['role'] ?? UserModel::ROLE_USER);
+        $this->startUserSession((int) $user['id'], $user['email'], $role);
 
         return $this->response->setJSON([
             'ok'       => true,
-            'redirect' => site_url('admin'),
-            'user'     => ['email' => $user['email']],
+            'redirect' => $this->redirectForRole($role),
+            'user'     => ['email' => $user['email'], 'role' => $role],
         ]);
     }
 
@@ -67,20 +68,20 @@ class Auth extends BaseController
             return $this->fail('Ya existe una cuenta registrada con ese correo electrónico.', 409);
         }
 
-        $userId = $users->createUser($email, $password);
-        $this->startUserSession($userId, $email);
+        $created = $users->createUser($email, $password);
+        $this->startUserSession($created['id'], $email, $created['role']);
 
         return $this->response->setStatusCode(201)->setJSON([
             'ok'       => true,
-            'redirect' => site_url('admin'),
-            'user'     => ['email' => $email],
+            'redirect' => $this->redirectForRole($created['role']),
+            'user'     => ['email' => $email, 'role' => $created['role']],
         ]);
     }
 
     public function logout()
     {
         $session = session();
-        $session->remove(['user_id', 'user_email']);
+        $session->remove(['user_id', 'user_email', 'user_role']);
         $session->regenerate(true);
 
         if ($this->request->isAJAX()) {
@@ -93,14 +94,22 @@ class Auth extends BaseController
         return redirect()->to('/');
     }
 
-    private function startUserSession(int $userId, string $email): void
+    private function startUserSession(int $userId, string $email, string $role): void
     {
         $session = session();
         $session->regenerate();
         $session->set([
             'user_id'    => $userId,
             'user_email' => $email,
+            'user_role'  => $role,
         ]);
+    }
+
+    private function redirectForRole(string $role): string
+    {
+        return $role === UserModel::ROLE_SUPERADMIN
+            ? site_url('admin/users')
+            : site_url('admin');
     }
 
     private function fail(string $message, int $status): ResponseInterface

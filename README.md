@@ -39,6 +39,7 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 | `GET /` | Landing page con herramienta embebida y modal de acceso/registro |
 | `GET /app` | La herramienta pública para visitantes anónimos |
 | `GET /admin` | Área privada de la herramienta para usuarios registrados (protegida por `AuthFilter`) |
+| `GET /admin/users` | Listado de usuarios registrados (solo accesible para el rol `superadmin`) |
 | `GET /logout` | Cierra la sesión del usuario y redirige a `/` |
 | `POST /api/generate` | Conversación con DeepSeek: devuelve preguntas o el prompt final |
 | `GET /api/history`, `POST /api/history` | Historial del navegador (`add`, `get`, `update`, `delete`, `clear`) |
@@ -66,7 +67,7 @@ app/
 │                                 Visitor (cookie + IP hasheada), TrialQuota
 ├── Models/                       UserModel, HistoryModel, TrialUsageModel, ApiCallModel
 ├── Database/Migrations/          trial_usage, api_calls, history_entries, users
-└── Views/                        landing.php, tool.php, admin/tool.php, partials/{tool_component,help_modal}.php
+└── Views/                        landing.php, tool.php, admin/{tool,users}.php, partials/{tool_component,help_modal}.php
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```

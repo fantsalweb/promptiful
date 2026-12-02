@@ -14,6 +14,8 @@ $showHistory = $showHistory ?? true;
 $showTopbar  = $showTopbar ?? true;
 $limit       = $limit ?? null;
 $userEmail   = $userEmail ?? ($pf['userEmail'] ?? '');
+$userRole    = $userRole ?? ($pf['userRole'] ?? 'user');
+$usersUrl    = $pf['usersUrl'] ?? site_url('admin/users');
 $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
 ?>
 <script>
@@ -448,6 +450,9 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     </div>
     <?php if ($userEmail !== ''): ?>
     <div style="display:flex; align-items:center; gap:14px;">
+      <?php if ($userRole === 'superadmin'): ?>
+        <a href="<?= esc($usersUrl, 'attr') ?>" class="about-link" style="text-decoration:none; color:var(--blue); font-weight:500;">Usuarios</a>
+      <?php endif; ?>
       <span style="font-size:13px; color:var(--muted);"><?= esc($userEmail) ?></span>
       <a href="<?= esc($logoutUrl, 'attr') ?>" class="about-link" style="text-decoration:none; color:var(--red); font-weight:500;">Cerrar sesión</a>
     </div>

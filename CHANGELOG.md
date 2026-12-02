@@ -137,6 +137,14 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Ayuda contextual en preguntas dinámicas:** botón discreto `(i)` junto al enunciado de cada pregunta (solo cuando existe una explicación segura asociada a su `apartado`), que despliega en línea para qué sirve esa información sin interferir con la selección de respuestas ni con DeepSeek.
 - **Refinamiento de CTAs en la landing (`landing.php`):** unificación del botón principal a **«Probar ahora»**, incorporación de **«Acceder»** en el pie de página y botón **«Crear cuenta gratis»** en el CTA final (abriendo el modal directamente en modo registro).
 
+## Hito 19 · Roles de usuario (`superadmin` y `user`) y listado en `/admin/users`
+
+- **Columna `role` en `users`:** nueva migración `AddRoleToUsersTable` (`superadmin` asignado automáticamente al primer usuario registrado; `user` para los siguientes).
+- **Control de acceso por rol:** `AuthFilter` admite validación de rol (`auth:superadmin`), guardando `user_role` en sesión desde `Api\Auth` y redirigiendo al `superadmin` hacia `/admin/users` al iniciar sesión.
+- **Listado de usuarios (`/admin/users`):** nueva vista `app/Views/admin/users.php` con estadísticas (total, superadmins, usuarios estándar), buscador instantáneo, tabla de cuentas registradas y acceso al generador `/admin`.
+- **Navegación contextual:** en `/admin`, el `superadmin` dispone del enlace **«Usuarios»** en la barra superior para volver a `/admin/users`.
+
+
 
 
 
