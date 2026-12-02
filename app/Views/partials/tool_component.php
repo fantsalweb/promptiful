@@ -1317,49 +1317,178 @@ if (!customElements.get('promptiful-tool')) {
       }
 
       // Historial lateral (solo se inicializa si showHistory === true)
+      const TYPE_LABEL = { texto: 'Texto', imagen: 'Imagen', video: 'Vídeo', audio: 'Audio', datos: 'Datos', codigo: 'Código', proyecto: 'Proyecto', otro: 'Otro' };
+      const svgIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+      const ICON = {
+        clock: svgIcon('M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z'),
+        starOn: svgIcon('M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'),
+        starOff: svgIcon('M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z'),
+        copy: svgIcon('M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z'),
+        edit: svgIcon('M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'),
+        trash: svgIcon('M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'),
+      };
+      const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const mqMobile = window.matchMedia('(max-width: 700px)');
+
       let historyItems = [];
       let editingId = null;
       let sugItems = [], sugActive = -1;
 
+      let editTimer = null;
+      el.output.addEventListener('input', () => {
+        if (!currentId) return;
+        clearTimeout(editTimer);
+        const id = currentId;
+        editTimer = setTimeout(() => { if (id === currentId) mutate({ action: 'update', id, prompt: el.output.value }); }, 900);
+      });
+
+      function groupOf(ts) {
+        const now = new Date(), day = 86400000;
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const t = ts * 1000;
+        if (t >= today) return 'Hoy';
+        if (t >= today - day) return 'Ayer';
+        if (t >= today - 7 * day) return 'Últimos 7 días';
+        return 'Anteriores';
+      }
+
+      function fmtDate(ts) {
+        const d = new Date(ts * 1000);
+        return groupOf(ts) === 'Hoy'
+          ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+          : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+      }
+
+      function iconBtn(label, html, onClick, cls = '') {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'icon-btn ' + cls; b.title = label; b.setAttribute('aria-label', label);
+        b.innerHTML = html;
+        b.addEventListener('click', e => { e.stopPropagation(); onClick(b); });
+        return b;
+      }
+
+      async function openEntry(id) {
+        let item;
+        try { item = (await hApi({ action: 'get', id })).item; }
+        catch { showError('No se pudo abrir ese prompt.'); return; }
+        gen++;
+        messages = Array.isArray(item.messages) ? item.messages : [];
+        rounds = MAX_ROUNDS; currentQuestions = [];
+        currentId = item.id; currentRequest = item.request;
+        el.basic.value = item.request; autoGrow();
+        showError(''); show(el.qPanel, false); show(el.hint, false);
+        document.body.classList.add('has-output');
+        host.classList.add('has-output');
+        el.output.value = item.prompt;
+        show(el.rPanel, true);
+        buildAiLinks(item.type, !!item.fuentes);
+        hideSuggest();
+        if (showHistory && mqMobile.matches) {
+          el.sidebar?.classList.remove('open');
+          document.body.classList.remove('side-open');
+          $('sideToggle')?.setAttribute('aria-expanded', 'false');
+        }
+        el.rPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function historyRow(it) {
+        const row = document.createElement('div'); row.className = 'h-item';
+        if (editingId === it.id) {
+          const input = document.createElement('input');
+          input.type = 'text'; input.className = 'h-edit'; input.value = it.title || it.request || ''; input.maxLength = 120;
+          input.setAttribute('aria-label', 'Nuevo título');
+          let done = false;
+          const finish = save => {
+            if (done) return; done = true; editingId = null;
+            const v = input.value.trim();
+            if (save && v && v !== it.title) mutate({ action: 'update', id: it.id, title: v }); else renderHistory();
+          };
+          input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+          });
+          input.addEventListener('blur', () => finish(true));
+          row.append(input);
+          setTimeout(() => { input.focus(); input.select(); });
+          return row;
+        }
+        const main = document.createElement('button'); main.type = 'button'; main.className = 'h-main';
+        const title = document.createElement('span'); title.className = 'h-title'; title.textContent = it.title || it.request;
+        const meta = document.createElement('span'); meta.className = 'h-meta';
+        meta.textContent = `${TYPE_LABEL[it.type] || 'Otro'} · ${fmtDate(it.updated)}`;
+        main.append(title, meta);
+        main.addEventListener('click', () => openEntry(it.id));
+        const actions = document.createElement('div'); actions.className = 'h-actions';
+        actions.append(
+          iconBtn(it.fav ? 'Quitar de favoritos' : 'Marcar como favorito', it.fav ? ICON.starOn : ICON.starOff,
+            () => mutate({ action: 'update', id: it.id, fav: !it.fav }), it.fav ? 'on' : ''),
+          iconBtn('Copiar prompt', ICON.copy, async b => {
+            if (await copyText(it.prompt)) { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); }
+          }),
+          iconBtn('Renombrar', ICON.edit, () => { editingId = it.id; renderHistory(); }),
+          iconBtn('Borrar', ICON.trash, () => { if (confirm('¿Borrar este prompt del historial?')) mutate({ action: 'delete', id: it.id }); })
+        );
+        row.append(main, actions);
+        return row;
+      }
+
       function renderHistory() {
         if (!showHistory || !el.sidebar) return;
         const list = $('historyList');
+        const searchInp = $('historySearch');
+        const clearBtn = $('historyClear');
         if (!list) return;
+        const q = norm((searchInp?.value || '').trim());
+        if (clearBtn) clearBtn.hidden = !historyItems.length;
+        const items = historyItems.filter(it => !q || norm(`${it.title} ${it.request} ${it.prompt}`).includes(q));
         list.replaceChildren();
-        if (historyItems.length === 0) {
-          const empty = document.createElement('p'); empty.className = 'h-empty'; empty.textContent = 'Aquí aparecerán tus prompts recientes.'; list.append(empty);
-          return;
+        if (!items.length) {
+          const p = document.createElement('p'); p.className = 'h-empty';
+          p.textContent = historyItems.length ? 'Sin resultados.' : 'Aún no hay prompts guardados. Los que generes aparecerán aquí.';
+          list.append(p); return;
         }
-        historyItems.forEach(item => {
-          const row = document.createElement('div'); row.className = 'h-item';
-          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'h-main';
-          btn.innerHTML = `<span class="h-title">${item.request}</span><span class="h-meta">${item.type}</span>`;
-          btn.addEventListener('click', () => {
-            currentId = item.id;
-            currentRequest = item.request;
-            el.basic.value = item.request;
-            autoGrow();
-            el.output.value = item.prompt;
-            show(el.qPanel, false);
-            show(el.rPanel, true);
-            show(el.hint, false);
-            buildAiLinks(item.type, item.fuentes);
-          });
-          row.append(btn);
-          list.append(row);
+        const groups = new Map();
+        items.forEach(it => {
+          const g = it.fav ? 'Favoritos' : groupOf(it.updated);
+          if (!groups.has(g)) groups.set(g, []);
+          groups.get(g).push(it);
+        });
+        ['Favoritos', 'Hoy', 'Ayer', 'Últimos 7 días', 'Anteriores'].forEach(g => {
+          if (!groups.has(g)) return;
+          const h = document.createElement('h3'); h.className = 'h-group'; h.textContent = g; list.append(h);
+          groups.get(g).forEach(it => list.append(historyRow(it)));
         });
       }
 
       function initHistory() {
         if (!showHistory || !el.sidebar) return;
         const toggle = $('sideToggle'), scrim = $('sideScrim');
-        const setSidebar = open => {
+        const setSidebar = (open, persist = true) => {
           el.sidebar.classList.toggle('open', open);
           document.body.classList.toggle('side-open', open);
-          toggle?.setAttribute('aria-expanded', open);
+          const label = open ? 'Cerrar historial' : 'Abrir historial';
+          if (toggle) {
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.title = label;
+            toggle.setAttribute('aria-label', label);
+          }
+          if (open) { editingId = null; renderHistory(); hApi().then(j => { if (j && j.items) { historyItems = j.items; renderHistory(); } }).catch(() => {}); }
+          if (persist) { try { localStorage.setItem('pf_side', open ? '1' : '0'); } catch {} }
         };
         toggle?.addEventListener('click', () => setSidebar(!el.sidebar.classList.contains('open')));
         scrim?.addEventListener('click', () => setSidebar(false));
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && el.sidebar.classList.contains('open') && el.sidebar.contains(document.activeElement)) setSidebar(false);
+        });
+        let startOpen = false;
+        try { startOpen = localStorage.getItem('pf_side') === '1'; } catch {}
+        setSidebar(startOpen && !mqMobile.matches, false);
+        $('historySearch')?.addEventListener('input', renderHistory);
+        $('historyClear')?.addEventListener('click', () => {
+          if (confirm('¿Borrar TODO el historial, incluidos los favoritos? No se puede deshacer.')) mutate({ action: 'clear' });
+        });
+        const histMax = $('histMax');
+        if (histMax && PF.historyMax) histMax.textContent = PF.historyMax;
         hApi().then(j => { if (j && j.items) { historyItems = j.items; renderHistory(); } }).catch(() => {});
       }
 

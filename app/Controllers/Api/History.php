@@ -11,7 +11,7 @@ use Config\Promptiful;
 /** Historial de prompts del navegador. GET /api/history lista; POST /api/history {action: add|update|delete|clear|get}. */
 class History extends BaseController
 {
-    private const TYPES = ['imagen', 'texto', 'codigo', 'datos', 'otro'];
+    private const TYPES = ['texto', 'imagen', 'video', 'audio', 'datos', 'codigo', 'proyecto', 'otro'];
 
     public function index(): ResponseInterface
     {
