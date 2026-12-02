@@ -82,7 +82,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     color: var(--text);
   }
   body.tool-standalone promptiful-tool {
-    padding: 56px 20px 60px;
+    padding: 84px 20px 60px;
     margin: auto 0;
   }
   body.tool-standalone.has-output promptiful-tool {
@@ -117,14 +117,38 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   promptiful-tool .tagline { margin: 0; font-size: 14px; color: var(--muted); letter-spacing: .4px; text-align: center; }
 
   /* Barra superior y modales */
-  promptiful-tool .topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 20px; z-index: 10; }
-  body.tool-standalone.has-history-rail .topbar { left: var(--rail); transition: left .2s ease; }
-  body.tool-standalone.has-history-rail.side-open .topbar { left: var(--panel); }
+  promptiful-tool .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 25;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--surface);
+    transition: left .2s ease;
+  }
+  body.tool-standalone.has-history-rail promptiful-tool .topbar { left: var(--rail); }
+  body.tool-standalone.has-history-rail.side-open promptiful-tool .topbar { left: var(--panel); }
+  promptiful-tool .topbar-left { display: flex; align-items: center; gap: 14px; }
+  promptiful-tool .brand-mini {
+    font-family: "Product Sans", "Google Sans", Outfit, sans-serif;
+    font-weight: 600; font-size: 22px; letter-spacing: -.5px; text-decoration: none;
+  }
+  promptiful-tool .brand-mini span:nth-child(5n+1) { color: var(--blue); }
+  promptiful-tool .brand-mini span:nth-child(5n+2) { color: var(--red); }
+  promptiful-tool .brand-mini span:nth-child(5n+3) { color: var(--yellow); }
+  promptiful-tool .brand-mini span:nth-child(5n+4) { color: var(--green); }
+  promptiful-tool .brand-mini span:nth-child(5n+5) { color: var(--red); }
+  promptiful-tool .top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   promptiful-tool .about-link {
     background: none; border: 0; box-shadow: none; padding: 6px 4px; height: auto;
     font-size: 14px; color: var(--text); border-radius: 4px; cursor: pointer;
   }
   promptiful-tool .about-link:hover { text-decoration: underline; background: none; }
+  promptiful-tool .btn-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
+    background: var(--blue); color: #fff; text-decoration: none; font-size: 14px; font-weight: 500;
+  }
+  promptiful-tool .btn-link:hover { background: #3b78e7; }
+  promptiful-tool .user-email { font-size: 13px; color: var(--muted); }
+  promptiful-tool .logout-link { font-size: 14px; color: var(--red); text-decoration: none; font-weight: 500; }
+  promptiful-tool .logout-link:hover { text-decoration: underline; }
   dialog.pf-dialog {
     border: 0; padding: 0; border-radius: 16px; width: min(560px, calc(100% - 32px));
     background: var(--surface); color: var(--text); box-shadow: 0 8px 40px rgba(0,0,0,.35);
@@ -428,7 +452,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   @media (max-width: 700px) {
     :root { --rail: 0px; }
     body.tool-standalone.has-history-rail, body.tool-standalone.has-history-rail.side-open { padding-left: 0; }
-    body.tool-standalone.has-history-rail .topbar, body.tool-standalone.has-history-rail.side-open .topbar { left: 56px; }
+    body.tool-standalone.has-history-rail promptiful-tool .topbar, body.tool-standalone.has-history-rail.side-open promptiful-tool .topbar { left: 0; padding-left: 56px; }
     promptiful-tool .sidebar:not(.open) { width: auto; bottom: auto; background: none; border-right: 0; overflow: visible; pointer-events: none; }
     promptiful-tool .sidebar:not(.open) .rail-btn { pointer-events: auto; }
     promptiful-tool .sidebar.open { width: min(var(--panel), 85vw); box-shadow: 0 0 24px rgba(0,0,0,.35); }
@@ -446,17 +470,18 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   <?php if ($showTopbar): ?>
   <header class="topbar">
     <div class="topbar-left">
+      <a class="brand-mini" href="<?= esc($appUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
+    </div>
+    <div class="top-actions">
       <button type="button" class="about-link" id="helpLink">Ayuda</button>
-    </div>
-    <?php if ($userEmail !== ''): ?>
-    <div style="display:flex; align-items:center; gap:14px;">
-      <?php if ($userRole === 'superadmin'): ?>
-        <a href="<?= esc($usersUrl, 'attr') ?>" class="about-link" style="text-decoration:none; color:var(--blue); font-weight:500;">Usuarios</a>
+      <?php if ($userEmail !== ''): ?>
+        <?php if ($userRole === 'superadmin'): ?>
+          <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-link">Usuarios</a>
+        <?php endif; ?>
+        <span class="user-email"><?= esc($userEmail) ?></span>
+        <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
       <?php endif; ?>
-      <span style="font-size:13px; color:var(--muted);"><?= esc($userEmail) ?></span>
-      <a href="<?= esc($logoutUrl, 'attr') ?>" class="about-link" style="text-decoration:none; color:var(--red); font-weight:500;">Cerrar sesión</a>
     </div>
-    <?php endif; ?>
   </header>
 
   <?= view('partials/help_modal') ?>
