@@ -28,6 +28,6 @@
 </main>
 
 <footer>Promptiful · beautiful prompt</footer>
-<?= view('partials/cookie_banner', ['gaMeasurementId' => $gaMeasurementId ?? '']) ?>
+<?= view('partials/cookie_banner') ?>
 </body>
 </html>

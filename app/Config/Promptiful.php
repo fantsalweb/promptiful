@@ -40,7 +40,6 @@ class Promptiful extends BaseConfig
     public float $priceInputPer1M  = 0.0;    // EUR por millón de tokens de entrada (pon el precio vigente)
     public float $priceOutputPer1M = 0.0;    // EUR por millón de tokens de salida
 
-    // --- Privacidad y Analítica ---
-    public string $ipSalt          = '';     // sal para guardar la IP solo como hash (si está vacía se deriva de la instalación)
-    public string $gaMeasurementId = '';     // ID de Google Analytics 4 (ej. G-XXXXXXXXXX); vacío = desactivado
+    // --- Privacidad ---
+    public string $ipSalt = '';              // sal para guardar la IP solo como hash (si está vacía se deriva de la instalación)
 }

@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\TrialQuota;
 use App\Libraries\Visitor;
+use App\Models\DailyAnalyticsModel;
 use App\Models\UserModel;
 use App\Models\VisitorAnalyticsModel;
 use Config\Promptiful;
@@ -72,11 +73,13 @@ class Admin extends BaseController
 
         $model     = new VisitorAnalyticsModel();
         $data      = $model->dashboard($range);
+        $daily     = (new DailyAnalyticsModel())->summary($range);
         $recentReg = $model->countRecentConversions();
         $userEmail = (string) (session()->get('user_email') ?? '');
 
         return view('admin/analytics', [
             'range'          => $range,
+            'daily'          => $daily,
             'data'           => $data,
             'recentRegCount' => $recentReg,
             'userEmail'      => $userEmail,

@@ -19,16 +19,16 @@ class Home extends BaseController
         $userRole  = (string) (session()->get('user_role') ?? 'user');
 
         return view('landing', [
-            'appUrl'          => site_url('app'),
-            'adminUrl'        => $userRole === 'superadmin' ? site_url('admin/users') : site_url('admin'),
-            'userEmail'       => $userEmail,
-            'quota'           => $quota,
-            'media'           => $this->heroMedia(),
-            'gaMeasurementId' => $cfg->gaMeasurementId,
-            'pf'              => [
+            'appUrl'    => site_url('app'),
+            'adminUrl'  => $userRole === 'superadmin' ? site_url('admin/users') : site_url('admin'),
+            'userEmail' => $userEmail,
+            'quota'     => $quota,
+            'media'     => $this->heroMedia(),
+            'pf'        => [
                 'api'            => site_url('api/generate'),
                 'history'        => site_url('api/history'),
                 'analyticsTrack' => site_url('api/analytics/track'),
+                'consentUrl'     => site_url('api/consent'),
                 'authLogin'      => site_url('api/auth/login'),
                 'authRegister'   => site_url('api/auth/register'),
                 'csrf'           => csrf_hash(),
@@ -69,12 +69,12 @@ class Home extends BaseController
         $quota   = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
 
         return view('tool', [
-            'appUrl'          => site_url('app'),
-            'gaMeasurementId' => $cfg->gaMeasurementId,
-            'pf'              => [
+            'appUrl' => site_url('app'),
+            'pf'     => [
                 'api'            => site_url('api/generate'),
                 'history'        => site_url('api/history'),
                 'analyticsTrack' => site_url('api/analytics/track'),
+                'consentUrl'     => site_url('api/consent'),
                 'csrf'           => csrf_hash(),
                 'csrfHeader'     => csrf_header(),
                 'quota'          => $quota,
@@ -82,5 +82,20 @@ class Home extends BaseController
                 'appUrl'         => site_url('app'),
             ],
         ]);
+    }
+
+    public function cookiesPolicy(): string
+    {
+        return view('legal/cookies');
+    }
+
+    public function privacyPolicy(): string
+    {
+        return view('legal/privacy');
+    }
+
+    public function legalNotice(): string
+    {
+        return view('legal/notice');
     }
 }

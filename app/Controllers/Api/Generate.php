@@ -3,11 +3,13 @@
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
+use App\Libraries\AnalyticsAid;
 use App\Libraries\DeepSeekClient;
 use App\Libraries\PromptRules;
 use App\Libraries\TrialQuota;
 use App\Libraries\Visitor;
 use App\Models\ApiCallModel;
+use App\Models\DailyAnalyticsModel;
 use App\Models\VisitorAnalyticsModel;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Promptiful;
@@ -121,8 +123,13 @@ class Generate extends BaseController
             $log('questions', $cat);
         }
 
-        if ($this->request->getCookie('pf_consent') === 'analytics') {
-            (new VisitorAnalyticsModel())->recordGeneratorUse($vid, $normalized['type'], $cat);
+        // Nivel 1: conteo agregado por modalidad
+        (new DailyAnalyticsModel())->recordGenerator($normalized['type'], $cat);
+
+        // Nivel 2: solo con consentimiento expreso y usando pf_aid (nunca pf_vid)
+        $aid = (new AnalyticsAid($this->request, $this->response))->id();
+        if ($aid !== null) {
+            (new VisitorAnalyticsModel())->recordGeneratorUse($aid, $normalized['type'], $cat);
         }
 
         return $this->response->setJSON(['ok' => true, 'data' => $normalized, 'raw' => $result['content'], 'quota' => $state]);

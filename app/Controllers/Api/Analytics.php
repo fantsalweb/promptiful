@@ -3,28 +3,27 @@
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
-use App\Libraries\Visitor;
+use App\Libraries\AnalyticsAid;
+use App\Models\DailyAnalyticsModel;
 use App\Models\VisitorAnalyticsModel;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Promptiful;
 
-/** Registra visitas y eventos de analítica pública cuando el visitante ha aceptado cookies de analítica. */
+/**
+ * Registra:
+ * - Nivel 1: Contadores diarios puramente agregados (sin cookies, sin IDs, sin IP).
+ * - Nivel 2: Analítica avanzada individual (solo con consentimiento expreso y cookie `pf_aid`).
+ */
 class Analytics extends BaseController
 {
     public function track(): ResponseInterface
     {
-        $consent = $this->request->getCookie('pf_consent');
-        if ($consent !== 'analytics') {
-            return $this->response->setJSON(['ok' => true, 'tracked' => false]);
-        }
-
         $input = $this->request->getJSON(true);
         $path  = is_array($input) && isset($input['path']) && is_string($input['path']) ? $input['path'] : '/';
         $ref   = is_array($input) && isset($input['referrer']) && is_string($input['referrer']) ? $input['referrer'] : '';
 
-        $cfg     = config(Promptiful::class);
-        $visitor = new Visitor($this->request, $this->response, $cfg);
-        $vid     = $visitor->ensure();
+        $utmSource   = is_array($input) && isset($input['utm_source']) && is_string($input['utm_source']) ? $input['utm_source'] : '';
+        $utmMedium   = is_array($input) && isset($input['utm_medium']) && is_string($input['utm_medium']) ? $input['utm_medium'] : '';
+        $utmCampaign = is_array($input) && isset($input['utm_campaign']) && is_string($input['utm_campaign']) ? $input['utm_campaign'] : '';
 
         $ua     = strtolower((string) $this->request->getUserAgent()->getAgentString());
         $device = 'desktop';
@@ -45,8 +44,22 @@ class Analytics extends BaseController
             }
         }
 
-        (new VisitorAnalyticsModel())->recordPageview($vid, $path, $device, $refHost);
+        // Nivel 1: medición puramente agregada (sin cookies ni identificadores)
+        (new DailyAnalyticsModel())->recordPageview($path, $device, $refHost, $utmSource, $utmMedium, $utmCampaign);
 
-        return $this->response->setJSON(['ok' => true, 'tracked' => true]);
+        // Nivel 2: solo si el visitante ha consentido expresamente las cookies analíticas
+        $aidLib   = new AnalyticsAid($this->request, $this->response);
+        $tracked2 = false;
+        if ($aidLib->hasConsent()) {
+            $aid = $aidLib->ensure();
+            if ($aid !== null) {
+                $utmSrc  = DailyAnalyticsModel::sanitizeUtm($utmSource, 48);
+                $utmCamp = DailyAnalyticsModel::sanitizeUtm($utmCampaign, 64);
+                (new VisitorAnalyticsModel())->recordPageview($aid, $path, $device, $refHost, $utmSrc, $utmCamp);
+                $tracked2 = true;
+            }
+        }
+
+        return $this->response->setJSON(['ok' => true, 'level1' => true, 'level2' => $tracked2]);
     }
 }

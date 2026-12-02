@@ -584,7 +584,10 @@
         <?php else: ?>
           <button type="button" data-open-auth="login">Acceder</button>
         <?php endif; ?>
-        <button type="button" onclick="window.openCookieBanner && window.openCookieBanner()">Cookies</button>
+        <button type="button" onclick="window.openCookiePreferences && window.openCookiePreferences()">Preferencias de cookies</button>
+        <a href="<?= esc(site_url('politica-cookies'), 'attr') ?>">Política de cookies</a>
+        <a href="<?= esc(site_url('politica-privacidad'), 'attr') ?>">Política de privacidad</a>
+        <a href="<?= esc(site_url('aviso-legal'), 'attr') ?>">Aviso legal</a>
       </nav>
     </div>
     <div class="legal">
@@ -892,6 +895,6 @@
     });
   })();
 </script>
-<?= view('partials/cookie_banner', ['gaMeasurementId' => $gaMeasurementId ?? '']) ?>
+<?= view('partials/cookie_banner') ?>
 </body>
 </html>

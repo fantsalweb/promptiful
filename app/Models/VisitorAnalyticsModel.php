@@ -16,28 +16,30 @@ class VisitorAnalyticsModel extends Model
     protected $allowedFields = [
         'visitor_id', 'first_seen_at', 'last_seen_at', 'visits_count',
         'pageviews_count', 'questions_count', 'prompts_count', 'last_return_seconds',
-        'device_type', 'referrer_host', 'converted_user_id', 'converted_at',
-        'converted_visit_num', 'converted_after_trial',
+        'device_type', 'referrer_host', 'utm_source', 'utm_campaign', 'converted_user_id',
+        'converted_at', 'converted_visit_num', 'converted_after_trial',
     ];
 
-    /** Registra una vista de página (/) o (/app) y calcula si es nueva sesión/retorno (>= 30 min desde la última actividad). */
-    public function recordPageview(string $visitorId, string $path, string $deviceType, string $referrerHost): void
+    /** Registra una vista de página (/) o (/app) para Nivel 2 (solo con consentimiento expreso y cookie pf_aid). */
+    public function recordPageview(string $analyticsId, string $path, string $deviceType, string $referrerHost, string $utmSource = '', string $utmCampaign = ''): void
     {
         $nowStr  = date('Y-m-d H:i:s');
         $nowTs   = time();
-        $profile = $this->where('visitor_id', $visitorId)->first();
+        $profile = $this->where('visitor_id', $analyticsId)->first();
 
         $returnSeconds = null;
 
         if (! is_array($profile)) {
             $this->insert([
-                'visitor_id'      => $visitorId,
+                'visitor_id'      => $analyticsId,
                 'first_seen_at'   => $nowStr,
                 'last_seen_at'    => $nowStr,
                 'visits_count'    => 1,
                 'pageviews_count' => 1,
                 'device_type'     => $deviceType,
                 'referrer_host'   => $referrerHost,
+                'utm_source'      => $utmSource,
+                'utm_campaign'    => $utmCampaign,
             ]);
         } else {
             $lastTs    = strtotime((string) $profile['last_seen_at']) ?: $nowTs;
@@ -49,24 +51,41 @@ class VisitorAnalyticsModel extends Model
                 'device_type'     => $deviceType,
             ];
             if ($newVisit) {
-                $returnSeconds                = $diff;
-                $update['visits_count']       = ((int) $profile['visits_count']) + 1;
+                $returnSeconds                 = $diff;
+                $update['visits_count']        = ((int) $profile['visits_count']) + 1;
                 $update['last_return_seconds'] = $diff;
             }
             if (($profile['referrer_host'] ?? 'directo') === 'directo' && $referrerHost !== 'directo') {
                 $update['referrer_host'] = $referrerHost;
             }
+            if (($profile['utm_source'] ?? '') === '' && $utmSource !== '') {
+                $update['utm_source']   = $utmSource;
+                $update['utm_campaign'] = $utmCampaign;
+            }
             $this->update($profile['id'], $update);
         }
 
         $this->db->table('visitor_visits')->insert([
-            'visitor_id'     => $visitorId,
+            'visitor_id'     => $analyticsId,
             'event_type'     => 'pageview',
             'path'           => mb_substr($path, 0, 64),
             'category'       => null,
             'return_seconds' => $returnSeconds,
             'created_at'     => $nowStr,
         ]);
+    }
+
+    /** Desvincula el identificador `pf_aid` del dispositivo cuando el usuario retira su consentimiento analítico. */
+    public function revokeAnalyticsId(string $analyticsId): void
+    {
+        $anonId = 'rev_' . substr(hash('sha256', $analyticsId . '|' . microtime(true)), 0, 24);
+        $this->db->table($this->table)
+            ->where('visitor_id', $analyticsId)
+            ->update(['visitor_id' => $anonId]);
+
+        $this->db->table('visitor_visits')
+            ->where('visitor_id', $analyticsId)
+            ->update(['visitor_id' => $anonId]);
     }
 
     /** Registra uso del generador (preguntas o prompt final + categoría). */

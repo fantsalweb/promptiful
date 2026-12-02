@@ -151,6 +151,14 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Analítica anónima de visitantes (`visitor_profiles` y `visitor_visits`):** registra visitas (`/` y `/app`), tiempo de retorno entre sesiones, uso del generador de prueba (preguntas, prompts finales y categorías), dispositivo, origen y conversión a usuario registrado (distinguiendo si se registró en su 1.ª visita o en visitas sucesivas, y si probó antes el generador).
 - **Panel de analítica (`/admin/analytics`):** nueva pantalla para `superadmin` con filtros por periodo, KPIs, embudo de registros, desgloses y aviso/insignia en el header cuando hay registros nuevos en las últimas 24 horas.
 
+## Hito 21 · Auditoría RGPD/LSSI-CE: Separación Nivel 1 / Nivel 2, `pf_aid`, `consent_logs` y páginas legales
+
+- **Separación estricta de identificadores:** `pf_vid` (1 año) queda reservado en exclusiva para cuota antifraude e historial anónimo; `pf_aid` (180 días, `AnalyticsAid`) se crea únicamente tras consentimiento expreso para analítica avanzada (Nivel 2), y se elimina y desvincula (`revokeAnalyticsId`) al retirar el consentimiento. Eliminada toda referencia a Google Analytics.
+- **Medición agregada Nivel 1 (`DailyAnalyticsModel`):** tablas `analytics_daily_stats` y `analytics_daily_sources` con contadores diarios puramente agregados (páginas vistas, clasificación gruesa de dispositivos, procedencia y UTMs sanitizados sin datos personales, generaciones por modalidad y conteo diario de registros) sin cookies analíticas ni identificadores individuales.
+- **Sistema de consentimiento y recibos (`consent_logs` + `pf_consent`):** banner de primera capa con 3 botones equivalentes (*Solo necesarias*, *Configurar*, *Aceptar todas*), Centro de Preferencias modal accesible permanentemente desde **«Preferencias de cookies»** en el footer y registro auditable (`receipt_id` UUID v4, fecha, versión, acción y categorías, sin IP ni datos de cuenta).
+- **Páginas legales y panel `/admin/analytics` en 3 bloques:** nuevas rutas públicas `/politica-cookies`, `/politica-privacidad` y `/aviso-legal`, y reorganización de `/admin/analytics` en *Bloque 1 (Actividad general)*, *Bloque 2 (Conversión)* y *Bloque 3 (Retorno y fidelización con cobertura)*.
+
+
 
 
 

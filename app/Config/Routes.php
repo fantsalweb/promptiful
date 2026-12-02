@@ -7,6 +7,9 @@ use CodeIgniter\Router\RouteCollection;
  */
 $routes->get('/', 'Home::index');
 $routes->get('app', 'Home::tool');
+$routes->get('politica-cookies', 'Home::cookiesPolicy');
+$routes->get('politica-privacidad', 'Home::privacyPolicy');
+$routes->get('aviso-legal', 'Home::legalNotice');
 $routes->get('admin', 'Admin::index', ['filter' => 'auth']);
 $routes->get('admin/users', 'Admin::users', ['filter' => 'auth:superadmin']);
 $routes->get('admin/analytics', 'Admin::analytics', ['filter' => 'auth:superadmin']);
@@ -17,6 +20,7 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function (R
     $routes->get('history', 'History::index');
     $routes->post('history', 'History::action');
     $routes->post('analytics/track', 'Analytics::track');
+    $routes->post('consent', 'Consent::save');
     $routes->post('auth/login', 'Auth::login');
     $routes->post('auth/register', 'Auth::register');
     $routes->post('auth/logout', 'Auth::logout');

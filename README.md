@@ -42,9 +42,11 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 | `GET /admin/users` | Listado de usuarios registrados (solo accesible para el rol `superadmin`) |
 | `GET /admin/analytics` | Analítica de visitantes, tiempos de retorno y conversiones (`superadmin`) |
 | `GET /logout` | Cierra la sesión del usuario y redirige a `/` |
+| `GET /politica-cookies`, `politica-privacidad`, `aviso-legal` | Páginas legales públicas |
 | `POST /api/generate` | Conversación con DeepSeek: devuelve preguntas o el prompt final |
 | `GET /api/history`, `POST /api/history` | Historial del navegador (`add`, `get`, `update`, `delete`, `clear`) |
-| `POST /api/analytics/track` | Registra visita anónima si el visitante aceptó cookies de analítica |
+| `POST /api/analytics/track` | Registra Nivel 1 agregado (sin IDs) y Nivel 2 (`pf_aid`) solo con consentimiento |
+| `POST /api/consent` | Registra decisión de cookies (`consent_logs`), actualiza `pf_consent` y gestiona `pf_aid` |
 | `POST /api/auth/login`, `register`, `logout` | Endpoints JSON de autenticación protegidos por CSRF |
 
 ```
@@ -63,13 +65,13 @@ app/
 ├── Controllers/
 │   ├── Home.php                  Landing y herramienta pública
 │   ├── Admin.php                 Área privada /admin
-│   └── Api/{Analytics,Auth,Generate,History}.php
+│   └── Api/{Analytics,Auth,Consent,Generate,History}.php
 ├── Filters/AuthFilter.php        Protección de rutas privadas
 ├── Libraries/                    PromptRules (prompt de sistema + validación), DeepSeekClient,
-│                                 Visitor (cookie + IP hasheada), TrialQuota
-├── Models/                       UserModel, VisitorAnalyticsModel, HistoryModel, TrialUsageModel, ApiCallModel
-├── Database/Migrations/          trial_usage, api_calls, history_entries, users, visitor_profiles, visitor_visits
-└── Views/                        landing.php, tool.php, admin/{tool,users,analytics}.php, partials/{tool_component,help_modal,cookie_banner}.php
+│                                 Visitor (pf_vid funcional), AnalyticsAid (pf_aid consentido), TrialQuota
+├── Models/                       UserModel, ConsentLogModel, DailyAnalyticsModel, VisitorAnalyticsModel, HistoryModel, TrialUsageModel, ApiCallModel
+├── Database/Migrations/          trial_usage, api_calls, history_entries, users, visitor_profiles, visitor_visits, consent_logs, analytics_daily_stats, analytics_daily_sources
+└── Views/                        landing.php, tool.php, admin/{tool,users,analytics}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,help_modal,cookie_banner}.php
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```
@@ -127,7 +129,6 @@ Todo se ajusta en `.env` con el prefijo `promptiful.` (los valores por defecto e
 | `dailyBudgetEur` | `0` | Tope global diario en euros (0 = desactivado). |
 | `priceInputPer1M` / `priceOutputPer1M` | `0` / `0` | Precio por millón de tokens de entrada y salida: **ponlos tú** con el precio vigente; sin ellos el coste estimado es 0 y el tope no se activa. |
 | `ipSalt` | derivada | Sal para guardar la IP solo como hash. Pon una aleatoria. |
-| `gaMeasurementId` | `""` | ID de Google Analytics 4 (`G-...`). Solo se carga si el visitante acepta cookies analíticas. |
 
 ## Despliegue
 

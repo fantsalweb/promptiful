@@ -3,7 +3,8 @@
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
-use App\Libraries\Visitor;
+use App\Libraries\AnalyticsAid;
+use App\Models\DailyAnalyticsModel;
 use App\Models\UserModel;
 use App\Models\VisitorAnalyticsModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -73,9 +74,13 @@ class Auth extends BaseController
         $created = $users->createUser($email, $password);
         $this->startUserSession($created['id'], $email, $created['role']);
 
-        $vid = (new Visitor($this->request, $this->response))->id();
-        if ($this->request->getCookie('pf_consent') === 'analytics' || $vid !== null) {
-            (new VisitorAnalyticsModel())->recordRegistration($vid, $created['id']);
+        // Nivel 1: conteo agregado diario de registros (sin vincular visita con usuario)
+        (new DailyAnalyticsModel())->recordRegistration();
+
+        // Nivel 2: atribución individual únicamente con consentimiento expreso y cookie `pf_aid`
+        $aid = (new AnalyticsAid($this->request, $this->response))->id();
+        if ($aid !== null) {
+            (new VisitorAnalyticsModel())->recordRegistration($aid, $created['id']);
         }
 
         return $this->response->setStatusCode(201)->setJSON([
