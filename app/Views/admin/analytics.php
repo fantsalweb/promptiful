@@ -195,18 +195,18 @@ function infoBtn(string $id): string
 </header>
 
 <main>
-  <div class="head-row">
+  <div class="head-row" style="flex-direction:column; align-items:stretch; gap:14px;">
     <div>
-      <h1>Analítica de Promptiful</h1>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <h1>Analítica de Promptiful</h1>
+        <button type="button" class="btn-ghost" id="analyticsHelpBtn" style="cursor:pointer;">Ayuda</button>
+      </div>
       <p class="sub">Separación estricta entre medición agregada sin identificadores (Nivel 1) y seguimiento consentido con <code>pf_aid</code> (Nivel 2).</p>
     </div>
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-left:auto;">
-      <div class="range-pills">
-        <?php foreach (['today' => 'Hoy', '7d' => '7 días', '30d' => '30 días', 'all' => 'Todo'] as $rKey => $rLabel): ?>
-          <a href="<?= esc($analyticsUrl . '?range=' . $rKey, 'attr') ?>" class="range-pill<?= $range === $rKey ? ' active' : '' ?>"><?= $rLabel ?></a>
-        <?php endforeach; ?>
-      </div>
-      <button type="button" class="btn-ghost" id="analyticsHelpBtn" style="cursor:pointer;">Ayuda</button>
+    <div class="range-pills">
+      <?php foreach (['today' => 'Hoy', '7d' => '7 días', '30d' => '30 días', 'all' => 'Todo'] as $rKey => $rLabel): ?>
+        <a href="<?= esc($analyticsUrl . '?range=' . $rKey, 'attr') ?>" class="range-pill<?= $range === $rKey ? ' active' : '' ?>"><?= $rLabel ?></a>
+      <?php endforeach; ?>
     </div>
   </div>
 
