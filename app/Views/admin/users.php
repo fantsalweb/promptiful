@@ -5,10 +5,13 @@
  * @var list<array<string,mixed>> $users
  * @var string $userEmail
  * @var string $adminUrl
+ * @var string $analyticsUrl
+ * @var int    $recentRegCount
  * @var string $logoutUrl
  */
-$totalUsers  = count($users);
-$totalAdmins = count(array_filter($users, static fn (array $u): bool => ($u['role'] ?? 'user') === 'superadmin'));
+$totalUsers     = count($users);
+$totalAdmins    = count(array_filter($users, static fn (array $u): bool => ($u['role'] ?? 'user') === 'superadmin'));
+$recentRegCount = $recentRegCount ?? 0;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -57,6 +60,15 @@ $totalAdmins = count(array_filter($users, static fn (array $u): bool => ($u['rol
     background: var(--blue); color: #fff; text-decoration: none; font-size: 14px; font-weight: 500;
   }
   .btn-link:hover { background: #3b78e7; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--chip); color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500;
+  }
+  .btn-ghost:hover { border-color: var(--blue); }
+  .nav-badge {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600;
+  }
   .user-email { font-size: 13px; color: var(--muted); }
   .logout-link { font-size: 14px; color: var(--red); text-decoration: none; font-weight: 500; }
   .logout-link:hover { text-decoration: underline; }
@@ -113,7 +125,13 @@ $totalAdmins = count(array_filter($users, static fn (array $u): bool => ($u['rol
 <header class="topbar">
   <a class="brand-mini" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
   <div class="top-actions">
-    <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-link">Abrir generador</a>
+    <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-ghost">Abrir generador</a>
+    <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-link">
+      Analítica
+      <?php if ($recentRegCount > 0): ?>
+        <span class="nav-badge" title="Registros en las últimas 24h"><?= (int) $recentRegCount ?></span>
+      <?php endif; ?>
+    </a>
     <span class="user-email"><?= esc($userEmail) ?></span>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
   </div>

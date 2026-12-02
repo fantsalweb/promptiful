@@ -3,7 +3,9 @@
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
+use App\Libraries\Visitor;
 use App\Models\UserModel;
+use App\Models\VisitorAnalyticsModel;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /** Autenticación de usuarios: login, registro y cierre de sesión. */
@@ -70,6 +72,11 @@ class Auth extends BaseController
 
         $created = $users->createUser($email, $password);
         $this->startUserSession($created['id'], $email, $created['role']);
+
+        $vid = (new Visitor($this->request, $this->response))->id();
+        if ($this->request->getCookie('pf_consent') === 'analytics' || $vid !== null) {
+            (new VisitorAnalyticsModel())->recordRegistration($vid, $created['id']);
+        }
 
         return $this->response->setStatusCode(201)->setJSON([
             'ok'       => true,

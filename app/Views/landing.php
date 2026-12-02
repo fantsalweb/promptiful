@@ -584,6 +584,7 @@
         <?php else: ?>
           <button type="button" data-open-auth="login">Acceder</button>
         <?php endif; ?>
+        <button type="button" onclick="window.openCookieBanner && window.openCookieBanner()">Cookies</button>
       </nav>
     </div>
     <div class="legal">
@@ -891,5 +892,6 @@
     });
   })();
 </script>
+<?= view('partials/cookie_banner', ['gaMeasurementId' => $gaMeasurementId ?? '']) ?>
 </body>
 </html>

@@ -144,6 +144,14 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Listado de usuarios (`/admin/users`):** nueva vista `app/Views/admin/users.php` con estadísticas (total, superadmins, usuarios estándar), buscador instantáneo, tabla de cuentas registradas y acceso al generador `/admin`.
 - **Navegación contextual:** en `/admin`, el `superadmin` dispone del enlace **«Usuarios»** en la barra superior para volver a `/admin/users`.
 
+## Hito 20 · Aviso de cookies, analítica de visitantes y panel `/admin/analytics`
+
+- **Header unificado y restauración del historial:** unificado el diseño del header del generador (`tool_component.php`) con el de superadmin y restaurados en el historial lateral los 4 iconos de acción (favorito, copiar, renombrar, borrar), agrupación por fechas, buscador y autoguardado.
+- **Aviso de cookies (`app/Views/partials/cookie_banner.php`):** banner discreto con opciones *«Solo necesarias»* y *«Aceptar analítica»* (más enlace *«Cookies»* en el footer). Prepara la carga condicional de Google Analytics 4 mediante `promptiful.gaMeasurementId` en `.env`.
+- **Analítica anónima de visitantes (`visitor_profiles` y `visitor_visits`):** registra visitas (`/` y `/app`), tiempo de retorno entre sesiones, uso del generador de prueba (preguntas, prompts finales y categorías), dispositivo, origen y conversión a usuario registrado (distinguiendo si se registró en su 1.ª visita o en visitas sucesivas, y si probó antes el generador).
+- **Panel de analítica (`/admin/analytics`):** nueva pantalla para `superadmin` con filtros por periodo, KPIs, embudo de registros, desgloses y aviso/insignia en el header cuando hay registros nuevos en las últimas 24 horas.
+
+
 
 
 

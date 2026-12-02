@@ -9,12 +9,14 @@ $routes->get('/', 'Home::index');
 $routes->get('app', 'Home::tool');
 $routes->get('admin', 'Admin::index', ['filter' => 'auth']);
 $routes->get('admin/users', 'Admin::users', ['filter' => 'auth:superadmin']);
+$routes->get('admin/analytics', 'Admin::analytics', ['filter' => 'auth:superadmin']);
 $routes->get('logout', 'Api\Auth::logout');
 
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function (RouteCollection $routes): void {
     $routes->post('generate', 'Generate::index');
     $routes->get('history', 'History::index');
     $routes->post('history', 'History::action');
+    $routes->post('analytics/track', 'Analytics::track');
     $routes->post('auth/login', 'Auth::login');
     $routes->post('auth/register', 'Auth::register');
     $routes->post('auth/logout', 'Auth::logout');

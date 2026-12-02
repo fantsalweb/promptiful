@@ -8,6 +8,7 @@ use App\Libraries\PromptRules;
 use App\Libraries\TrialQuota;
 use App\Libraries\Visitor;
 use App\Models\ApiCallModel;
+use App\Models\VisitorAnalyticsModel;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Promptiful;
 
@@ -111,11 +112,17 @@ class Generate extends BaseController
         }
 
         if ($normalized['type'] === 'final') {
-            $log('final', $normalized['prompt']['tipo_salida'] ?? $normalized['categoria'] ?? 'texto');
+            $cat = $normalized['prompt']['tipo_salida'] ?? $normalized['categoria'] ?? 'texto';
+            $log('final', $cat);
             $quota->record($vid, $ipHash);                    // una consulta = un prompt final generado
             $state = $quota->status($vid, $ipHash);
         } else {
-            $log('questions', $normalized['categoria'] ?? null);
+            $cat = $normalized['categoria'] ?? null;
+            $log('questions', $cat);
+        }
+
+        if ($this->request->getCookie('pf_consent') === 'analytics') {
+            (new VisitorAnalyticsModel())->recordGeneratorUse($vid, $normalized['type'], $cat);
         }
 
         return $this->response->setJSON(['ok' => true, 'data' => $normalized, 'raw' => $result['content'], 'quota' => $state]);

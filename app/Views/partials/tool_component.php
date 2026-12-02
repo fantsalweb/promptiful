@@ -16,6 +16,8 @@ $limit       = $limit ?? null;
 $userEmail   = $userEmail ?? ($pf['userEmail'] ?? '');
 $userRole    = $userRole ?? ($pf['userRole'] ?? 'user');
 $usersUrl    = $pf['usersUrl'] ?? site_url('admin/users');
+$analyticsUrl = $pf['analyticsUrl'] ?? site_url('admin/analytics');
+$recentReg   = (int) ($pf['recentRegCount'] ?? 0);
 $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
 ?>
 <script>
@@ -477,6 +479,12 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
       <?php if ($userEmail !== ''): ?>
         <?php if ($userRole === 'superadmin'): ?>
           <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-link">Usuarios</a>
+          <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-link">
+            Analítica
+            <?php if ($recentReg > 0): ?>
+              <span style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;"><?= $recentReg ?></span>
+            <?php endif; ?>
+          </a>
         <?php endif; ?>
         <span class="user-email"><?= esc($userEmail) ?></span>
         <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>

@@ -40,9 +40,11 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 | `GET /app` | La herramienta pública para visitantes anónimos |
 | `GET /admin` | Área privada de la herramienta para usuarios registrados (protegida por `AuthFilter`) |
 | `GET /admin/users` | Listado de usuarios registrados (solo accesible para el rol `superadmin`) |
+| `GET /admin/analytics` | Analítica de visitantes, tiempos de retorno y conversiones (`superadmin`) |
 | `GET /logout` | Cierra la sesión del usuario y redirige a `/` |
 | `POST /api/generate` | Conversación con DeepSeek: devuelve preguntas o el prompt final |
 | `GET /api/history`, `POST /api/history` | Historial del navegador (`add`, `get`, `update`, `delete`, `clear`) |
+| `POST /api/analytics/track` | Registra visita anónima si el visitante aceptó cookies de analítica |
 | `POST /api/auth/login`, `register`, `logout` | Endpoints JSON de autenticación protegidos por CSRF |
 
 ```
@@ -61,13 +63,13 @@ app/
 ├── Controllers/
 │   ├── Home.php                  Landing y herramienta pública
 │   ├── Admin.php                 Área privada /admin
-│   └── Api/{Auth,Generate,History}.php
+│   └── Api/{Analytics,Auth,Generate,History}.php
 ├── Filters/AuthFilter.php        Protección de rutas privadas
 ├── Libraries/                    PromptRules (prompt de sistema + validación), DeepSeekClient,
 │                                 Visitor (cookie + IP hasheada), TrialQuota
-├── Models/                       UserModel, HistoryModel, TrialUsageModel, ApiCallModel
-├── Database/Migrations/          trial_usage, api_calls, history_entries, users
-└── Views/                        landing.php, tool.php, admin/{tool,users}.php, partials/{tool_component,help_modal}.php
+├── Models/                       UserModel, VisitorAnalyticsModel, HistoryModel, TrialUsageModel, ApiCallModel
+├── Database/Migrations/          trial_usage, api_calls, history_entries, users, visitor_profiles, visitor_visits
+└── Views/                        landing.php, tool.php, admin/{tool,users,analytics}.php, partials/{tool_component,help_modal,cookie_banner}.php
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```
@@ -125,6 +127,7 @@ Todo se ajusta en `.env` con el prefijo `promptiful.` (los valores por defecto e
 | `dailyBudgetEur` | `0` | Tope global diario en euros (0 = desactivado). |
 | `priceInputPer1M` / `priceOutputPer1M` | `0` / `0` | Precio por millón de tokens de entrada y salida: **ponlos tú** con el precio vigente; sin ellos el coste estimado es 0 y el tope no se activa. |
 | `ipSalt` | derivada | Sal para guardar la IP solo como hash. Pon una aleatoria. |
+| `gaMeasurementId` | `""` | ID de Google Analytics 4 (`G-...`). Solo se carga si el visitante acepta cookies analíticas. |
 
 ## Despliegue
 
