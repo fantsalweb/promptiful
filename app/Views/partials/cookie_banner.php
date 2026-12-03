@@ -181,6 +181,9 @@
         const json = await res.json();
         if (json && json.ok) {
           updateReceiptUI({ receipt_id: json.receipt_id, v: json.version });
+          document.dispatchEvent(new CustomEvent('pf:consent-updated', {
+            detail: { action, analytics, receipt_id: json.receipt_id, version: json.version }
+          }));
           if (analytics) {
             trackVisit();
           }
@@ -263,3 +266,64 @@
     trackVisit();
   })();
 </script>
+
+<?php if (ENVIRONMENT !== 'production'): ?>
+<?php
+  $req    = service('request');
+  $hasAid = is_string($req->getCookie('pf_aid')) && $req->getCookie('pf_aid') !== '';
+  $hasVid = is_string($req->getCookie('pf_vid')) && $req->getCookie('pf_vid') !== '';
+?>
+<script>
+  /**
+   * Suite de Auditoría de Consentimiento de Cookies - Promptiful (solo entorno de desarrollo).
+   * Nota: `pf_aid` y `pf_vid` son HttpOnly (invisibles a document.cookie), por lo que su presencia real
+   * se verifica desde el servidor en cada carga y tras cada cambio de consentimiento.
+   */
+  (function () {
+    const serverState = {
+      pf_aid_exists: <?= $hasAid ? 'true' : 'false' ?>,
+      pf_vid_exists: <?= $hasVid ? 'true' : 'false' ?>
+    };
+
+    function getClientCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return null;
+    }
+
+    window.auditCookieConsent = function (latestUpdate = null) {
+      console.log('%c=== AUDITORÍA DE COOKIES PROMPTIFUL (DEV) ===', 'color: #1A73E8; font-weight: bold; font-size: 13px;');
+      const rawConsent = getClientCookie('pf_consent');
+      let parsedConsent = null;
+      if (rawConsent) {
+        try { parsedConsent = JSON.parse(decodeURIComponent(rawConsent)); } catch (_) {}
+      }
+
+      const analyticsAccepted = latestUpdate ? Boolean(latestUpdate.analytics) : Boolean(parsedConsent && parsedConsent.analytics);
+      const aidActive = latestUpdate ? Boolean(latestUpdate.analytics) : serverState.pf_aid_exists;
+
+      console.log('1. Cookie de Preferencias (pf_consent):', parsedConsent ? parsedConsent : (rawConsent || 'No establecida (normal antes de interactuar)'));
+      console.log('2. Cookie funcional (pf_vid, HttpOnly):', serverState.pf_vid_exists ? 'Activa (cuota/historial)' : 'No creada aún');
+      console.log('3. Cookie analítica Nivel 2 (pf_aid, HttpOnly):', aidActive ? 'ACTIVA (180 días)' : 'NO existe');
+
+      if (aidActive && !analyticsAccepted) {
+        console.error(' ❌ ERROR CRÍTICO AEPD: La cookie analítica pf_aid existe SIN consentimiento analítico activo.');
+      } else if (!aidActive && !analyticsAccepted) {
+        console.log(' ✅ CORRECTO: pf_aid NO existe sin consentimiento analítico.');
+      } else if (aidActive && analyticsAccepted) {
+        console.log(' ✅ CORRECTO: pf_aid activa tras consentimiento expreso.');
+      }
+      console.log('💡 Puedes verificar las cookies HttpOnly en DevTools → Application → Cookies.');
+    };
+
+    document.addEventListener('pf:consent-updated', e => {
+      window.auditCookieConsent(e.detail);
+    });
+
+    if (new URLSearchParams(window.location.search).get('audit_cookies') === '1' || <?= ENVIRONMENT === 'development' ? 'true' : 'false' ?>) {
+      window.auditCookieConsent();
+    }
+  })();
+</script>
+<?php endif; ?>
