@@ -157,6 +157,8 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Medición agregada Nivel 1 (`DailyAnalyticsModel`):** tablas `analytics_daily_stats` y `analytics_daily_sources` con contadores diarios puramente agregados (páginas vistas, clasificación gruesa de dispositivos, procedencia y UTMs sanitizados sin datos personales, generaciones por modalidad y conteo diario de registros) sin cookies analíticas ni identificadores individuales.
 - **Sistema de consentimiento y recibos (`consent_logs` + `pf_consent`):** banner de primera capa con 3 botones equivalentes (*Solo necesarias*, *Configurar*, *Aceptar todas*), Centro de Preferencias modal accesible permanentemente desde **«Preferencias de cookies»** en el footer y registro auditable (`receipt_id` UUID v4, fecha, versión, acción y categorías, sin IP ni datos de cuenta).
 - **Páginas legales y panel `/admin/analytics` en 3 bloques:** nuevas rutas públicas `/politica-cookies`, `/politica-privacidad` y `/aviso-legal`, y reorganización de `/admin/analytics` en *Bloque 1 (Actividad general)*, *Bloque 2 (Conversión)* y *Bloque 3 (Retorno y fidelización con cobertura)*.
+- **Ayuda contextual en analítica:** iconos `(i)` desplegables en cada tarjeta y bloque de `/admin/analytics`, más el botón **Ayuda** alineado a la derecha del título con un modal explicativo de los 3 bloques.
+- **Suite de auditoría de cookies en desarrollo:** función `auditCookieConsent()` en `cookie_banner.php` (solo activa fuera de `production`) para verificar en consola el estado de `pf_consent`, `pf_vid` y `pf_aid` en carga y tras cambios de preferencias.
 
 
 
