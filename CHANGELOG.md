@@ -160,11 +160,9 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Ayuda contextual en analítica:** iconos `(i)` desplegables en cada tarjeta y bloque de `/admin/analytics`, más el botón **Ayuda** alineado a la derecha del título con un modal explicativo de los 3 bloques.
 - **Suite de auditoría de cookies en desarrollo:** función `auditCookieConsent()` en `cookie_banner.php` (solo activa fuera de `production`) para verificar en consola el estado de `pf_consent`, `pf_vid` y `pf_aid` en carga y tras cambios de preferencias.
 
+## Hito 22 · Badges legibles en preguntas y fuente única de categorías en `PromptRules`
 
-
-
-
-
-
-
-
+- **Etiquetas cortas y legibles en los badges:** cada parámetro de `PromptRules::CATEGORIES` define su etiqueta para badge (`badges`) en español claro y cercano (`Público lector`, `Tono y estilo`, `Relación de aspecto`, `Qué evitar`, `Sistema de diseño`, etc.), evitando que aparezcan claves técnicas en `snake_case` como `publico_lector` o `tono_estilo`.
+- **Fuente única de verdad entre PHP y JS (`PromptRules::frontendConfig()`):** `app/Views/partials/tool_component.php` deja de mantener una lista manual desincronizada de categorías y consume la configuración inyectada desde `PromptRules.php` (`CATEGORIES`, `SECTION_TITLE` y `BADGE_LABEL`), alineando también los encabezados y el orden del prompt final en `assemble()`.
+- **Retrocompatibilidad y respaldo legible:** se mantienen alias para claves heredadas (`tema`, `formato`, `tono`, `ejemplo`, `indicadores_exito`, `orden_final`) y un formateador de respaldo (`formatFallbackLabel()`) que convierte cualquier clave no mapeada a texto legible.
+- **Normalización de sinónimos en preguntas:** `PromptRules::normalize()` reutiliza `FIELD_SYNONYMS` también sobre el `apartado` de las preguntas (`audiencia` → `publico_lector`, `tono` → `tono_estilo`, etc.) para no perder ni el badge ni el botón de ayuda contextual `(i)`.

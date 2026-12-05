@@ -692,73 +692,18 @@ if (!customElements.get('promptiful-tool')) {
       let currentCategory = 'texto';
       let gen = 0;
 
-      const CATEGORIES = {
-        texto: {
-          label: 'Texto', icon: '📝', tools: 'ChatGPT, Claude, Gemini',
-          sections: [
-            ['rol', 'Rol / Persona'], ['contexto', 'Contexto'], ['tema', 'Tema / Objetivo'],
-            ['formato', 'Formato de salida'], ['tono', 'Tono y estilo'], ['ejemplo', 'Ejemplo de referencia'],
-            ['restricciones', 'Restricciones'], ['indicadores_exito', 'Indicadores de éxito'], ['instruccion_ejecucion', 'Instrucción de ejecución'],
-          ],
-        },
-        imagen: {
-          label: 'Imagen', icon: '🎨', tools: 'Midjourney, FLUX, DALL-E, Firefly',
-          sections: [
-            ['sujeto_principal', 'Sujeto principal'], ['estilo_artistico', 'Estilo artístico y estética'],
-            ['iluminacion_atmosfera', 'Iluminación y atmósfera'], ['composicion_encuadre', 'Composición y encuadre'],
-            ['detalles_texturas', 'Detalles, materiales y texturas'], ['parametros_tecnicos', 'Parámetros técnicos (aspect ratio, render)'],
-            ['prompt_negativo', 'Restricciones y prompt negativo'], ['instruccion_ejecucion', 'Instrucción de ejecución'],
-          ],
-        },
-        video: {
-          label: 'Vídeo', icon: '🎬', tools: 'Runway Gen-3, Luma Dream Machine, Kling, Sora',
-          sections: [
-            ['escena_sujeto', 'Escena y sujeto'], ['movimiento_camara', 'Movimiento de cámara'],
-            ['ritmo_dinamica', 'Ritmo y dinámica del movimiento'], ['estilo_iluminacion', 'Estilo visual e iluminación'],
-            ['audio_ambiente', 'Audio ambiental y efectos sonoros (SFX)'], ['parametros_video', 'Parámetros de vídeo (duración, FPS, formato)'],
-            ['instruccion_ejecucion', 'Instrucción de ejecución'],
-          ],
-        },
-        audio: {
-          label: 'Audio / Música', icon: '🎵', tools: 'Suno, Udio, ElevenLabs',
-          sections: [
-            ['genero_estilo', 'Género musical y estilo'], ['instrumentacion', 'Instrumentación y arreglos'],
-            ['ritmo_tempo', 'Tempo y estructura'], ['tipo_voz', 'Tipo de voz e interpretación'],
-            ['letra_tematica', 'Letra o guion temático'], ['calidad_produccion', 'Efectos y producción sonora'],
-            ['instruccion_ejecucion', 'Instrucción de ejecución'],
-          ],
-        },
-        datos: {
-          label: 'Datos / SQL', icon: '📊', tools: 'ChatGPT Code Interpreter, Claude, SQL, Python',
-          sections: [
-            ['fuente_datos', 'Estructura y fuente de los datos'], ['objetivo_analisis', 'Objetivo del análisis'],
-            ['transformaciones', 'Transformaciones y limpieza requerida'], ['herramienta_lenguaje', 'Herramienta o lenguaje objetivo (SQL, Python, Excel)'],
-            ['formato_salida', 'Formato de entrega (tablas, CSV, dashboards)'], ['criterios_validacion', 'Validaciones y comprobaciones de precisión'],
-            ['instruccion_ejecucion', 'Instrucción de ejecución'],
-          ],
-        },
-        codigo: {
-          label: 'Código', icon: '💻', tools: 'Cursor, Claude Code, GitHub Copilot',
-          sections: [
-            ['stack_tecnologico', 'Stack tecnológico (lenguaje, framework y versión)'], ['objetivo_tarea', 'Objetivo y comportamiento esperado'],
-            ['arquitectura_patron', 'Arquitectura y patrones de diseño'], ['entradas_salidas', 'Entradas, salidas y contratos de datos'],
-            ['restricciones_codigo', 'Restricciones y dependencias a evitar'], ['casos_borde_pruebas', 'Casos borde y estrategia de tests'],
-            ['instruccion_ejecucion', 'Instrucción de ejecución'],
-          ],
-        },
-        proyecto: {
-          label: 'Proyecto / App', icon: '🚀', tools: 'v0 by Vercel, Stitch, Antigravity, Lovable',
-          sections: [
-            ['vision_producto', 'Visión del producto y usuarios objetivo'], ['stack_recomendado', 'Stack y arquitectura recomendada'],
-            ['layout_navegacion', 'Estructura de páginas y navegación'], ['componentes_clave', 'Componentes y pantallas clave'],
-            ['diseno_estilo', 'Sistema de diseño y tokens visuales (Tailwind, Radix)'], ['interacciones_estado', 'Manejo de estado y flujos de interacción'],
-            ['instruccion_ejecucion', 'Instrucción de ejecución'],
-          ],
-        },
-      };
+      const PROMPT_CONFIG = <?= json_encode(
+        \App\Libraries\PromptRules::frontendConfig(),
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+      ) ?>;
+      const CATEGORIES = PROMPT_CONFIG.categories;
+      const SECTION_TITLE = PROMPT_CONFIG.sectionTitles;
+      const BADGE_LABEL = PROMPT_CONFIG.badgeLabels;
 
-      const SECTION_TITLE = {};
-      Object.values(CATEGORIES).forEach(c => c.sections.forEach(([k, t]) => { SECTION_TITLE[k] = t; }));
+      function formatFallbackLabel(key) {
+        const clean = String(key || '').replace(/_/g, ' ').trim();
+        return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : '';
+      }
 
       const AI_CATALOG = {
         revisado: 'noviembre de 2026',
@@ -993,7 +938,7 @@ if (!customElements.get('promptiful-tool')) {
           if (q.apartado) {
             const badge = document.createElement('span');
             badge.className = 'q-badge ' + colors[i % colors.length];
-            badge.textContent = SECTION_TITLE[q.apartado] || q.apartado;
+            badge.textContent = BADGE_LABEL[q.apartado] || SECTION_TITLE[q.apartado] || formatFallbackLabel(q.apartado);
             mainLabel.append(badge);
           }
           const textSpan = document.createElement('span');
@@ -1172,7 +1117,7 @@ if (!customElements.get('promptiful-tool')) {
         Object.entries(p).forEach(([key, val]) => {
           if (usedKeys.has(key)) return;
           if (typeof val === 'string' && val.trim()) {
-            const title = SECTION_TITLE[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            const title = SECTION_TITLE[key] || formatFallbackLabel(key);
             parts.push(`## ${title}\n${val.trim()}`);
           }
         });

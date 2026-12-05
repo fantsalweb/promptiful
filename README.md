@@ -17,7 +17,7 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
   - 💻 **Código** *(Cursor, Gemini CLI, Antigravity, GitHub Copilot)*: Lenguaje y versión, Contexto/Entorno, Entrada esperada, Lógica/Requisitos, Manejo de errores, Restricciones de rendimiento y Casos de prueba.
   - 🚀 **Proyecto** *(Google Stitch, v0, Antigravity)*: Visión del producto, Arquitectura UI / Secciones, Design System, Funcionalidades clave, Flujo de usuario y Preparación para backend.
 - **Selector interactivo de categoría:** Si la IA detecta una categoría pero el usuario prefiere otro enfoque, un selector desplegable en la cabecera permite cambiarla en vivo, recargando las preguntas adaptadas a la nueva categoría.
-- **Preguntas dinámicas e interactivas:** Botones tipo chip (*píldoras*) para responder en un clic mediante selección única (*radio buttons*) o selección múltiple (*checkboxes*), con indicador visual («Elige una opción» / «Puedes elegir varias opciones») y opción «+ Otra respuesta...».
+- **Preguntas dinámicas e interactivas:** Badges de color con etiquetas cortas y legibles en español (`Público lector`, `Tono y estilo`, `Qué evitar`, etc.) sincronizadas desde `PromptRules.php`, botones tipo chip (*píldoras*) para responder en un clic mediante selección única (*radio buttons*) o selección múltiple (*checkboxes*), indicador visual («Elige una opción» / «Puedes elegir varias opciones») y opción «+ Otra respuesta...».
 - **Prompt final estructurado:** Montado en un cuadro editable con encabezados `##` para cada parámetro y bloque de prompt continuo en herramientas visuales.
 - **Recomendador de IA especializado:** Prioriza las mejores herramientas según la categoría detectada (Midjourney, Flux, Veo, Sora, Runway, ElevenLabs, Suno, Cursor, v0, Stitch, ChatGPT, Claude, Gemini, etc.), copiando el prompt al portapapeles y abriendo la consulta donde esté soportado.
 - **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
@@ -55,7 +55,7 @@ Api\Generate:  CSRF → límite de peticiones → cuota de prueba → tope de ga
 ```
 
 - **La API de DeepSeek no tiene memoria**, así que el navegador guarda la conversación y la reenvía completa. El servidor la valida y le antepone el prompt de sistema.
-- **Contrato JSON** entre el modelo y la interfaz: `questions` (con `apartado` y `pregunta`) o `final` (con los 9 apartados, `tipo_salida` y `necesita_fuentes`). Lo que no cumple el contrato se descarta.
+- **Contrato JSON y fuente única de categorías:** entre el modelo y la interfaz se intercambian `questions` (con `apartado` normalizado, `pregunta`, `tipo` y `opciones`) o `final` (con los apartados de la categoría detectada, `tipo_salida` y `necesita_fuentes`). `PromptRules::frontendConfig()` centraliza categorías, títulos de sección y etiquetas de badges para la vista `tool_component.php`. Lo que no cumple el contrato se descarta.
 
 ## Estructura
 
@@ -67,7 +67,7 @@ app/
 │   ├── Admin.php                 Área privada /admin
 │   └── Api/{Analytics,Auth,Consent,Generate,History}.php
 ├── Filters/AuthFilter.php        Protección de rutas privadas
-├── Libraries/                    PromptRules (prompt de sistema + validación), DeepSeekClient,
+├── Libraries/                    PromptRules (prompt de sistema, validación y config. de categorías/badges), DeepSeekClient,
 │                                 Visitor (pf_vid funcional), AnalyticsAid (pf_aid consentido), TrialQuota
 ├── Models/                       UserModel, ConsentLogModel, DailyAnalyticsModel, VisitorAnalyticsModel, HistoryModel, TrialUsageModel, ApiCallModel
 ├── Database/Migrations/          trial_usage, api_calls, history_entries, users, visitor_profiles, visitor_visits, consent_logs, analytics_daily_stats, analytics_daily_sources

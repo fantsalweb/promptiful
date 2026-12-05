@@ -24,6 +24,17 @@ final class PromptRules
                 'ejemplos'            => 'Ejemplos (Few-shot)',
                 'instruccion_directa' => 'Instrucción directa',
             ],
+            'badges' => [
+                'rol'                 => 'Rol',
+                'objetivo_principal'  => 'Objetivo',
+                'contexto'            => 'Contexto',
+                'tono_estilo'         => 'Tono y estilo',
+                'estructura_formato'  => 'Estructura y formato',
+                'publico_lector'      => 'Público lector',
+                'restricciones'       => 'Restricciones',
+                'ejemplos'            => 'Ejemplos',
+                'instruccion_directa' => 'Instrucción final',
+            ],
         ],
         'imagen' => [
             'label' => 'Imagen',
@@ -39,20 +50,40 @@ final class PromptRules
                 'negative_prompt'      => 'Negative prompt',
                 'prompt_continuo'      => 'Prompt continuo listo para pegar',
             ],
+            'badges' => [
+                'sujeto_principal'     => 'Sujeto principal',
+                'estilo_artistico'     => 'Estilo visual',
+                'composicion_encuadre' => 'Composición',
+                'iluminacion'          => 'Iluminación',
+                'paleta_color'         => 'Paleta de color',
+                'aspect_ratio'         => 'Relación de aspecto',
+                'negative_prompt'      => 'Qué evitar',
+                'prompt_continuo'      => 'Prompt listo',
+            ],
         ],
         'video' => [
             'label' => 'Vídeo',
             'icon'  => '🎬',
             'tools' => 'Google Flow, Veo, Sora, Runway',
             'fields' => [
-                'escena_inicial'        => 'Escena inicial',
-                'accion_movimiento'     => 'Acción/Movimiento',
-                'movimiento_camara'     => 'Movimiento de cámara',
-                'duracion_ritmo'        => 'Duración/Ritmo',
-                'estilo_visual'         => 'Estilo visual',
-                'iluminacion'           => 'Iluminación',
+                'escena_inicial'         => 'Escena inicial',
+                'accion_movimiento'      => 'Acción/Movimiento',
+                'movimiento_camara'      => 'Movimiento de cámara',
+                'duracion_ritmo'         => 'Duración/Ritmo',
+                'estilo_visual'          => 'Estilo visual',
+                'iluminacion'            => 'Iluminación',
                 'consistencia_personaje' => 'Consistencia de personaje',
-                'prompt_continuo'       => 'Prompt continuo listo para pegar',
+                'prompt_continuo'        => 'Prompt continuo listo para pegar',
+            ],
+            'badges' => [
+                'escena_inicial'         => 'Escena inicial',
+                'accion_movimiento'      => 'Acción y movimiento',
+                'movimiento_camara'      => 'Cámara',
+                'duracion_ritmo'         => 'Duración y ritmo',
+                'estilo_visual'          => 'Estilo visual',
+                'iluminacion'            => 'Iluminación',
+                'consistencia_personaje' => 'Personaje',
+                'prompt_continuo'        => 'Prompt listo',
             ],
         ],
         'audio' => [
@@ -66,6 +97,13 @@ final class PromptRules
                 'instrumentacion_timbre' => 'Instrumentación/Timbre vocal',
                 'estructura_temporal'    => 'Estructura temporal',
             ],
+            'badges' => [
+                'tipo_audio'             => 'Tipo de audio',
+                'genero_emocion'         => 'Género o emoción',
+                'tempo_velocidad'        => 'Ritmo o velocidad',
+                'instrumentacion_timbre' => 'Instrumentos y voz',
+                'estructura_temporal'    => 'Estructura',
+            ],
         ],
         'datos' => [
             'label' => 'Datos',
@@ -76,6 +114,13 @@ final class PromptRules
                 'esquema_columnas'   => 'Esquema/Columnas de entrada',
                 'objetivo_analisis'  => 'Objetivo del análisis/limpieza',
                 'formato_salida'     => 'Formato de salida (CSV, JSON, SQL, tabla)',
+                'reglas_validacion'  => 'Reglas de validación',
+            ],
+            'badges' => [
+                'contexto_dataset'   => 'Contexto de datos',
+                'esquema_columnas'   => 'Columnas y datos',
+                'objetivo_analisis'  => 'Objetivo del análisis',
+                'formato_salida'     => 'Formato de salida',
                 'reglas_validacion'  => 'Reglas de validación',
             ],
         ],
@@ -92,18 +137,35 @@ final class PromptRules
                 'restricciones_rendimiento'  => 'Restricciones de rendimiento',
                 'casos_prueba'               => 'Casos de prueba',
             ],
+            'badges' => [
+                'lenguaje_version'           => 'Lenguaje y versión',
+                'contexto_entorno'           => 'Entorno',
+                'entrada_esperada'           => 'Datos de entrada',
+                'logica_requisitos'          => 'Requisitos',
+                'manejo_errores'             => 'Control de errores',
+                'restricciones_rendimiento'  => 'Rendimiento',
+                'casos_prueba'               => 'Casos de prueba',
+            ],
         ],
         'proyecto' => [
             'label' => 'Proyecto',
             'icon'  => '🚀',
             'tools' => 'Google Stitch, v0, Antigravity',
             'fields' => [
-                'vision_producto'      => 'Visión del producto',
-                'arquitectura_ui'      => 'Arquitectura UI / Secciones',
-                'design_system'        => 'Design System',
+                'vision_producto'       => 'Visión del producto',
+                'arquitectura_ui'       => 'Arquitectura UI / Secciones',
+                'design_system'         => 'Design System',
                 'funcionalidades_clave' => 'Funcionalidades clave',
-                'flujo_usuario'        => 'Flujo de usuario',
-                'preparacion_backend'  => 'Preparación para backend',
+                'flujo_usuario'         => 'Flujo de usuario',
+                'preparacion_backend'   => 'Preparación para backend',
+            ],
+            'badges' => [
+                'vision_producto'       => 'Visión del producto',
+                'arquitectura_ui'       => 'Pantallas y estructura',
+                'design_system'         => 'Sistema de diseño',
+                'funcionalidades_clave' => 'Funciones clave',
+                'flujo_usuario'         => 'Flujo de usuario',
+                'preparacion_backend'   => 'Datos y backend',
             ],
         ],
     ];
@@ -115,6 +177,107 @@ final class PromptRules
      * Campos clásicos para compatibilidad con código antiguo.
      */
     public const FIELDS = ['rol', 'contexto', 'tema', 'formato', 'tono', 'ejemplo', 'restricciones', 'indicadores_exito', 'orden_final'];
+
+    /**
+     * Etiquetas retrocompatibles de secciones y badges para claves clásicas o heredadas.
+     */
+    private const LEGACY_SECTION_TITLES = [
+        'tema'                  => 'Tema / Objetivo',
+        'formato'               => 'Formato de salida',
+        'tono'                  => 'Tono y estilo',
+        'ejemplo'               => 'Ejemplo de referencia',
+        'indicadores_exito'     => 'Indicadores de éxito',
+        'orden_final'           => 'Instrucción de ejecución',
+        'instruccion_ejecucion' => 'Instrucción de ejecución',
+    ];
+
+    private const LEGACY_BADGE_LABELS = [
+        'tema'                  => 'Tema',
+        'formato'               => 'Formato de salida',
+        'tono'                  => 'Tono y estilo',
+        'ejemplo'               => 'Ejemplos',
+        'indicadores_exito'     => 'Indicadores de éxito',
+        'orden_final'           => 'Instrucción final',
+        'instruccion_ejecucion' => 'Instrucción final',
+    ];
+
+    /**
+     * Sinónimos frecuentes que puede devolver el modelo para claves de parámetro/apartado.
+     */
+    private const FIELD_SYNONYMS = [
+        'tono'              => 'tono_estilo',
+        'estilo'            => 'tono_estilo',
+        'estructura'        => 'estructura_formato',
+        'formato'           => 'estructura_formato',
+        'longitud'          => 'estructura_formato',
+        'publico_objetivo'  => 'publico_lector',
+        'audiencia'         => 'publico_lector',
+        'ejemplo'           => 'ejemplos',
+        'ejemplo_contenido' => 'ejemplos',
+        'llamada_accion'    => 'instruccion_directa',
+        'orden_final'       => 'instruccion_directa',
+        'objetivo'          => 'objetivo_principal',
+        'accion'            => 'accion_movimiento',
+        'movimiento'        => 'accion_movimiento',
+        'camara'            => 'movimiento_camara',
+        'duracion'          => 'duracion_ritmo',
+        'ritmo'             => 'duracion_ritmo',
+        'sujeto'            => 'sujeto_principal',
+        'ratio'             => 'aspect_ratio',
+        'dimensiones'       => 'aspect_ratio',
+        'negativo'          => 'negative_prompt',
+        'esquema'           => 'esquema_columnas',
+        'columnas'          => 'esquema_columnas',
+        'analisis'          => 'objetivo_analisis',
+        'salida'            => 'formato_salida',
+        'validacion'        => 'reglas_validacion',
+        'lenguaje'          => 'lenguaje_version',
+        'entorno'           => 'contexto_entorno',
+        'entrada'           => 'entrada_esperada',
+        'requisitos'        => 'logica_requisitos',
+        'errores'           => 'manejo_errores',
+        'rendimiento'       => 'restricciones_rendimiento',
+        'pruebas'           => 'casos_prueba',
+        'vision'            => 'vision_producto',
+        'arquitectura'      => 'arquitectura_ui',
+        'diseno'            => 'design_system',
+        'funcionalidades'   => 'funcionalidades_clave',
+        'flujo'             => 'flujo_usuario',
+        'backend'           => 'preparacion_backend',
+    ];
+
+    /**
+     * Devuelve la configuración de categorías, títulos de sección y etiquetas de badge para la UI.
+     *
+     * @return array<string,mixed>
+     */
+    public static function frontendConfig(): array
+    {
+        $categories = [];
+        $sectionTitles = self::LEGACY_SECTION_TITLES;
+        $badgeLabels = self::LEGACY_BADGE_LABELS;
+
+        foreach (self::CATEGORIES as $key => $info) {
+            $sections = [];
+            foreach ($info['fields'] as $fieldKey => $fieldTitle) {
+                $sections[] = [$fieldKey, $fieldTitle];
+                $sectionTitles[$fieldKey] = $fieldTitle;
+                $badgeLabels[$fieldKey] = $info['badges'][$fieldKey] ?? $fieldTitle;
+            }
+            $categories[$key] = [
+                'label'    => $info['label'],
+                'icon'     => $info['icon'],
+                'tools'    => $info['tools'],
+                'sections' => $sections,
+            ];
+        }
+
+        return [
+            'categories'    => $categories,
+            'sectionTitles' => $sectionTitles,
+            'badgeLabels'   => $badgeLabels,
+        ];
+    }
 
     /**
      * Devuelve la lista completa de todas las claves de campos permitidas.
@@ -287,6 +450,7 @@ SYS;
                 if (is_array($q)) {
                     $text   = trim((string) ($q['pregunta'] ?? $q['question'] ?? ''));
                     $ap     = strtolower(trim((string) ($q['apartado'] ?? '')));
+                    $ap     = self::FIELD_SYNONYMS[$ap] ?? $ap;
                     $tipo   = strtolower(trim((string) ($q['tipo'] ?? '')));
                     $rawOps = $q['opciones'] ?? $q['options'] ?? [];
                 } else {
@@ -336,48 +500,7 @@ SYS;
             $res = [];
 
             // Mapeo inteligente de sinónimos comunes para asegurar coincidencia con los parámetros oficiales
-            $synonyms = [
-                'tono'              => 'tono_estilo',
-                'estilo'            => 'tono_estilo',
-                'estructura'        => 'estructura_formato',
-                'formato'           => 'estructura_formato',
-                'longitud'          => 'estructura_formato',
-                'publico_objetivo'  => 'publico_lector',
-                'audiencia'         => 'publico_lector',
-                'ejemplo'           => 'ejemplos',
-                'ejemplo_contenido' => 'ejemplos',
-                'llamada_accion'    => 'instruccion_directa',
-                'orden_final'       => 'instruccion_directa',
-                'objetivo'          => 'objetivo_principal',
-                'accion'            => 'accion_movimiento',
-                'movimiento'        => 'accion_movimiento',
-                'camara'            => 'movimiento_camara',
-                'duracion'          => 'duracion_ritmo',
-                'ritmo'             => 'duracion_ritmo',
-                'sujeto'            => 'sujeto_principal',
-                'ratio'             => 'aspect_ratio',
-                'dimensiones'       => 'aspect_ratio',
-                'negativo'          => 'negative_prompt',
-                'esquema'           => 'esquema_columnas',
-                'columnas'          => 'esquema_columnas',
-                'analisis'          => 'objetivo_analisis',
-                'salida'            => 'formato_salida',
-                'validacion'        => 'reglas_validacion',
-                'lenguaje'          => 'lenguaje_version',
-                'entorno'           => 'contexto_entorno',
-                'entrada'           => 'entrada_esperada',
-                'requisitos'        => 'logica_requisitos',
-                'errores'           => 'manejo_errores',
-                'rendimiento'       => 'restricciones_rendimiento',
-                'pruebas'           => 'casos_prueba',
-                'vision'            => 'vision_producto',
-                'arquitectura'      => 'arquitectura_ui',
-                'diseno'            => 'design_system',
-                'funcionalidades'   => 'funcionalidades_clave',
-                'flujo'             => 'flujo_usuario',
-                'backend'           => 'preparacion_backend',
-            ];
-            foreach ($synonyms as $syn => $target) {
+            foreach (self::FIELD_SYNONYMS as $syn => $target) {
                 if (isset($p[$syn]) && ! isset($p[$target])) {
                     $p[$target] = $p[$syn];
                 }
