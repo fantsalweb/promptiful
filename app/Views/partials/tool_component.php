@@ -148,6 +148,11 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     background: var(--blue); color: #fff; text-decoration: none; font-size: 14px; font-weight: 500;
   }
   promptiful-tool .btn-link:hover { background: #3b78e7; }
+  promptiful-tool .btn-ghost {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--chip); color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500;
+  }
+  promptiful-tool .btn-ghost:hover { border-color: var(--blue); }
   promptiful-tool .user-email { font-size: 13px; color: var(--muted); }
   promptiful-tool .logout-link { font-size: 14px; color: var(--red); text-decoration: none; font-weight: 500; }
   promptiful-tool .logout-link:hover { text-decoration: underline; }
@@ -539,9 +544,10 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
       <?php endif; ?>
       <button type="button" class="about-link" id="helpLink">Ayuda</button>
       <?php if ($userEmail !== ''): ?>
+        <a href="<?= esc($appUrl, 'attr') ?>" class="btn-link" aria-current="page">Abrir generador</a>
         <?php if ($userRole === 'superadmin'): ?>
-          <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-link">Usuarios</a>
-          <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-link">
+          <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-ghost">Usuarios</a>
+          <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-ghost">
             Analítica
             <?php if ($recentReg > 0): ?>
               <span style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;"><?= $recentReg ?></span>
@@ -572,9 +578,10 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     <div class="admin-drawer-user"><?= esc($userEmail) ?></div>
     <div class="admin-drawer-links">
       <button type="button" id="helpLinkMobile">Ayuda</button>
+      <a href="<?= esc($appUrl, 'attr') ?>" class="primary" aria-current="page">Abrir generador</a>
       <?php if ($userRole === 'superadmin'): ?>
-        <a href="<?= esc($usersUrl, 'attr') ?>" class="primary">Usuarios</a>
-        <a href="<?= esc($analyticsUrl, 'attr') ?>" class="primary">
+        <a href="<?= esc($usersUrl, 'attr') ?>">Usuarios</a>
+        <a href="<?= esc($analyticsUrl, 'attr') ?>">
           <span>Analítica</span>
           <?php if ($recentReg > 0): ?>
             <span class="admin-drawer-badge"><?= $recentReg ?></span>

@@ -185,7 +185,7 @@ function infoBtn(string $id): string
     'recentRegCount' => $recentRegCount,
     'userEmail'      => $userEmail,
     'logoutUrl'      => $logoutUrl,
-    'showUsersLink'  => true,
+    'activePage'     => 'analytics',
     'badgeTitle'     => 'Registros con consentimiento en últimas 24h',
 ]) ?>
 

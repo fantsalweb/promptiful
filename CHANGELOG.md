@@ -182,4 +182,5 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - Nuevo partial compartido `app/Views/partials/admin_topbar.php` integrado en `/admin/users` (`app/Views/admin/users.php`) y `/admin/analytics` (`app/Views/admin/analytics.php`).
   - Añadido el mismo botón hamburguesa a la derecha de `.topbar` y drawer lateral derecho (`#adminDrawer` + `#adminNavScrim`) en `/admin` (`app/Views/partials/tool_component.php` con `has-admin-nav`), dejando libre la esquina izquierda para el panel de **Historial** (`#sideToggle`) y manteniendo intacta la vista pública `/app`.
   - Incluye indicador verde en el botón cuando hay registros recientes, email del usuario, accesos de navegación/ayuda, bloqueo de scroll y cierre por botón `×`, clic en el scrim, enlace, `Escape` o cambio de ancho `> 900px`.
+  - Consistencia completa en las 3 rutas de administración (`/admin`, `/admin/users` y `/admin/analytics`): se mantienen siempre visibles en el mismo orden **Abrir generador**, **Usuarios**, **Analítica** y **Cerrar sesión** tanto en escritorio como en el drawer móvil, resaltando la pantalla activa (`aria-current="page"`).
 

@@ -128,7 +128,7 @@ $recentRegCount = $recentRegCount ?? 0;
     'recentRegCount' => $recentRegCount,
     'userEmail'      => $userEmail,
     'logoutUrl'      => $logoutUrl,
-    'showUsersLink'  => false,
+    'activePage'     => 'users',
     'badgeTitle'     => 'Registros en las últimas 24h',
 ]) ?>
 

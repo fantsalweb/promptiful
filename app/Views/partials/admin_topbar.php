@@ -12,7 +12,8 @@
  * @var string $badgeTitle
  */
 $recentRegCount = (int) ($recentRegCount ?? 0);
-$showUsersLink  = $showUsersLink ?? false;
+$usersUrl       = $usersUrl ?? site_url('admin/users');
+$activePage     = $activePage ?? '';
 $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
 ?>
 <style>
@@ -75,10 +76,8 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
   <a class="brand-mini" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
   <div class="top-actions">
     <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-ghost">Abrir generador</a>
-    <?php if ($showUsersLink): ?>
-      <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-ghost">Usuarios</a>
-    <?php endif; ?>
-    <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-link">
+    <a href="<?= esc($usersUrl, 'attr') ?>" class="<?= $activePage === 'users' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'users' ? ' aria-current="page"' : '' ?>>Usuarios</a>
+    <a href="<?= esc($analyticsUrl, 'attr') ?>" class="<?= $activePage === 'analytics' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'analytics' ? ' aria-current="page"' : '' ?>>
       Analítica
       <?php if ($recentRegCount > 0): ?>
         <span class="nav-badge" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
@@ -104,13 +103,11 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
   <div class="admin-drawer-user"><?= esc($userEmail) ?></div>
   <div class="admin-drawer-links">
     <a href="<?= esc($adminUrl, 'attr') ?>">Abrir generador</a>
-    <?php if ($showUsersLink): ?>
-      <a href="<?= esc($usersUrl, 'attr') ?>">Usuarios</a>
-    <?php endif; ?>
-    <a href="<?= esc($analyticsUrl, 'attr') ?>" class="primary">
+    <a href="<?= esc($usersUrl, 'attr') ?>"<?= $activePage === 'users' ? ' class="primary" aria-current="page"' : '' ?>>Usuarios</a>
+    <a href="<?= esc($analyticsUrl, 'attr') ?>"<?= $activePage === 'analytics' ? ' class="primary" aria-current="page"' : '' ?>>
       <span>Analítica</span>
       <?php if ($recentRegCount > 0): ?>
-        <span class="nav-badge" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
+        <span class="admin-drawer-badge" style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
       <?php endif; ?>
     </a>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
