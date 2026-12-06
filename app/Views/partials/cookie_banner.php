@@ -6,7 +6,7 @@
 ?>
 <style>
   .cookie-banner {
-    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60;
+    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 28;
     max-width: 820px; margin: 0 auto; padding: 18px 22px;
     background: var(--surface, #303134); color: var(--text, #e8eaed);
     border: 1px solid var(--line, #5f6368); border-radius: 16px;

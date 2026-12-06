@@ -72,7 +72,7 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; border-radius: 999px;
     font: 500 15px Roboto, Arial, sans-serif; text-decoration: none; border: 1px solid transparent; cursor: pointer;
-    transition: background .15s, box-shadow .15s;
+    white-space: nowrap; transition: background .15s, box-shadow .15s;
   }
   .btn-primary { background: var(--btn); color: #fff; }
   .btn-primary:hover { background: var(--btn-hover); box-shadow: var(--shadow); }
@@ -85,11 +85,48 @@
     position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--line);
     background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
   }
-  .bar { display: flex; align-items: center; gap: 24px; height: 64px; }
-  .bar .wordmark { font-size: 28px; }
+  .bar { display: flex; align-items: center; gap: 20px; height: 64px; }
+  .bar .wordmark { font-size: 28px; flex: none; }
   .nav { display: flex; gap: 4px; margin-left: auto; }
-  .nav a { padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: var(--muted); }
+  .nav a { padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: var(--muted); white-space: nowrap; }
   .nav a:hover { background: var(--chip); color: var(--text); }
+  .nav-toggle {
+    display: none; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    cursor: pointer; flex: none;
+  }
+  .nav-toggle:hover { background: var(--chip); }
+  .nav-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .nav-scrim {
+    position: fixed; inset: 0; z-index: 60; background: rgba(32,33,36,.5);
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility .22s ease;
+  }
+  .nav-scrim.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .mobile-nav {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 70; width: min(300px, 85vw);
+    background: var(--bg); border-right: 1px solid var(--line); box-shadow: 0 0 24px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; padding: 12px 16px 20px;
+    transform: translateX(-100%); visibility: hidden; pointer-events: none;
+    transition: transform .22s ease, visibility .22s ease;
+  }
+  .mobile-nav.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
+  .mobile-nav-head {
+    display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-nav-head .wordmark { font-size: 24px; }
+  .nav-close {
+    width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text); font-size: 20px; line-height: 1;
+    cursor: pointer; display: grid; place-items: center; flex: none;
+  }
+  .nav-close:hover { background: var(--chip); }
+  .mobile-nav-links { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+  .mobile-nav-links a {
+    padding: 11px 12px; border-radius: 10px; text-decoration: none; font-size: 15px; color: var(--text);
+  }
+  .mobile-nav-links a:hover { background: var(--chip); }
+  body.nav-open { overflow: hidden; }
 
   /* Hero */
   .hero { padding: 72px 0 80px; }
@@ -258,19 +295,28 @@
   .foot nav a:hover, .foot nav button:hover { color: var(--text); text-decoration: underline; }
   .legal { padding: 16px 24px 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
+  @media (max-width: 960px) {
+    .nav { display: none; }
+    .bar-actions { margin-left: auto; }
+    .nav-toggle { display: inline-flex; }
+  }
   @media (max-width: 900px) {
     .hero-grid { grid-template-columns: 1fr; }
     .grid-3, .grid-4, .anat { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 760px) {
-    .nav { display: none; }
-    .bar-actions { margin-left: auto; }
     .hero { padding: 48px 0 56px; }
     .section { padding: 56px 0; }
     .foot { grid-template-columns: 1fr; }
     .foot nav { justify-content: flex-start; }
   }
   @media (max-width: 600px) {
+    .container { padding: 0 16px; }
+    .bar { gap: 10px; }
+    .bar .wordmark { font-size: 23px; }
+    .bar-actions { gap: 8px; }
+    .bar-actions .btn { padding: 8px 12px; font-size: 13.5px; }
+    .nav-toggle { width: 36px; height: 36px; }
     .grid-2, .grid-3, .grid-4, .anat { grid-template-columns: 1fr; }
   }
 </style>
@@ -280,6 +326,9 @@
 
 <header class="site-header">
   <div class="container bar">
+    <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <a class="wordmark" href="#top" aria-label="Promptiful, ir al inicio de la página"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
     <nav class="nav" aria-label="Principal">
       <a href="#incluye">Qué incluye</a>
@@ -298,6 +347,20 @@
     </div>
   </div>
 </header>
+<div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Menú móvil" aria-hidden="true">
+  <div class="mobile-nav-head">
+    <button type="button" class="nav-close" id="navClose" aria-label="Cerrar menú">×</button>
+    <span class="wordmark" aria-hidden="true"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></span>
+  </div>
+  <div class="mobile-nav-links">
+    <a href="#incluye">Qué incluye</a>
+    <a href="#como">Cómo funciona</a>
+    <a href="#anatomia">Anatomía</a>
+    <a href="#ejemplos">Ejemplos</a>
+    <a href="#faq">Preguntas</a>
+  </div>
+</nav>
 
 <main id="contenido">
 
@@ -892,6 +955,45 @@
         submitBtn.disabled = false;
         submitBtn.textContent = originalText;
       }
+    });
+  })();
+  // Menú hamburguesa móvil/tablet (drawer lateral izquierdo)
+  (function () {
+    const toggle = document.getElementById('navToggle');
+    const closeBtn = document.getElementById('navClose');
+    const mobileNav = document.getElementById('mobileNav');
+    const scrim = document.getElementById('navScrim');
+    if (!toggle || !mobileNav || !scrim) return;
+
+    function setMenuOpen(open) {
+      mobileNav.classList.toggle('open', open);
+      scrim.classList.toggle('open', open);
+      document.body.classList.toggle('nav-open', open);
+      mobileNav.setAttribute('aria-hidden', open ? 'false' : 'true');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      if (open && closeBtn) closeBtn.focus();
+    }
+
+    toggle.addEventListener('click', () => setMenuOpen(!mobileNav.classList.contains('open')));
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        setMenuOpen(false);
+        toggle.focus();
+      });
+    }
+    scrim.addEventListener('click', () => setMenuOpen(false));
+    mobileNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && mobileNav.classList.contains('open')) {
+        setMenuOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 961px)').addEventListener('change', e => {
+      if (e.matches) setMenuOpen(false);
     });
   })();
 </script>

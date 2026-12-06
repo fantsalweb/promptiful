@@ -140,7 +140,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   promptiful-tool .top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   promptiful-tool .about-link {
     background: none; border: 0; box-shadow: none; padding: 6px 4px; height: auto;
-    font-size: 14px; color: var(--text); border-radius: 4px; cursor: pointer;
+    font-size: 14px; color: var(--text); text-decoration: none; border-radius: 4px; cursor: pointer;
   }
   promptiful-tool .about-link:hover { text-decoration: underline; background: none; }
   promptiful-tool .btn-link {
@@ -475,6 +475,9 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
       <a class="brand-mini" href="<?= esc($appUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
     </div>
     <div class="top-actions">
+      <?php if ($userEmail === ''): ?>
+        <a href="<?= esc(site_url('/'), 'attr') ?>" class="about-link">Inicio</a>
+      <?php endif; ?>
       <button type="button" class="about-link" id="helpLink">Ayuda</button>
       <?php if ($userEmail !== ''): ?>
         <?php if ($userRole === 'superadmin'): ?>

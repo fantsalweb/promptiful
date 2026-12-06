@@ -22,7 +22,8 @@
   h2 { font:500 20px/1.3 Outfit, sans-serif; margin:28px 0 10px; }
   p, li { color:var(--text); }
   .muted { color:var(--muted); font-size:14px; }
-  table { width:100%; border-collapse:collapse; margin:16px 0; background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:14px; }
+  .table-wrap { width:100%; overflow-x:auto; margin:16px 0; background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+  table { width:100%; min-width:520px; border-collapse:collapse; margin:0; font-size:14px; }
   th, td { padding:10px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
   th { background:var(--chip); color:var(--muted); font-size:12.5px; text-transform:uppercase; }
   tr:last-child td { border-bottom:0; }
@@ -42,6 +43,7 @@
 
   <h2>1. Cookies y almacenamiento técnico necesario (sin consentimiento opcional)</h2>
   <p>Son imprescindibles para prestar el servicio solicitado, mantener la seguridad, conservar la preferencia de consentimiento y evitar abusos en las pruebas gratuitas:</p>
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Nombre</th><th>Tipo</th><th>Finalidad</th><th>Duración</th></tr></thead>
     <tbody>
@@ -53,15 +55,18 @@
       <tr><td><code>pf_view_used</code>, <code>pf_idea</code></td><td><code>sessionStorage</code></td><td>Control visual de pruebas en portada y traslado temporal de la idea al abrir la herramienta.</td><td>Pestaña actual</td></tr>
     </tbody>
   </table>
+  </div>
 
   <h2>2. Cookies analíticas (solo tras consentimiento expreso)</h2>
   <p>Permanecen desactivadas por defecto y solo se crean si pulsas «Aceptar todas» o activas las cookies analíticas en el centro de preferencias:</p>
+  <div class="table-wrap">
   <table>
     <thead><tr><th>Nombre</th><th>Tipo</th><th>Finalidad</th><th>Duración</th></tr></thead>
     <tbody>
       <tr><td><code>pf_aid</code></td><td>Cookie HTTP (<code>HttpOnly</code>, propia)</td><td>Identificador analítico independiente para medir visitantes recurrentes, tiempo entre visitas, recorrido entre páginas, uso del generador y conversión a registro. Nunca se usa para leer el contenido de tus prompts ni se vincula con <code>pf_vid</code> cuando rechazas las analíticas.</td><td>180 días</td></tr>
     </tbody>
   </table>
+  </div>
 
   <h2>3. Medición agregada sin cookies</h2>
   <p>Con independencia de las cookies analíticas, el servidor contabiliza totales diarios puramente agregados (páginas vistas por ruta, clasificación general de dispositivo, origen/campaña UTM sanitizada y total de generaciones por categoría) sin instalar cookies analíticas ni almacenar identificadores individuales o direcciones IP.</p>
