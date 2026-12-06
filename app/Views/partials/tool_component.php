@@ -151,6 +151,65 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   promptiful-tool .user-email { font-size: 13px; color: var(--muted); }
   promptiful-tool .logout-link { font-size: 14px; color: var(--red); text-decoration: none; font-weight: 500; }
   promptiful-tool .logout-link:hover { text-decoration: underline; }
+  promptiful-tool .admin-nav-toggle {
+    display: none; position: relative; align-items: center; justify-content: center;
+    width: 40px; height: 40px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text); cursor: pointer; flex: none;
+  }
+  promptiful-tool .admin-nav-toggle:hover { background: var(--chip); }
+  promptiful-tool .admin-nav-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  promptiful-tool .admin-nav-dot {
+    position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600;
+    display: inline-grid; place-items: center;
+  }
+  promptiful-tool .admin-nav-scrim {
+    position: fixed; inset: 0; z-index: 60; background: rgba(32,33,36,.5);
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility .22s ease;
+  }
+  promptiful-tool .admin-nav-scrim.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  promptiful-tool .admin-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(300px, 85vw);
+    background: var(--bg); border-left: 1px solid var(--line); box-shadow: 0 0 24px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; padding: 14px 16px 20px; text-align: left;
+    transform: translateX(100%); visibility: hidden; pointer-events: none;
+    transition: transform .22s ease, visibility .22s ease;
+  }
+  promptiful-tool .admin-drawer.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
+  promptiful-tool .admin-drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  promptiful-tool .admin-drawer-close {
+    width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text); font-size: 20px; line-height: 1;
+    cursor: pointer; display: grid; place-items: center; flex: none;
+  }
+  promptiful-tool .admin-drawer-close:hover { background: var(--chip); }
+  promptiful-tool .admin-drawer-user {
+    font-size: 13px; color: var(--muted); padding: 6px 10px 12px; margin-bottom: 6px;
+    border-bottom: 1px solid var(--line); word-break: break-word;
+  }
+  promptiful-tool .admin-drawer-links { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  promptiful-tool .admin-drawer-links a,
+  promptiful-tool .admin-drawer-links button {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px;
+    border-radius: 10px; text-decoration: none; font: 500 15px Roboto, Arial, sans-serif;
+    color: var(--text); border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-align: left;
+  }
+  promptiful-tool .admin-drawer-links a:hover,
+  promptiful-tool .admin-drawer-links button:hover { border-color: var(--blue); background: var(--chip); }
+  promptiful-tool .admin-drawer-links a.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  promptiful-tool .admin-drawer-links a.logout { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--line)); margin-top: 6px; }
+  promptiful-tool .admin-drawer-badge {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600;
+  }
+  body.admin-nav-open { overflow: hidden; }
+  @media (max-width: 900px) {
+    promptiful-tool.has-admin-nav .top-actions { display: none; }
+    promptiful-tool.has-admin-nav .admin-nav-toggle { display: inline-flex; }
+  }
   dialog.pf-dialog {
     border: 0; padding: 0; border-radius: 16px; width: min(560px, calc(100% - 32px));
     background: var(--surface); color: var(--text); box-shadow: 0 8px 40px rgba(0,0,0,.35);
@@ -463,7 +522,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
 </style>
 
 <promptiful-tool
-  class="promptiful-tool"
+  class="promptiful-tool<?= $userEmail !== '' ? ' has-admin-nav' : '' ?>"
   show-logo="<?= $showLogo ? 'true' : 'false' ?>"
   show-history="<?= $showHistory ? 'true' : 'false' ?>"
   show-topbar="<?= $showTopbar ? 'true' : 'false' ?>"
@@ -493,7 +552,39 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
         <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
       <?php endif; ?>
     </div>
+    <?php if ($userEmail !== ''): ?>
+      <button type="button" class="admin-nav-toggle" id="adminNavToggle" aria-expanded="false" aria-controls="adminDrawer" aria-label="Abrir menú">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <?php if ($userRole === 'superadmin' && $recentReg > 0): ?>
+          <span class="admin-nav-dot" aria-hidden="true"><?= $recentReg ?></span>
+        <?php endif; ?>
+      </button>
+    <?php endif; ?>
   </header>
+
+  <?php if ($userEmail !== ''): ?>
+  <div class="admin-nav-scrim" id="adminNavScrim" aria-hidden="true"></div>
+  <nav class="admin-drawer" id="adminDrawer" aria-label="Menú de administración" aria-hidden="true">
+    <div class="admin-drawer-head">
+      <span class="brand-mini" aria-hidden="true"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></span>
+      <button type="button" class="admin-drawer-close" id="adminNavClose" aria-label="Cerrar menú">×</button>
+    </div>
+    <div class="admin-drawer-user"><?= esc($userEmail) ?></div>
+    <div class="admin-drawer-links">
+      <button type="button" id="helpLinkMobile">Ayuda</button>
+      <?php if ($userRole === 'superadmin'): ?>
+        <a href="<?= esc($usersUrl, 'attr') ?>" class="primary">Usuarios</a>
+        <a href="<?= esc($analyticsUrl, 'attr') ?>" class="primary">
+          <span>Analítica</span>
+          <?php if ($recentReg > 0): ?>
+            <span class="admin-drawer-badge"><?= $recentReg ?></span>
+          <?php endif; ?>
+        </a>
+      <?php endif; ?>
+      <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
+    </div>
+  </nav>
+  <?php endif; ?>
 
   <?= view('partials/help_modal') ?>
   <?php endif; ?>
@@ -1458,6 +1549,40 @@ if (!customElements.get('promptiful-tool')) {
       }
       if (showTopbar) {
         wireDialog('helpDialog', 'helpLink', 'helpClose');
+
+        const adminToggle = $('adminNavToggle');
+        const adminClose = $('adminNavClose');
+        const adminDrawer = $('adminDrawer');
+        const adminScrim = $('adminNavScrim');
+        const helpMobile = $('helpLinkMobile');
+        if (adminToggle && adminDrawer && adminScrim) {
+          function setAdminNavOpen(open) {
+            adminDrawer.classList.toggle('open', open);
+            adminScrim.classList.toggle('open', open);
+            document.body.classList.toggle('admin-nav-open', open);
+            adminDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+            adminToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            adminToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+            if (open && adminClose) adminClose.focus();
+          }
+          adminToggle.addEventListener('click', () => setAdminNavOpen(!adminDrawer.classList.contains('open')));
+          adminClose?.addEventListener('click', () => { setAdminNavOpen(false); adminToggle.focus(); });
+          adminScrim.addEventListener('click', () => setAdminNavOpen(false));
+          adminDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setAdminNavOpen(false)));
+          helpMobile?.addEventListener('click', () => {
+            setAdminNavOpen(false);
+            $('helpLink')?.click();
+          });
+          document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && adminDrawer.classList.contains('open')) {
+              setAdminNavOpen(false);
+              adminToggle.focus();
+            }
+          });
+          window.matchMedia('(min-width: 901px)').addEventListener('change', e => {
+            if (e.matches) setAdminNavOpen(false);
+          });
+        }
       }
 
       // Sugerencias

@@ -23,7 +23,7 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 - **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
 - **Web Component nativo `<promptiful-tool>`:** Componente modular reutilizable que permite embeber el generador en cualquier página con props configurables (`show-logo`, `show-history`, `show-topbar`, `limit`).
 - **Landing actualizada y prueba interactiva:** La portada integra `<promptiful-tool>` con límite de 5 consultas locales, pestañas interactivas en «Anatomía de un prompt» para explorar las 7 categorías y modal de **Acceder / Crear cuenta**.
-- **Cuentas de usuario y panel privado `/admin`:** Registro e inicio de sesión nativos en CodeIgniter 4 (`users`) que redirigen al área privada `/admin`, manteniendo `/app` accesible de forma pública para visitantes anónimos.
+- **Cuentas de usuario y panel privado `/admin`:** Registro e inicio de sesión nativos en CodeIgniter 4 (`users`) que redirigen al área privada `/admin`, con menú hamburguesa lateral derecho en tablet/móvil para `/admin`, `/admin/users` y `/admin/analytics`, manteniendo `/app` accesible de forma pública para visitantes anónimos.
 - **Transición y scroll inteligente:** Las preguntas se inhabilitan suavemente mientras se procesa la solicitud para evitar saltos de pantalla, y la vista se desplaza con animación fluida (*smooth scroll*) al resultado una vez generado.
 - **Historial anónimo sincronizado:** Guarda silenciosamente los prompts generados en la landing para que sigan disponibles si el usuario abre la herramienta completa en `/app`.
 - **Prueba gratuita sin registro:** Consultas gratuitas por navegador (cookie), con un tope más holgado por IP para no castigar a redes compartidas. El contador caduca a los 30 días.
@@ -71,7 +71,7 @@ app/
 │                                 Visitor (pf_vid funcional), AnalyticsAid (pf_aid consentido), TrialQuota
 ├── Models/                       UserModel, ConsentLogModel, DailyAnalyticsModel, VisitorAnalyticsModel, HistoryModel, TrialUsageModel, ApiCallModel
 ├── Database/Migrations/          trial_usage, api_calls, history_entries, users, visitor_profiles, visitor_visits, consent_logs, analytics_daily_stats, analytics_daily_sources
-└── Views/                        landing.php, tool.php, admin/{tool,users,analytics}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,help_modal,cookie_banner}.php
+└── Views/                        landing.php, tool.php, admin/{tool,users,analytics}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,admin_topbar,help_modal,cookie_banner}.php
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```

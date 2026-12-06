@@ -174,3 +174,12 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Jerarquía `z-index` con el banner de cookies (`app/Views/partials/cookie_banner.php`):** rebajado `.cookie-banner` a `z-index: 28` para que el drawer lateral de historial (`#sidebar`, `z-index: 40`) y su fondo (`.scrim`, `z-index: 30`) queden siempre por encima al abrirse en `/app`.
 - **Enlace de retorno en `/app` (`app/Views/partials/tool_component.php`):** añadido el enlace **Inicio** en `.top-actions` junto a **Ayuda** para usuarios sin sesión iniciada.
 - **Tablas adaptables en Política de cookies (`app/Views/legal/cookies.php`):** envueltas las tablas en `.table-wrap` (`overflow-x: auto`) para evitar desbordamientos horizontales en móvil.
+
+## Hito 24 · Ejemplo Datos/SQL en la landing y menú hamburguesa en administración
+
+- **Ejemplo de `📊 Datos / SQL` en la landing (`app/Views/landing.php`):** añadida la séptima tarjeta de ejemplo en `#ejemplos` (entre *Audio / Música* y *Código*) y la clase `.ex-wide` en *🚀 Proyecto / App* para cerrar la rejilla `.grid-2` a ancho completo en escritorio y tablet sin huecos vacíos.
+- **Menú hamburguesa lateral derecho en administración (`<= 900px`):**
+  - Nuevo partial compartido `app/Views/partials/admin_topbar.php` integrado en `/admin/users` (`app/Views/admin/users.php`) y `/admin/analytics` (`app/Views/admin/analytics.php`).
+  - Añadido el mismo botón hamburguesa a la derecha de `.topbar` y drawer lateral derecho (`#adminDrawer` + `#adminNavScrim`) en `/admin` (`app/Views/partials/tool_component.php` con `has-admin-nav`), dejando libre la esquina izquierda para el panel de **Historial** (`#sideToggle`) y manteniendo intacta la vista pública `/app`.
+  - Incluye indicador verde en el botón cuando hay registros recientes, email del usuario, accesos de navegación/ayuda, bloqueo de scroll y cierre por botón `×`, clic en el scrim, enlace, `Escape` o cambio de ancho `> 900px`.
+

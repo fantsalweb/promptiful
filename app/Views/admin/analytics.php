@@ -178,21 +178,16 @@ function infoBtn(string $id): string
 </head>
 <body>
 
-<header class="topbar">
-  <a class="brand-mini" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
-  <div class="top-actions">
-    <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-ghost">Abrir generador</a>
-    <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-ghost">Usuarios</a>
-    <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-link">
-      Analítica
-      <?php if ($recentRegCount > 0): ?>
-        <span class="nav-badge" title="Registros con consentimiento en últimas 24h"><?= (int) $recentRegCount ?></span>
-      <?php endif; ?>
-    </a>
-    <span class="user-email"><?= esc($userEmail) ?></span>
-    <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
-  </div>
-</header>
+<?= view('partials/admin_topbar', [
+    'adminUrl'       => $adminUrl,
+    'usersUrl'       => $usersUrl,
+    'analyticsUrl'   => $analyticsUrl,
+    'recentRegCount' => $recentRegCount,
+    'userEmail'      => $userEmail,
+    'logoutUrl'      => $logoutUrl,
+    'showUsersLink'  => true,
+    'badgeTitle'     => 'Registros con consentimiento en últimas 24h',
+]) ?>
 
 <main>
   <div class="head-row" style="flex-direction:column; align-items:stretch; gap:14px;">

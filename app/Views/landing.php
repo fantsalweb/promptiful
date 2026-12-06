@@ -178,6 +178,7 @@
   .grid-2 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .ex-wide { grid-column: 1 / -1; }
 
   .card { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
   .card.accent::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
@@ -555,12 +556,18 @@
           <p class="excerpt"><strong>Género:</strong> Lo-fi hip hop instrumental ambiental. <strong>Instrumentación:</strong> Piano eléctrico Rhodes cálido, batería suave con textura de vinilo y lluvia sutil. <strong>Tempo:</strong> 75 BPM relajado, progresión repetitiva sin voz.</p>
         </article>
         <article class="card c-blue">
+          <div class="ex-head"><span class="tag">📊 Datos / SQL</span></div>
+          <p class="quote">«Tengo un CSV con las ventas del año y quiero sacar los productos más rentables por mes»</p>
+          <p class="excerpt-label">Prompt generado (extracto)</p>
+          <p class="excerpt"><strong>Contexto:</strong> Registro anual de ventas de tienda online. <strong>Columnas:</strong> fecha, producto, categoria, unidades, precio, coste. <strong>Objetivo:</strong> Calcular ingresos, margen neto y top 5 mensual. <strong>Salida:</strong> Consulta SQL y tabla resumen sin valores nulos.</p>
+        </article>
+        <article class="card c-red">
           <div class="ex-head"><span class="tag">💻 Código</span></div>
           <p class="quote">«Una función para validar un email»</p>
           <p class="excerpt-label">Prompt generado (extracto)</p>
           <p class="excerpt"><strong>Stack:</strong> PHP 8.2 sin dependencias externas. <strong>Objetivo:</strong> Validar sintaxis RFC, longitud máxima y verificación opcional de registro MX. <strong>Casos borde y pruebas:</strong> Subdominios, caracteres Unicode e instrucciones de test unitario.</p>
         </article>
-        <article class="card c-red">
+        <article class="card c-yellow ex-wide">
           <div class="ex-head"><span class="tag">🚀 Proyecto / App</span></div>
           <p class="quote">«Una app web de gestión de tareas para equipos pequeños»</p>
           <p class="excerpt-label">Prompt generado (extracto)</p>

@@ -122,20 +122,15 @@ $recentRegCount = $recentRegCount ?? 0;
 </head>
 <body>
 
-<header class="topbar">
-  <a class="brand-mini" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
-  <div class="top-actions">
-    <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-ghost">Abrir generador</a>
-    <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-link">
-      Analítica
-      <?php if ($recentRegCount > 0): ?>
-        <span class="nav-badge" title="Registros en las últimas 24h"><?= (int) $recentRegCount ?></span>
-      <?php endif; ?>
-    </a>
-    <span class="user-email"><?= esc($userEmail) ?></span>
-    <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
-  </div>
-</header>
+<?= view('partials/admin_topbar', [
+    'adminUrl'       => $adminUrl,
+    'analyticsUrl'   => $analyticsUrl,
+    'recentRegCount' => $recentRegCount,
+    'userEmail'      => $userEmail,
+    'logoutUrl'      => $logoutUrl,
+    'showUsersLink'  => false,
+    'badgeTitle'     => 'Registros en las últimas 24h',
+]) ?>
 
 <main>
   <h1>Usuarios registrados</h1>
