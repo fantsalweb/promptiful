@@ -2,8 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Libraries\MethodologyService;
 use App\Libraries\TrialQuota;
 use App\Libraries\Visitor;
+use Config\Database;
 use Config\Promptiful;
 
 class Home extends BaseController
@@ -24,6 +26,7 @@ class Home extends BaseController
             'userEmail' => $userEmail,
             'quota'     => $quota,
             'media'     => $this->heroMedia(),
+            'anatomy'   => $this->landingAnatomy(),
             'pf'        => [
                 'api'            => site_url('api/generate'),
                 'history'        => site_url('api/history'),
@@ -38,6 +41,75 @@ class Home extends BaseController
                 'appUrl'         => site_url('app'),
             ],
         ]);
+    }
+
+    /**
+     * Carga la anatomía de categorías, modalidades, parámetros e IAs recomendadas desde la BBDD.
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function landingAnatomy(): array
+    {
+        if (! Database::connect()->tableExists('prompt_categories')) {
+            return [];
+        }
+
+        $icons = [
+            'text'        => '📝',
+            'image'       => '🎨',
+            'video'       => '🎬',
+            'audio_music' => '🎵',
+            'data_sql'    => '📊',
+            'code'        => '💻',
+            'project_app' => '🚀',
+        ];
+
+        $mapParams = static fn (array $params): array => array_map(
+            static fn (array $p): array => [
+                'code'        => (string) $p['code'],
+                'name'        => (string) $p['name'],
+                'description' => (string) $p['description'],
+                'priority'    => (string) $p['priority'],
+            ],
+            $params
+        );
+
+        $mapTools = static fn (array $tools): string => implode(', ', array_map(
+            static fn (array $t): string => (string) $t['tool_name'],
+            $tools
+        ));
+
+        $service = new MethodologyService();
+        $out     = [];
+
+        foreach ($service->getCategories(true) as $cat) {
+            $code = (string) $cat['code'];
+            $mods = $service->getModalities($code, true);
+            $modList = [];
+
+            foreach ($mods as $m) {
+                $mCode     = (string) $m['code'];
+                $modList[] = [
+                    'code'        => $mCode,
+                    'name'        => (string) $m['name'],
+                    'description' => (string) $m['description'],
+                    'tools'       => $mapTools($service->getRecommendedAiTools($code, $mCode, true)),
+                    'items'       => $mapParams($service->getParameters($code, $mCode, null, null, true)),
+                ];
+            }
+
+            $out[] = [
+                'code'        => $code,
+                'name'        => (string) $cat['name'],
+                'icon'        => $icons[$code] ?? '📌',
+                'description' => (string) $cat['description'],
+                'tools'       => $modList === [] ? $mapTools($service->getRecommendedAiTools($code, null, true)) : '',
+                'items'       => $modList === [] ? $mapParams($service->getParameters($code, null, null, null, true)) : [],
+                'modalities'  => $modList,
+            ];
+        }
+
+        return $out;
     }
 
     /**

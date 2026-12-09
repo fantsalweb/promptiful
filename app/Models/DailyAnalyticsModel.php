@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Libraries\PromptRules;
 use CodeIgniter\Model;
 
 /**
@@ -72,9 +73,14 @@ class DailyAnalyticsModel extends Model
         $builder = $this->db->table($this->table)->where('stat_date', $today);
         if ($kind === 'final') {
             $builder->set('prompts_total', 'prompts_total + 1', false);
-            if ($category !== null && in_array($category, self::CATEGORIES, true)) {
-                $catCol = 'cat_' . $category;
-                $builder->set($catCol, "{$catCol} + 1", false);
+            if ($category !== null) {
+                $cat = in_array($category, self::CATEGORIES, true)
+                    ? $category
+                    : PromptRules::legacyCategory($category);
+                if (in_array($cat, self::CATEGORIES, true)) {
+                    $catCol = 'cat_' . $cat;
+                    $builder->set($catCol, "{$catCol} + 1", false);
+                }
             }
         } else {
             $builder->set('questions_total', 'questions_total + 1', false);

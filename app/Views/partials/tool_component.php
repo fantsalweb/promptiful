@@ -15,9 +15,10 @@ $showTopbar  = $showTopbar ?? true;
 $limit       = $limit ?? null;
 $userEmail   = $userEmail ?? ($pf['userEmail'] ?? '');
 $userRole    = $userRole ?? ($pf['userRole'] ?? 'user');
-$usersUrl    = $pf['usersUrl'] ?? site_url('admin/users');
-$analyticsUrl = $pf['analyticsUrl'] ?? site_url('admin/analytics');
-$recentReg   = (int) ($pf['recentRegCount'] ?? 0);
+$usersUrl       = $pf['usersUrl'] ?? site_url('admin/users');
+$analyticsUrl   = $pf['analyticsUrl'] ?? site_url('admin/analytics');
+$methodologyUrl = $pf['methodologyUrl'] ?? site_url('admin/methodology');
+$recentReg      = (int) ($pf['recentRegCount'] ?? 0);
 $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
 ?>
 <script>
@@ -553,6 +554,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
               <span style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;"><?= $recentReg ?></span>
             <?php endif; ?>
           </a>
+          <a href="<?= esc($methodologyUrl, 'attr') ?>" class="btn-ghost">Metodología</a>
         <?php endif; ?>
         <span class="user-email"><?= esc($userEmail) ?></span>
         <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
@@ -587,6 +589,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
             <span class="admin-drawer-badge"><?= $recentReg ?></span>
           <?php endif; ?>
         </a>
+        <a href="<?= esc($methodologyUrl, 'attr') ?>">Metodología</a>
       <?php endif; ?>
       <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
     </div>
@@ -658,6 +661,16 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
           <div class="q-cat-menu" id="categoryMenu" role="listbox" hidden></div>
         </div>
       </div>
+      <div class="q-category-picker" id="modalityPickerWrap" hidden>
+        <span class="q-cat-label">Modalidad:</span>
+        <div class="q-cat-dropdown">
+          <button type="button" class="q-cat-btn" id="modalityBtn" aria-haspopup="listbox" aria-expanded="false" title="Cambiar modalidad">
+            <span id="modalityCurrentLabel">Música</span>
+            <span class="q-cat-arrow">▾</span>
+          </button>
+          <div class="q-cat-menu" id="modalityMenu" role="listbox" hidden></div>
+        </div>
+      </div>
     </div>
     <form id="questionsForm"></form>
     <div class="row">
@@ -721,6 +734,10 @@ if (!customElements.get('promptiful-tool')) {
         categoryCurrentLabel: $('categoryCurrentLabel'),
         categoryMenu: $('categoryMenu'),
         categoryPickerWrap: $('categoryPickerWrap'),
+        modalityBtn: $('modalityBtn'),
+        modalityCurrentLabel: $('modalityCurrentLabel'),
+        modalityMenu: $('modalityMenu'),
+        modalityPickerWrap: $('modalityPickerWrap'),
         rPanel: $('resultPanel'), output: $('output'), copy: $('btnCopy'), regen: $('btnRegenerate'),
         recList: $('recList'), recOthers: $('recOthers'), recNote: $('recNote'), recMore: $('recMore'), imgNote: $('imgNote'),
         suggest: $('suggest'), searchWrap: $('searchWrap'),
@@ -790,38 +807,77 @@ if (!customElements.get('promptiful-tool')) {
       let currentQuestions = [];
       let currentId = null;
       let currentRequest = '';
-      let currentCategory = 'texto';
-      let gen = 0;
 
       const PROMPT_CONFIG = <?= json_encode(
         \App\Libraries\PromptRules::frontendConfig(),
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
       ) ?>;
-      const CATEGORIES = PROMPT_CONFIG.categories;
-      const SECTION_TITLE = PROMPT_CONFIG.sectionTitles;
-      const BADGE_LABEL = PROMPT_CONFIG.badgeLabels;
+      const CATEGORIES = PROMPT_CONFIG.categories || {};
+      const CATEGORY_ALIASES = PROMPT_CONFIG.categoryAliases || {};
+      const SECTION_TITLE = PROMPT_CONFIG.sectionTitles || {};
+      const BADGE_LABEL = PROMPT_CONFIG.badgeLabels || {};
+
+      let currentCategory = CATEGORIES.text ? 'text' : (Object.keys(CATEGORIES)[0] || 'text');
+      let currentModality = null;
+      let gen = 0;
+
+      function resolveCategoryKey(k) {
+        if (!k) return currentCategory;
+        if (CATEGORIES[k]) return k;
+        return CATEGORY_ALIASES[k] && CATEGORIES[CATEGORY_ALIASES[k]] ? CATEGORY_ALIASES[k] : currentCategory;
+      }
 
       function formatFallbackLabel(key) {
         const clean = String(key || '').replace(/_/g, ' ').trim();
         return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : '';
       }
 
-      const AI_CATALOG = {
-        revisado: 'noviembre de 2026',
-        ias: [
-          { name: 'ChatGPT', url: 'https://chatgpt.com', param: 'q', busqueda: 2, imagen: true, video: false, audio: true, fortaleza: 'Muy versátil en texto, razonamiento, análisis de datos y código.', afinidad: { texto: 3, imagen: 2, video: 1, audio: 2, datos: 3, codigo: 3, proyecto: 2 } },
-          { name: 'Claude', url: 'https://claude.ai', param: 'q', busqueda: 1, imagen: false, video: false, audio: false, fortaleza: 'Sobresale en redacción cuidada, síntesis de textos largos y código.', afinidad: { texto: 3, imagen: 0, video: 0, audio: 0, datos: 2, codigo: 3, proyecto: 3 } },
-          { name: 'Gemini', url: 'https://gemini.google.com', param: 'text', busqueda: 2, imagen: true, video: false, audio: false, fortaleza: 'Integrado con el ecosistema de Google y búsqueda web en tiempo real.', afinidad: { texto: 3, imagen: 2, video: 1, audio: 1, datos: 2, codigo: 2, proyecto: 2 } },
-          { name: 'Midjourney', url: 'https://www.midjourney.com', param: '', busqueda: 0, imagen: true, video: false, audio: false, fortaleza: 'Calidad artística excepcional y control de composición en imágenes.', afinidad: { texto: 0, imagen: 3, video: 0, audio: 0, datos: 0, codigo: 0, proyecto: 0 } },
-          { name: 'Runway', url: 'https://runwayml.com', param: '', busqueda: 0, imagen: true, video: true, audio: false, fortaleza: 'Líder en generación y edición de vídeo generativo cinematográfico.', afinidad: { texto: 0, imagen: 1, video: 3, audio: 0, datos: 0, codigo: 0, proyecto: 0 } },
-          { name: 'Suno', url: 'https://suno.com', param: '', busqueda: 0, imagen: false, video: false, audio: true, fortaleza: 'Composición musical completa con voces e instrumentos generativos.', afinidad: { texto: 0, imagen: 0, video: 0, audio: 3, datos: 0, codigo: 0, proyecto: 0 } },
-          { name: 'v0 by Vercel', url: 'https://v0.dev', param: 'q', busqueda: 0, imagen: false, video: false, audio: false, fortaleza: 'Generación instantánea de interfaces y aplicaciones React completas.', afinidad: { texto: 0, imagen: 0, video: 0, audio: 0, datos: 0, codigo: 3, proyecto: 3 } },
-          { name: 'Cursor', url: 'https://www.cursor.com', param: '', busqueda: 1, imagen: false, video: false, audio: false, fortaleza: 'Editor de código con asistencia profunda e indexación de repositorios.', afinidad: { texto: 0, imagen: 0, video: 0, audio: 0, datos: 2, codigo: 3, proyecto: 3 } },
-        ],
+      const TOOL_URL_PARAMS = {
+        chatgpt: 'q',
+        chatgpt_images: 'q',
+        claude: 'q',
+        claude_code: 'q',
+        gemini: 'text',
+        v0_vercel: 'q',
       };
 
+      function getActiveModalityObj(catKey = currentCategory, modKey = currentModality) {
+        const cat = CATEGORIES[resolveCategoryKey(catKey)];
+        const mods = Array.isArray(cat?.modalities) ? cat.modalities : [];
+        if (!mods.length) return null;
+        return mods.find(m => m.code === modKey) || mods[0];
+      }
+
+      function updateModalityUI() {
+        if (!el.modalityPickerWrap) return;
+        const cat = CATEGORIES[currentCategory];
+        const mods = Array.isArray(cat?.modalities) ? cat.modalities : [];
+        if (!mods.length) {
+          currentModality = null;
+          el.modalityPickerWrap.hidden = true;
+          return;
+        }
+        const activeMod = getActiveModalityObj(currentCategory, currentModality);
+        currentModality = activeMod.code;
+        el.modalityPickerWrap.hidden = false;
+        if (el.modalityCurrentLabel) el.modalityCurrentLabel.textContent = activeMod.name;
+        if (el.modalityMenu) {
+          el.modalityMenu.replaceChildren();
+          mods.forEach(m => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'q-cat-item' + (m.code === currentModality ? ' active' : '');
+            item.dataset.mod = m.code;
+            item.innerHTML = `<div class="q-cat-item-info"><span class="q-cat-item-name">${m.name}</span><span class="q-cat-item-tools">${m.tools}</span></div>`;
+            item.addEventListener('click', () => switchModality(m.code));
+            el.modalityMenu.append(item);
+          });
+        }
+      }
+
       function updateCategoryUI() {
-        const cat = CATEGORIES[currentCategory] || CATEGORIES.texto;
+        const cat = CATEGORIES[currentCategory] || Object.values(CATEGORIES)[0];
+        if (!cat) return;
         if (el.categoryCurrentIcon) el.categoryCurrentIcon.textContent = cat.icon;
         if (el.categoryCurrentLabel) el.categoryCurrentLabel.textContent = cat.label;
         if (el.categoryMenu) {
@@ -829,6 +885,7 @@ if (!customElements.get('promptiful-tool')) {
             btn.classList.toggle('active', btn.dataset.cat === currentCategory);
           });
         }
+        updateModalityUI();
       }
 
       function initCategoryMenu() {
@@ -847,9 +904,26 @@ if (!customElements.get('promptiful-tool')) {
         if (el.categoryBtn) {
           el.categoryBtn.addEventListener('click', e => {
             e.stopPropagation();
+            if (el.modalityMenu) {
+              el.modalityMenu.hidden = true;
+              el.modalityBtn?.setAttribute('aria-expanded', 'false');
+            }
             const open = !el.categoryMenu.hidden;
             el.categoryMenu.hidden = open;
             el.categoryBtn.setAttribute('aria-expanded', !open);
+          });
+        }
+
+        if (el.modalityBtn) {
+          el.modalityBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (el.categoryMenu) {
+              el.categoryMenu.hidden = true;
+              el.categoryBtn?.setAttribute('aria-expanded', 'false');
+            }
+            const open = !el.modalityMenu.hidden;
+            el.modalityMenu.hidden = open;
+            el.modalityBtn.setAttribute('aria-expanded', !open);
           });
         }
 
@@ -857,6 +931,10 @@ if (!customElements.get('promptiful-tool')) {
           if (el.categoryPickerWrap && !el.categoryPickerWrap.contains(e.target)) {
             el.categoryMenu.hidden = true;
             el.categoryBtn?.setAttribute('aria-expanded', 'false');
+          }
+          if (el.modalityPickerWrap && !el.modalityPickerWrap.contains(e.target)) {
+            if (el.modalityMenu) el.modalityMenu.hidden = true;
+            el.modalityBtn?.setAttribute('aria-expanded', 'false');
           }
         });
       }
@@ -868,12 +946,29 @@ if (!customElements.get('promptiful-tool')) {
           return;
         }
         currentCategory = newCat;
+        const mods = CATEGORIES[newCat]?.modalities || [];
+        currentModality = mods.length ? mods[0].code : null;
         updateCategoryUI();
         el.categoryMenu.hidden = true;
         el.categoryBtn?.setAttribute('aria-expanded', 'false');
-        messages.push({ role: 'user', content: `Cambio de categoría solicitado por el usuario: Quiero que trabajes obligatoriamente en la categoría "${newCat}". Hazme las preguntas necesarias adaptadas a esta categoría.` });
+        messages.push({ role: 'user', content: `Cambio de categoría solicitado por el usuario: Quiero que trabajes obligatoriamente en la categoría "${newCat}"${currentModality ? ` (modalidad "${currentModality}")` : ''}. Hazme las preguntas necesarias adaptadas a esta categoría.` });
         show(el.qPanel, false);
-        callApi(false, newCat);
+        callApi(false, newCat, currentModality);
+      }
+
+      function switchModality(newMod) {
+        if (newMod === currentModality) {
+          if (el.modalityMenu) el.modalityMenu.hidden = true;
+          el.modalityBtn?.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        currentModality = newMod;
+        updateModalityUI();
+        if (el.modalityMenu) el.modalityMenu.hidden = true;
+        el.modalityBtn?.setAttribute('aria-expanded', 'false');
+        messages.push({ role: 'user', content: `Cambio de modalidad solicitado por el usuario: Dentro de "${currentCategory}", quiero trabajar en la modalidad "${newMod}". Hazme las preguntas necesarias para esta modalidad.` });
+        show(el.qPanel, false);
+        callApi(false, currentCategory, newMod);
       }
 
       function show(element, visible) { if (element) element.hidden = !visible; }
@@ -885,6 +980,7 @@ if (!customElements.get('promptiful-tool')) {
         if (el.skip) el.skip.disabled = busy;
         if (el.regen) el.regen.disabled = busy;
         if (el.categoryBtn) el.categoryBtn.disabled = busy;
+        if (el.modalityBtn) el.modalityBtn.disabled = busy;
         if (el.qPanel) el.qPanel.classList.toggle('panel-busy', busy);
         if (el.qForm) {
           el.qForm.querySelectorAll('input, button, select, textarea').forEach(inp => {
@@ -905,7 +1001,10 @@ if (!customElements.get('promptiful-tool')) {
 
       function resetAll() {
         messages = []; rounds = 0; currentQuestions = [];
-        currentId = null; currentRequest = ''; currentCategory = 'texto'; gen++;
+        currentId = null; currentRequest = '';
+        currentCategory = CATEGORIES.text ? 'text' : (Object.keys(CATEGORIES)[0] || 'text');
+        currentModality = null;
+        gen++;
         hideSuggest();
         updateCategoryUI();
         el.basic.value = ''; autoGrow();
@@ -916,11 +1015,12 @@ if (!customElements.get('promptiful-tool')) {
         el.basic.focus();
       }
 
-      async function callApi(forceFinal = false, categoria = null) {
+      async function callApi(forceFinal = false, categoria = null, modalidad = null) {
         showError(''); setBusy(true);
         try {
           const payload = { messages, force_final: forceFinal };
           if (categoria) payload.categoria = categoria;
+          if (modalidad) payload.modalidad = modalidad;
           const res = await fetch(API_URL, {
             method: 'POST',
             headers: pfHeaders(),
@@ -947,21 +1047,26 @@ if (!customElements.get('promptiful-tool')) {
         show(el.hint, false);
         document.body.classList.add('has-output');
         host.classList.add('has-output');
-        if (data.categoria && CATEGORIES[data.categoria]) {
-          currentCategory = data.categoria;
-          updateCategoryUI();
+        if (data.categoria) {
+          currentCategory = resolveCategoryKey(data.categoria);
         }
+        if (data.modalidad !== undefined) {
+          currentModality = data.modalidad || null;
+        }
+        updateCategoryUI();
         if (data.type === 'questions') {
           rounds++;
           renderQuestions(data);
         } else {
           incViewUsed();
-          renderResult(data.prompt, data.categoria || data.prompt.tipo_salida || currentCategory);
+          const finalCat = resolveCategoryKey(data.categoria || data.prompt?.tipo_salida || currentCategory);
+          const finalMod = data.modalidad || data.prompt?.modalidad || currentModality;
+          renderResult(data.prompt, finalCat, finalMod);
           renderQuota(PF.quota);
         }
       }
 
-      const PARAM_HELP = {
+      const LEGACY_PARAM_HELP = {
         rol: 'Indicar el perfil o especialidad ayuda a la IA a responder con el criterio y el vocabulario propios de ese profesional.',
         objetivo_principal: 'Definir exactamente qué quieres conseguir evita respuestas ambiguas y centra el prompt en el resultado útil.',
         tema: 'Definir exactamente qué quieres conseguir evita respuestas ambiguas y centra el prompt en el resultado útil.',
@@ -1011,6 +1116,7 @@ if (!customElements.get('promptiful-tool')) {
         flujo_usuario: 'Explicar el recorrido paso a paso asegura que no falten estados intermedios.',
         preparacion_backend: 'Definir qué datos deben persistir facilita conectar la interfaz con tu servidor o base de datos.',
       };
+      const PARAM_HELP = { ...LEGACY_PARAM_HELP, ...(PROMPT_CONFIG.paramHelp || {}) };
 
       function renderQuestions(data) {
         show(el.rPanel, false);
@@ -1199,15 +1305,20 @@ if (!customElements.get('promptiful-tool')) {
 
       function submitAnswers(skip = false) {
         messages.push({ role: 'user', content: skip ? 'Prefiero no responder. Genera el prompt final con lo que ya sabes.' : collectAnswers() });
-        callApi(skip || rounds >= MAX_ROUNDS, currentCategory);
+        callApi(skip || rounds >= MAX_ROUNDS, currentCategory, currentModality);
       }
 
-      function assemble(p, tipo = currentCategory) {
-        const cat = CATEGORIES[tipo] || CATEGORIES[p.tipo_salida] || CATEGORIES.texto;
+      function assemble(p, tipo = currentCategory, mod = currentModality) {
+        const catKey = resolveCategoryKey(tipo || p.tipo_salida);
+        const cat = CATEGORIES[catKey] || Object.values(CATEGORIES)[0];
+        const modObj = getActiveModalityObj(catKey, mod || p.modalidad);
+        const sections = (modObj && Array.isArray(modObj.sections) && modObj.sections.length)
+          ? modObj.sections
+          : (cat?.sections || []);
         const parts = [];
-        const usedKeys = new Set(['tipo_salida', 'necesita_fuentes', 'categoria']);
+        const usedKeys = new Set(['tipo_salida', 'necesita_fuentes', 'categoria', 'modalidad']);
 
-        cat.sections.forEach(([key, title]) => {
+        sections.forEach(([key, title]) => {
           const val = (p[key] || '').trim();
           if (val) {
             parts.push(`## ${title}\n${val}`);
@@ -1226,12 +1337,12 @@ if (!customElements.get('promptiful-tool')) {
         return parts.join('\n\n');
       }
 
-      function renderResult(p, tipo = currentCategory) {
+      function renderResult(p, tipo = currentCategory, mod = currentModality) {
         show(el.qPanel, false);
-        el.output.value = assemble(p, tipo);
+        el.output.value = assemble(p, tipo, mod);
         show(el.rPanel, true);
         el.output.focus();
-        buildAiLinks(tipo, Boolean(p.necesita_fuentes));
+        buildAiLinks(tipo, Boolean(p.necesita_fuentes), mod);
         saveCurrent(tipo, Boolean(p.necesita_fuentes));
         setTimeout(() => {
           el.rPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1257,64 +1368,36 @@ if (!customElements.get('promptiful-tool')) {
         btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 1600);
       }
 
-      function recommend(tipo, fuentes) {
-        const valid = ['texto', 'imagen', 'video', 'audio', 'datos', 'codigo', 'proyecto'];
-        const t = valid.includes(tipo) ? tipo : 'texto';
-        const rows = AI_CATALOG.ias.map(ai => {
-          const blocked = (t === 'imagen' && !ai.imagen) || (t === 'video' && !ai.video) || (t === 'audio' && !ai.audio);
-          let score = ai.afinidad[t] ?? 1;
-          if (fuentes) score += ai.busqueda === 2 ? 3 : (ai.busqueda === 1 ? 0 : -1);
-          return { ai, blocked, score };
-        });
-        rows.sort((a, b) => (a.blocked - b.blocked) || (b.score - a.score));
-        const top = rows.slice(0, 3).map(r => ({ ai: r.ai, why: reasonTop(r.ai, t, fuentes) }));
-        const groups = new Map();
-        rows.slice(3).forEach(r => {
-          const why = reasonNot(r.ai, t, fuentes);
-          if (!groups.has(why)) groups.set(why, []);
-          groups.get(why).push(r.ai);
-        });
-        return { top, groups: [...groups].map(([why, ias]) => ({ why, ias })) };
-      }
-
-      function reasonTop(ai, t, fuentes) {
-        if (t === 'video') return `Especializada en generación de vídeo cinemático. ${ai.fortaleza}`;
-        if (t === 'audio') return `Especializada en audio y música generativa. ${ai.fortaleza}`;
-        if (t === 'proyecto') return `Diseñada para generación de software y apps. ${ai.fortaleza}`;
-        if (t === 'imagen') return `Genera imágenes de forma nativa. ${ai.fortaleza}`;
-        if (t === 'codigo') return `Especializada en código y programación. ${ai.fortaleza}`;
-        if (fuentes && ai.busqueda === 2) return 'Busca en la web y cita fuentes.';
-        return ai.fortaleza;
-      }
-
-      function reasonNot(ai, t, fuentes) {
-        if (t === 'video' && !ai.video) return 'No genera vídeo de forma nativa.';
-        if (t === 'audio' && !ai.audio) return 'No genera pistas de audio.';
-        if (t === 'imagen' && !ai.imagen) return 'No genera imágenes de forma nativa.';
-        if (fuentes && ai.busqueda !== 2) return 'Menos centrada en buscar y citar fuentes.';
-        return 'Alternativa para este tipo de tarea.';
-      }
-
       function makeAiLink(ai, text, cls) {
         const a = document.createElement('a');
-        a.textContent = text; a.href = ai.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        const baseUrl = ai.url || 'https://chatgpt.com';
+        const param = TOOL_URL_PARAMS[ai.code] || '';
+        a.textContent = text; a.href = baseUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
         if (cls) a.className = cls;
         a.title = `Copia el prompt y abre ${ai.name}`;
         a.addEventListener('click', () => {
           const prompt = el.output.value.trim();
           copyText(prompt);
           const enc = encodeURIComponent(prompt);
-          a.href = (ai.param && enc.length <= 1800) ? `${ai.url}?${ai.param}=${enc}` : ai.url;
+          a.href = (param && enc.length <= 1800) ? `${baseUrl}?${param}=${enc}` : baseUrl;
         });
         return a;
       }
 
-      function buildAiLinks(tipo, fuentes = false) {
-        show(el.imgNote, tipo === 'imagen');
-        const { top, groups } = recommend(tipo, fuentes);
+      function buildAiLinks(tipo, fuentes = false, mod = currentModality) {
+        const catKey = resolveCategoryKey(tipo);
+        show(el.imgNote, catKey === 'image');
+        const cat = CATEGORIES[catKey];
+        const modObj = getActiveModalityObj(catKey, mod);
+        const tools = (modObj && Array.isArray(modObj.aiTools) && modObj.aiTools.length)
+          ? modObj.aiTools
+          : (cat?.aiTools || []);
+
+        const top = tools.slice(0, 3);
+        const rest = tools.slice(3);
         const colors = ['blue', 'red', 'yellow'];
         el.recList.replaceChildren();
-        top.forEach(({ ai, why }, i) => {
+        top.forEach((ai, i) => {
           const li = document.createElement('li'); li.className = 'rec-item c-' + colors[i];
           const num = document.createElement('span'); num.className = 'rec-num'; num.textContent = String(i + 1);
           const body = document.createElement('div'); body.className = 'rec-body';
@@ -1323,7 +1406,8 @@ if (!customElements.get('promptiful-tool')) {
           if (i === 0) {
             const tag = document.createElement('span'); tag.className = 'rec-star'; tag.textContent = 'Recomendada'; head.append(tag);
           }
-          const reason = document.createElement('p'); reason.textContent = why;
+          const reason = document.createElement('p');
+          reason.textContent = ai.note || ai.description || '';
           body.append(head, reason);
           const open = makeAiLink(ai, 'Abrir', 'rec-open');
           open.setAttribute('aria-label', `Copiar el prompt y abrir ${ai.name}`);
@@ -1331,16 +1415,19 @@ if (!customElements.get('promptiful-tool')) {
           el.recList.append(li);
         });
         el.recOthers.replaceChildren();
-        groups.forEach(({ why, ias }) => {
+        if (rest.length) {
           const g = document.createElement('div'); g.className = 'rec-group';
-          const r = document.createElement('p'); r.className = 'rec-reason'; r.textContent = why;
+          const r = document.createElement('p'); r.className = 'rec-reason'; r.textContent = 'Otras herramientas recomendadas para esta categoría:';
           const list = document.createElement('div'); list.className = 'ia-list';
-          ias.forEach(ai => list.append(makeAiLink(ai, ai.name)));
+          rest.forEach(ai => list.append(makeAiLink(ai, ai.name)));
           g.append(r, list);
           el.recOthers.append(g);
-        });
+        }
+        el.recMore.hidden = rest.length === 0;
         el.recMore.open = false;
-        el.recNote.textContent = `Recomendaciones orientativas según el criterio editorial de Promptiful (${AI_CATALOG.revisado}).`;
+        el.recNote.textContent = fuentes
+          ? 'Esta tarea requiere información factual: recuerda verificar fuentes y datos recientes en la IA elegida.'
+          : 'Recomendaciones cargadas desde la metodología oficial de Promptiful.';
       }
 
       // Guardar en historial (se ejecuta silenciosamente en segundo plano en ambas vistas)
@@ -1371,7 +1458,10 @@ if (!customElements.get('promptiful-tool')) {
       }
 
       // Historial lateral (solo se inicializa si showHistory === true)
-      const TYPE_LABEL = { texto: 'Texto', imagen: 'Imagen', video: 'Vídeo', audio: 'Audio', datos: 'Datos', codigo: 'Código', proyecto: 'Proyecto', otro: 'Otro' };
+      const TYPE_LABEL = {
+        text: 'Texto', image: 'Imagen', video: 'Vídeo', audio_music: 'Audio/Música', data_sql: 'Datos/SQL', code: 'Código', project_app: 'Proyecto/App',
+        texto: 'Texto', imagen: 'Imagen', audio: 'Audio', datos: 'Datos', codigo: 'Código', proyecto: 'Proyecto', otro: 'Otro',
+      };
       const svgIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
       const ICON = {
         clock: svgIcon('M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z'),
@@ -1627,7 +1717,7 @@ if (!customElements.get('promptiful-tool')) {
       el.copy.addEventListener('click', async () => flash(el.copy, (await copyText(el.output.value)) ? '¡Copiado!' : 'No se pudo copiar'));
       el.regen.addEventListener('click', () => {
         messages.push({ role: 'user', content: 'Genera otra versión distinta y mejorada del prompt final.' });
-        callApi(true, currentCategory);
+        callApi(true, currentCategory, currentModality);
       });
 
       initCategoryMenu();

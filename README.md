@@ -41,6 +41,7 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 | `GET /admin` | Área privada de la herramienta para usuarios registrados (protegida por `AuthFilter`) |
 | `GET /admin/users` | Listado de usuarios registrados (solo accesible para el rol `superadmin`) |
 | `GET /admin/analytics` | Analítica de visitantes, tiempos de retorno y conversiones (`superadmin`) |
+| `GET /admin/methodology` | Panel CRUD de categorías, modalidades, parámetros, reglas e IAs (`superadmin`) |
 | `GET /logout` | Cierra la sesión del usuario y redirige a `/` |
 | `GET /politica-cookies`, `politica-privacidad`, `aviso-legal` | Páginas legales públicas |
 | `POST /api/generate` | Conversación con DeepSeek: devuelve preguntas o el prompt final |
@@ -55,7 +56,7 @@ Api\Generate:  CSRF → límite de peticiones → cuota de prueba → tope de ga
 ```
 
 - **La API de DeepSeek no tiene memoria**, así que el navegador guarda la conversación y la reenvía completa. El servidor la valida y le antepone el prompt de sistema.
-- **Contrato JSON y fuente única de categorías:** entre el modelo y la interfaz se intercambian `questions` (con `apartado` normalizado, `pregunta`, `tipo` y `opciones`) o `final` (con los apartados de la categoría detectada, `tipo_salida` y `necesita_fuentes`). `PromptRules::frontendConfig()` centraliza categorías, títulos de sección y etiquetas de badges para la vista `tool_component.php`. Lo que no cumple el contrato se descarta.
+- **Contrato JSON y metodología en base de datos:** `MethodologyService` y `PromptRules` leen de la BBDD (`prompt_categories`, `prompt_category_modalities`, `prompt_parameters`, `prompt_category_rules`, `ai_tools`, `prompt_category_ai_tools`) las categorías, modalidades, parámetros ordenados por `display_order`, reglas particulares y recomendaciones de IA. Entre el modelo y la interfaz se intercambian `questions` (con `apartado`, `pregunta`, `tipo` y `opciones`) o `final` (con los apartados de la categoría/modalidad detectada). Lo que no cumple el contrato se descarta.
 
 ## Estructura
 
@@ -65,13 +66,20 @@ app/
 ├── Controllers/
 │   ├── Home.php                  Landing y herramienta pública
 │   ├── Admin.php                 Área privada /admin
+│   ├── AdminMethodology.php      CRUD superadmin /admin/methodology
 │   └── Api/{Analytics,Auth,Consent,Generate,History}.php
 ├── Filters/AuthFilter.php        Protección de rutas privadas
-├── Libraries/                    PromptRules (prompt de sistema, validación y config. de categorías/badges), DeepSeekClient,
+├── Libraries/                    MethodologyService (acceso centralizado a metodología en BBDD), PromptRules, DeepSeekClient,
 │                                 Visitor (pf_vid funcional), AnalyticsAid (pf_aid consentido), TrialQuota
-├── Models/                       UserModel, ConsentLogModel, DailyAnalyticsModel, VisitorAnalyticsModel, HistoryModel, TrialUsageModel, ApiCallModel
-├── Database/Migrations/          trial_usage, api_calls, history_entries, users, visitor_profiles, visitor_visits, consent_logs, analytics_daily_stats, analytics_daily_sources
-└── Views/                        landing.php, tool.php, admin/{tool,users,analytics}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,admin_topbar,help_modal,cookie_banner}.php
+├── Models/                       UserModel, ConsentLogModel, DailyAnalyticsModel, VisitorAnalyticsModel, HistoryModel,
+│                                 TrialUsageModel, ApiCallModel, PromptCategoryModel, PromptCategoryModalityModel,
+│                                 PromptParameterModel, PromptCategoryRuleModel, AiToolModel, PromptCategoryAiToolModel
+├── Database/
+│   ├── Migrations/               Tablas de uso, analítica, usuarios, historial y metodología oficial
+│   └── Seeds/                    MethodologySeeder (categorías, modalidades, parámetros, reglas e IAs)
+└── Views/                        landing.php, tool.php, admin/{tool,users,analytics,methodology}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,admin_topbar,help_modal,cookie_banner}.php
+docs/                             Documentación técnica de metodología y correspondencia de parámetros
+tests/unit/                       Pruebas unitarias de metodología (`MethodologyTest.php`)
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```
@@ -93,6 +101,7 @@ composer install
 cp env .env          # en Windows: copy env .env
 # edita .env: app.baseURL, la base de datos y promptiful.deepseekApiKey
 php spark migrate
+php spark db:seed MethodologySeeder
 php spark serve
 ```
 

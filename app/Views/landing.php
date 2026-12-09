@@ -212,9 +212,23 @@
     background: var(--blue); border-color: var(--blue); color: #fff;
     box-shadow: 0 2px 6px rgba(66,133,244,.25);
   }
+  .anat-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
+  .anat-subtabs[hidden] { display: none; }
+  .anat-subtab {
+    display: inline-flex; align-items: center; padding: 5px 13px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--chip);
+    color: var(--muted); font: 500 13px Roboto, Arial, sans-serif; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .anat-subtab:hover { border-color: var(--blue); color: var(--text); }
+  .anat-subtab.active {
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
+    border-color: var(--blue); color: var(--text);
+  }
   .anat-sub { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
   .badge { padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; font: 500 12px Roboto, Arial, sans-serif; color: var(--muted); }
   .badge.req { color: var(--text); background: color-mix(in srgb, var(--blue) 14%, transparent); border-color: color-mix(in srgb, var(--blue) 40%, transparent); }
+  .badge.cond { color: var(--text); background: color-mix(in srgb, var(--yellow) 20%, transparent); border-color: color-mix(in srgb, var(--yellow) 55%, transparent); }
 
   .ex-head { display: flex; align-items: center; margin-bottom: 14px; }
   .quote { margin: 0 0 14px; padding: 12px 14px; background: var(--chip); border-radius: 10px; font-style: italic; }
@@ -498,26 +512,36 @@
         <h2>Cada categoría tiene su propia estructura profesional</h2>
         <p>Elige una categoría para explorar los apartados técnicos que Promptiful construye en cada caso.</p>
       </div>
+      <?php
+      $anatomyList = $anatomy ?? [];
+      $firstCat    = $anatomyList[0] ?? null;
+      $firstMods   = $firstCat['modalities'] ?? [];
+      $firstSource = $firstMods !== [] ? $firstMods[0] : $firstCat;
+      $firstTools  = $firstSource['tools'] ?? '';
+      $firstItems  = $firstSource['items'] ?? [];
+      $anatColors  = ['c-blue', 'c-red', 'c-yellow', 'c-green'];
+      $prioMeta    = [
+          'required'    => ['Obligatorio', 'badge req'],
+          'conditional' => ['Condicional', 'badge cond'],
+          'optional'    => ['Opcional', 'badge'],
+      ];
+      ?>
       <div class="anat-tabs" id="anatTabs" role="tablist" aria-label="Categorías de prompts">
-        <button type="button" class="anat-tab active" data-cat="texto" role="tab" aria-selected="true">📝 Texto</button>
-        <button type="button" class="anat-tab" data-cat="imagen" role="tab" aria-selected="false">🎨 Imagen</button>
-        <button type="button" class="anat-tab" data-cat="video" role="tab" aria-selected="false">🎬 Vídeo</button>
-        <button type="button" class="anat-tab" data-cat="audio" role="tab" aria-selected="false">🎵 Audio / Música</button>
-        <button type="button" class="anat-tab" data-cat="datos" role="tab" aria-selected="false">📊 Datos / SQL</button>
-        <button type="button" class="anat-tab" data-cat="codigo" role="tab" aria-selected="false">💻 Código</button>
-        <button type="button" class="anat-tab" data-cat="proyecto" role="tab" aria-selected="false">🚀 Proyecto / App</button>
+        <?php foreach ($anatomyList as $idx => $cat): ?>
+          <button type="button" class="anat-tab<?= $idx === 0 ? ' active' : '' ?>" data-cat="<?= esc($cat['code'], 'attr') ?>" role="tab" aria-selected="<?= $idx === 0 ? 'true' : 'false' ?>"><?= esc($cat['icon'] . ' ' . $cat['name']) ?></button>
+        <?php endforeach; ?>
       </div>
-      <p class="anat-sub" id="anatSub">IAs recomendadas: ChatGPT, Claude, Gemini</p>
+      <div class="anat-subtabs" id="anatModTabs" role="tablist" aria-label="Modalidades de la categoría"<?= $firstMods === [] ? ' hidden' : '' ?>>
+        <?php foreach ($firstMods as $mIdx => $mod): ?>
+          <button type="button" class="anat-subtab<?= $mIdx === 0 ? ' active' : '' ?>" data-mod="<?= esc($mod['code'], 'attr') ?>" role="tab" aria-selected="<?= $mIdx === 0 ? 'true' : 'false' ?>"><?= esc($mod['name']) ?></button>
+        <?php endforeach; ?>
+      </div>
+      <p class="anat-sub" id="anatSub"><?= $firstTools !== '' ? 'IAs recomendadas: ' . esc($firstTools) : '' ?></p>
       <ol class="anat" id="anatList">
-        <li class="c-blue"><span class="num">1</span><div><h3>Rol / Persona <span class="badge req">Clave</span></h3><p>Quién quieres que sea la IA: su especialidad y experiencia.</p></div></li>
-        <li class="c-red"><span class="num">2</span><div><h3>Contexto <span class="badge req">Clave</span></h3><p>La situación, el público al que va dirigido y el objetivo.</p></div></li>
-        <li class="c-yellow"><span class="num">3</span><div><h3>Tema / Objetivo <span class="badge req">Clave</span></h3><p>Qué hay que producir exactamente y con qué alcance.</p></div></li>
-        <li class="c-green"><span class="num">4</span><div><h3>Formato de salida <span class="badge">Afinado</span></h3><p>Estructura, extensión y secciones del resultado.</p></div></li>
-        <li class="c-blue"><span class="num">5</span><div><h3>Tono y estilo <span class="badge">Afinado</span></h3><p>La voz y el estilo con los que debe expresarse.</p></div></li>
-        <li class="c-red"><span class="num">6</span><div><h3>Ejemplo de referencia <span class="badge">Afinado</span></h3><p>Una muestra breve de lo que esperas obtener.</p></div></li>
-        <li class="c-yellow"><span class="num">7</span><div><h3>Restricciones <span class="badge">Afinado</span></h3><p>Lo que debe evitar o respetar estrictamente.</p></div></li>
-        <li class="c-green"><span class="num">8</span><div><h3>Indicadores de éxito <span class="badge">Afinado</span></h3><p>Cómo saber que el resultado es realmente bueno.</p></div></li>
-        <li class="c-blue"><span class="num">9</span><div><h3>Instrucción de ejecución <span class="badge req">Clave</span></h3><p>La orden final que fija qué debe entregar: el producto terminado.</p></div></li>
+        <?php foreach ($firstItems as $idx => $item): ?>
+          <?php [$pLabel, $pClass] = $prioMeta[$item['priority'] ?? 'optional'] ?? ['Opcional', 'badge']; ?>
+          <li class="<?= $anatColors[$idx % 4] ?>"><span class="num"><?= $idx + 1 ?></span><div><h3><?= esc($item['name']) ?> <span class="<?= $pClass ?>"><?= $pLabel ?></span></h3><p><?= esc($item['description']) ?></p></div></li>
+        <?php endforeach; ?>
       </ol>
     </div>
   </section>
@@ -671,109 +695,26 @@
   document.getElementById('year').textContent = new Date().getFullYear();
 
   (function () {
-    const ANAT_DATA = {
-      texto: {
-        tools: 'ChatGPT, Claude, Gemini',
-        items: [
-          ['Rol / Persona', 'Quién quieres que sea la IA: su especialidad y experiencia.', true],
-          ['Contexto', 'La situación, el público al que va dirigido y el objetivo.', true],
-          ['Tema / Objetivo', 'Qué hay que producir exactamente y con qué alcance.', true],
-          ['Formato de salida', 'Estructura, extensión y secciones del resultado.', false],
-          ['Tono y estilo', 'La voz y el estilo con los que debe expresarse.', false],
-          ['Ejemplo de referencia', 'Una muestra breve de lo que esperas obtener.', false],
-          ['Restricciones', 'Lo que debe evitar o respetar estrictamente.', false],
-          ['Indicadores de éxito', 'Cómo saber que el resultado es realmente bueno.', false],
-          ['Instrucción de ejecución', 'La orden final que fija qué debe entregar: el producto terminado.', true],
-        ],
-      },
-      imagen: {
-        tools: 'Midjourney, FLUX, DALL-E, Firefly',
-        items: [
-          ['Sujeto principal', 'Qué aparece en primer plano y sus rasgos clave.', true],
-          ['Estilo artístico', 'Fotografía, ilustración 3D, acuarela, vector o estética.', true],
-          ['Iluminación y atmósfera', 'Luz natural, neón, hora dorada, contraste y clima visual.', false],
-          ['Composición y encuadre', 'Plano detalle, gran angular, regla de tercios o perspectiva.', false],
-          ['Detalles y texturas', 'Materiales, acabados, telas, reflejos y nivel de realismo.', false],
-          ['Parámetros técnicos', 'Relación de aspecto (16:9, 1:1, 9:16), calidad y motor.', true],
-          ['Prompt negativo', 'Elementos no deseados a evitar (texto borroso, marcas, deformaciones).', false],
-          ['Instrucción de ejecución', 'Orden directa de generar la imagen final lista para usar.', true],
-        ],
-      },
-      video: {
-        tools: 'Runway Gen-3, Luma Dream Machine, Kling, Sora',
-        items: [
-          ['Escena y sujeto', 'Qué ocurre en la toma y quién protagoniza la acción.', true],
-          ['Movimiento de cámara', 'Travelling, paneo, zoom lento, plano secuencia o dron.', true],
-          ['Ritmo y dinámica', 'Velocidad del movimiento, cámara lenta o transición fluida.', false],
-          ['Estilo e iluminación', 'Look cinematográfico, paleta de color y tipo de luz.', false],
-          ['Audio ambiental', 'Sonidos de fondo o atmósfera sonora si el modelo lo soporta.', false],
-          ['Parámetros de vídeo', 'Duración en segundos, FPS (24/60) y formato vertical u horizontal.', true],
-          ['Instrucción de ejecución', 'Orden directa para renderizar el clip completo.', true],
-        ],
-      },
-      audio: {
-        tools: 'Suno, Udio, ElevenLabs',
-        items: [
-          ['Género y estilo', 'Estilo musical, época, subgénero o tipo de locución.', true],
-          ['Instrumentación', 'Instrumentos principales, sintetizadores o arreglos vocales.', true],
-          ['Tempo y estructura', 'Velocidad (BPM), intro, estribillo, puente y cierre.', false],
-          ['Tipo de voz', 'Timbre, género, idioma, emoción e intensidad interpretativa.', false],
-          ['Letra o guion', 'Temática de la letra o texto exacto a locutar.', false],
-          ['Producción sonora', 'Reverberación, limpieza acústica o atmósfera ambiental.', false],
-          ['Instrucción de ejecución', 'Orden final para generar la pista o locución lista.', true],
-        ],
-      },
-      datos: {
-        tools: 'ChatGPT Code Interpreter, Claude, SQL, Python',
-        items: [
-          ['Estructura y fuente', 'Formato de entrada (CSV, tabla SQL, JSON) y columnas.', true],
-          ['Objetivo del análisis', 'Métricas, KPIs, cruce de tablas o detección de anomalías.', true],
-          ['Transformaciones', 'Limpieza de nulos, normalización de fechas o agrupaciones.', false],
-          ['Lenguaje objetivo', 'SQL (MySQL/PostgreSQL), Python (Pandas) o fórmulas Excel.', true],
-          ['Formato de entrega', 'Tabla resumen, consulta lista, script o gráfico.', false],
-          ['Validaciones', 'Reglas de comprobación para asegurar precisión sin inventar datos.', false],
-          ['Instrucción de ejecución', 'Orden de entregar el análisis o consulta final verificada.', true],
-        ],
-      },
-      codigo: {
-        tools: 'Cursor, Claude Code, GitHub Copilot',
-        items: [
-          ['Stack tecnológico', 'Lenguaje, framework y versión exacta requerida.', true],
-          ['Objetivo de la tarea', 'Comportamiento esperado de la función, clase o módulo.', true],
-          ['Arquitectura y patrón', 'Principios SOLID, modularidad o convenciones del proyecto.', false],
-          ['Entradas y salidas', 'Tipos de parámetros, formatos de retorno y contratos de datos.', false],
-          ['Restricciones', 'Evitar dependencias externas, límites de memoria o seguridad.', false],
-          ['Casos borde y tests', 'Manejo de errores, casos límite y estrategia de pruebas.', false],
-          ['Instrucción de ejecución', 'Orden de entregar el código limpio, comentado y funcional.', true],
-        ],
-      },
-      proyecto: {
-        tools: 'v0 by Vercel, Stitch, Antigravity, Lovable',
-        items: [
-          ['Visión del producto', 'Qué problema resuelve la app y quiénes son sus usuarios.', true],
-          ['Stack recomendado', 'Frontend, backend, base de datos y despliegue objetivo.', true],
-          ['Layout y navegación', 'Páginas principales, rutas y estructura de menús.', false],
-          ['Componentes clave', 'Pantallas, formularios, tablas o tarjetas principales.', true],
-          ['Sistema de diseño', 'Paleta, tipografía, modo oscuro y librerías UI (Tailwind).', false],
-          ['Estado e interacciones', 'Flujos de usuario, validaciones y persistencia de datos.', false],
-          ['Instrucción de ejecución', 'Orden para generar la arquitectura y el código de la app.', true],
-        ],
-      },
-    };
+    const ANAT_LIST = <?= json_encode($anatomy ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    const ANAT_DATA = Object.fromEntries(ANAT_LIST.map(c => [c.code, c]));
 
     const tabs = document.querySelectorAll('#anatTabs .anat-tab');
+    const modTabsWrap = document.getElementById('anatModTabs');
     const list = document.getElementById('anatList');
     const sub = document.getElementById('anatSub');
     if (!tabs.length || !list || !sub) return;
 
     const colors = ['c-blue', 'c-red', 'c-yellow', 'c-green'];
+    const priorityMap = {
+      required: ['Obligatorio', 'badge req'],
+      conditional: ['Condicional', 'badge cond'],
+      optional: ['Opcional', 'badge'],
+    };
 
-    function renderAnat(catKey) {
-      const data = ANAT_DATA[catKey];
-      if (!data) return;
-      sub.textContent = `IAs recomendadas: ${data.tools}`;
+    function renderParams(items, tools) {
+      sub.textContent = tools ? `IAs recomendadas: ${tools}` : '';
       list.replaceChildren();
-      data.items.forEach(([title, desc, req], idx) => {
+      items.forEach((item, idx) => {
         const li = document.createElement('li');
         li.className = colors[idx % colors.length];
         const num = document.createElement('span');
@@ -781,17 +722,49 @@
         num.textContent = String(idx + 1);
         const box = document.createElement('div');
         const h3 = document.createElement('h3');
-        h3.textContent = title + ' ';
+        h3.textContent = item.name + ' ';
+        const [pLabel, pClass] = priorityMap[item.priority] || priorityMap.optional;
         const badge = document.createElement('span');
-        badge.className = req ? 'badge req' : 'badge';
-        badge.textContent = req ? 'Clave' : 'Afinado';
+        badge.className = pClass;
+        badge.textContent = pLabel;
         h3.append(badge);
         const p = document.createElement('p');
-        p.textContent = desc;
+        p.textContent = item.description;
         box.append(h3, p);
         li.append(num, box);
         list.append(li);
       });
+    }
+
+    function renderAnat(catKey, modKey = null) {
+      const cat = ANAT_DATA[catKey];
+      if (!cat) return;
+      const mods = Array.isArray(cat.modalities) ? cat.modalities : [];
+
+      if (modTabsWrap) {
+        modTabsWrap.replaceChildren();
+        if (mods.length) {
+          modTabsWrap.hidden = false;
+          const activeMod = mods.find(m => m.code === modKey) || mods[0];
+          mods.forEach(m => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isSel = m.code === activeMod.code;
+            btn.className = 'anat-subtab' + (isSel ? ' active' : '');
+            btn.dataset.mod = m.code;
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+            btn.textContent = m.name;
+            btn.addEventListener('click', () => renderAnat(catKey, m.code));
+            modTabsWrap.append(btn);
+          });
+          renderParams(activeMod.items || [], activeMod.tools || '');
+          return;
+        }
+        modTabsWrap.hidden = true;
+      }
+
+      renderParams(cat.items || [], cat.tools || '');
     }
 
     tabs.forEach(tab => {

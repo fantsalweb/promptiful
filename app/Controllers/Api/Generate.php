@@ -82,12 +82,17 @@ class Generate extends BaseController
         $forceFinal = ! empty($input['force_final']) || $rounds >= $cfg->maxQuestionRounds;
 
         $forcedCat = isset($input['categoria']) && is_string($input['categoria']) ? trim($input['categoria']) : null;
-        if ($forcedCat !== null && ! isset(PromptRules::CATEGORIES[$forcedCat])) {
+        if ($forcedCat !== null && PromptRules::isValidCategory($forcedCat)) {
+            $forcedCat = PromptRules::canonicalCategory($forcedCat);
+        } else {
             $forcedCat = null;
         }
+        $forcedMod = ($forcedCat === 'audio_music' && isset($input['modalidad']) && is_string($input['modalidad']))
+            ? strtolower(trim($input['modalidad']))
+            : null;
 
         $result = (new DeepSeekClient($cfg))->chat(array_merge(
-            [['role' => 'system', 'content' => PromptRules::systemPrompt($forceFinal, $forcedCat)]],
+            [['role' => 'system', 'content' => PromptRules::systemPrompt($forceFinal, $forcedCat, $forcedMod)]],
             $history,
         ));
 
@@ -105,7 +110,7 @@ class Generate extends BaseController
         }
 
         $parsedJson = PromptRules::decodeJson($result['content']);
-        $normalized = PromptRules::normalize($parsedJson, $forceFinal, $forcedCat);
+        $normalized = PromptRules::normalize($parsedJson, $forceFinal, $forcedCat, $forcedMod);
         if ($normalized === null) {
             $log('error', null);
             log_message('error', '[Promptiful] Salida inesperada del modelo: ' . substr($result['content'], 0, 500));

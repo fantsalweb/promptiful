@@ -13,6 +13,7 @@
  */
 $recentRegCount = (int) ($recentRegCount ?? 0);
 $usersUrl       = $usersUrl ?? site_url('admin/users');
+$methodologyUrl = $methodologyUrl ?? site_url('admin/methodology');
 $activePage     = $activePage ?? '';
 $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
 ?>
@@ -83,6 +84,7 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
         <span class="nav-badge" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
       <?php endif; ?>
     </a>
+    <a href="<?= esc($methodologyUrl, 'attr') ?>" class="<?= $activePage === 'methodology' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'methodology' ? ' aria-current="page"' : '' ?>>Metodología</a>
     <span class="user-email"><?= esc($userEmail) ?></span>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
   </div>
@@ -110,6 +112,7 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
         <span class="admin-drawer-badge" style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
       <?php endif; ?>
     </a>
+    <a href="<?= esc($methodologyUrl, 'attr') ?>"<?= $activePage === 'methodology' ? ' class="primary" aria-current="page"' : '' ?>>Metodología</a>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
   </div>
 </nav>

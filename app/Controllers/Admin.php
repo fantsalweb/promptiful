@@ -40,6 +40,7 @@ class Admin extends BaseController
                 'userRole'         => $userRole,
                 'usersUrl'         => site_url('admin/users'),
                 'analyticsUrl'     => site_url('admin/analytics'),
+                'methodologyUrl'   => site_url('admin/methodology'),
                 'recentRegCount'   => $recentReg,
                 'logoutUrl'        => site_url('logout'),
             ],

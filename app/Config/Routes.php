@@ -13,6 +13,11 @@ $routes->get('aviso-legal', 'Home::legalNotice');
 $routes->get('admin', 'Admin::index', ['filter' => 'auth']);
 $routes->get('admin/users', 'Admin::users', ['filter' => 'auth:superadmin']);
 $routes->get('admin/analytics', 'Admin::analytics', ['filter' => 'auth:superadmin']);
+$routes->get('admin/methodology', 'AdminMethodology::index', ['filter' => 'auth:superadmin']);
+$routes->post('admin/methodology/save', 'AdminMethodology::save', ['filter' => 'auth:superadmin']);
+$routes->post('admin/methodology/toggle', 'AdminMethodology::toggleActive', ['filter' => 'auth:superadmin']);
+$routes->post('admin/methodology/reorder', 'AdminMethodology::reorder', ['filter' => 'auth:superadmin']);
+$routes->post('admin/methodology/delete', 'AdminMethodology::delete', ['filter' => 'auth:superadmin']);
 $routes->get('logout', 'Api\Auth::logout');
 
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function (RouteCollection $routes): void {
