@@ -4,7 +4,7 @@ Promptiful convierte una idea sencilla («créame un post para mi blog sobre via
 
 La interfaz imita la portada de un buscador (logo con letras de colores y una barra centrada). Los prompts se generan con la API de DeepSeek a través de un backend en **CodeIgniter 4** que oculta la API key y controla el uso.
 
-> **Estado:** prototipo funcional en evolución. Cuenta con backend en CodeIgniter 4, prueba gratuita limitada, historial en base de datos, registro/acceso de usuarios y área privada `/admin`. Todavía **no hay panel de administración global ni sistema de cobros**. Lee [Seguridad y privacidad](#seguridad-y-privacidad) antes de exponerlo públicamente.
+> **Estado:** prototipo funcional en evolución. Cuenta con backend en CodeIgniter 4, prueba gratuita limitada, historial en base de datos, registro/acceso de usuarios, área privada `/admin` y panel de administración global para `superadmin` (`/admin/users`, `/admin/analytics`, `/admin/methodology`). Todavía **no hay sistema de cobros**. Lee [Seguridad y privacidad](#seguridad-y-privacidad) antes de exponerlo públicamente.
 
 ## Características
 
@@ -22,8 +22,10 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 - **Recomendador de IA especializado:** Prioriza las mejores herramientas según la categoría detectada (Midjourney, Flux, Veo, Sora, Runway, ElevenLabs, Suno, Cursor, v0, Stitch, ChatGPT, Claude, Gemini, etc.), copiando el prompt al portapapeles y abriendo la consulta donde esté soportado.
 - **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
 - **Web Component nativo `<promptiful-tool>`:** Componente modular reutilizable que permite embeber el generador en cualquier página con props configurables (`show-logo`, `show-history`, `show-topbar`, `limit`).
-- **Landing actualizada y prueba interactiva:** La portada integra `<promptiful-tool>` con límite de 5 consultas locales, pestañas interactivas en «Anatomía de un prompt» para explorar las 7 categorías y modal de **Acceder / Crear cuenta**.
-- **Cuentas de usuario y panel privado `/admin`:** Registro e inicio de sesión nativos en CodeIgniter 4 (`users`) que redirigen al área privada `/admin`, perfil de usuario (`/admin/profile`) para editar correo/contraseña o eliminar la cuenta, y gestión de usuarios para superadmin (`/admin/users`) con alta de cuentas (`user` / `superadmin`), edición y bloqueo/desbloqueo, además de menú hamburguesa lateral derecho en tablet/móvil.
+- **Landing dinámica e interactiva (`/`):** La portada integra `<promptiful-tool>` con límite de 5 consultas locales, modal de **Acceder / Crear cuenta**, y las secciones **Anatomía de un prompt** y **Ejemplos**, ambas alimentadas dinámicamente desde la BBDD mostrando únicamente las categorías activas (`is_active = 1`) ordenadas por `display_order`.
+- **Roles, perfil y administración:**
+  - **Usuario registrado (`user`):** accede al generador completo en `/admin` con historial persistente (búsqueda, favoritos, renombrar, borrar) y a **Mi perfil** (`/admin/profile`) para actualizar correo electrónico/contraseña o eliminar su propia cuenta.
+  - **Superadmin (`superadmin`):** además de lo anterior, gestiona usuarios en `/admin/users` (crear cuentas `user` o `superadmin`, editar correo/rol/contraseña y bloquear/desbloquear accesos), consulta métricas en `/admin/analytics`, y administra toda la metodología en `/admin/methodology` (categorías con sus ejemplos `example_quote`/`example_excerpt` para la landing, modalidades, parámetros, reglas particulares, catálogo de IAs y recomendaciones, con persistencia de pestaña/filtros y reordenación `▲`/`▼`). Incluye menú hamburguesa lateral derecho en tablet/móvil.
 - **Transición y scroll inteligente:** Las preguntas se inhabilitan suavemente mientras se procesa la solicitud para evitar saltos de pantalla, y la vista se desplaza con animación fluida (*smooth scroll*) al resultado una vez generado.
 - **Historial sincronizado:** Guarda los prompts generados en la landing para que sigan disponibles al iniciar sesión en el panel privado `/admin`.
 - **Prueba gratuita sin registro:** Consultas gratuitas por navegador (cookie), con un tope más holgado por IP para no castigar a redes compartidas. El contador caduca a los 30 días.
@@ -64,8 +66,8 @@ Api\Generate:  CSRF → límite de peticiones → cuota de prueba → tope de ga
 app/
 ├── Config/Promptiful.php         Ajustes de Promptiful (se sobrescriben desde .env)
 ├── Controllers/
-│   ├── Home.php                  Landing y herramienta pública
-│   ├── Admin.php                 Área privada /admin
+│   ├── Home.php                  Landing pública y páginas legales
+│   ├── Admin.php                 Área privada /admin, perfil /admin/profile, usuarios y analítica
 │   ├── AdminMethodology.php      CRUD superadmin /admin/methodology
 │   └── Api/{Analytics,Auth,Consent,Generate,History}.php
 ├── Filters/AuthFilter.php        Protección de rutas privadas
@@ -77,9 +79,9 @@ app/
 ├── Database/
 │   ├── Migrations/               Tablas de uso, analítica, usuarios, historial y metodología oficial
 │   └── Seeds/                    MethodologySeeder (categorías, modalidades, parámetros, reglas e IAs)
-└── Views/                        landing.php, tool.php, admin/{tool,users,analytics,methodology}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,admin_topbar,help_modal,cookie_banner}.php
+└── Views/                        landing.php, admin/{tool,profile,users,analytics,methodology}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,admin_topbar,help_modal,cookie_banner,landing_examples}.php
 docs/                             Documentación técnica de metodología y correspondencia de parámetros
-tests/unit/                       Pruebas unitarias de metodología (`MethodologyTest.php`)
+tests/unit/                       Pruebas unitarias PHPUnit (MethodologyTest, AdminMethodologyReorderTest, LandingExamplesTest, UserManagementAndProfileTest)
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```
@@ -162,9 +164,8 @@ Todo se ajusta en `.env` con el prefijo `promptiful.` (los valores por defecto e
 
 **No implementado todavía**
 
-- CAPTCHA, panel de administración global (gestión de usuarios/métricas) y cobros.
+- CAPTCHA y sistema de cobros / planes de pago.
 - Cifrado de los historiales: se guardan en texto plano en la base de datos.
-- Política de privacidad, términos de uso y aviso de cookies (necesarios antes de abrirlo al público).
 - Una prueba gratuita por IP puede esquivarse con una VPN; el tope global de gasto limita el daño, no lo impide.
 
 **Privacidad:** los textos del usuario se envían a la API de DeepSeek. Hay que avisarlo en la política de privacidad y recomendar no introducir datos personales o confidenciales.
@@ -189,7 +190,7 @@ La prueba arranca un DeepSeek simulado y la aplicación real con SQLite, abre la
 ## Estado y limitaciones
 
 - La prueba de extremo a extremo y las pruebas manuales se han hecho con **SQLite**. Las migraciones y las consultas no se han ejecutado contra MySQL en este entorno.
-- No hay pruebas unitarias con PHPUnit ni pruebas visuales automatizadas ni en varios navegadores.
+- Existen pruebas unitarias con PHPUnit (`tests/unit/`), aunque no hay pruebas visuales automatizadas ni en varios navegadores.
 - La llamada real a la API de DeepSeek no está cubierta por las pruebas (se simula); su comportamiento depende del modelo y puede variar entre ejecuciones.
 - El catálogo de IAs (capacidades verificables y *afinidades* editoriales) es orientativo, y los parámetros `?q=` de cada web no son oficiales: conviene revisarlos periódicamente.
 - Los historiales guardados con la versión anterior (ficheros JSON) no se migran.
