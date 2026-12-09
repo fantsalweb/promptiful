@@ -6,7 +6,7 @@ use App\Controllers\BaseController;
 use App\Libraries\AnalyticsAid;
 use App\Libraries\DeepSeekClient;
 use App\Libraries\PromptRules;
-use App\Libraries\TrialQuota;
+use App\Libraries\QuotaService;
 use App\Libraries\Visitor;
 use App\Models\ApiCallModel;
 use App\Models\DailyAnalyticsModel;
@@ -53,22 +53,41 @@ class Generate extends BaseController
             return $this->fail('Historial no válido.', 400);
         }
 
-        // Prueba gratuita
-        $quota = new TrialQuota($cfg);
-        $state = $quota->status($vid, $ipHash);
-        if ($state['blocked']) {
-            return $this->fail(
-                'Has usado las ' . $state['limit'] . ' consultas de prueba gratuitas. El registro, con más consultas al mes y un historial más amplio, estará disponible muy pronto.',
-                429,
-                'trial_exhausted',
-                $state,
-            );
-        }
+        $session  = session();
+        $userId   = (int) ($session->get('user_id') ?? 0);
+        $userRole = $userId > 0 ? (string) ($session->get('user_role') ?? 'user') : null;
+
+        $rawReqId  = isset($input['request_id']) && is_string($input['request_id']) ? trim($input['request_id']) : '';
+        $requestId = $rawReqId !== '' ? mb_substr($rawReqId, 0, 64) : bin2hex(random_bytes(16));
 
         // Tope global de gasto diario
         $calls = new ApiCallModel();
         if ($cfg->dailyBudgetEur > 0 && $calls->spentToday() >= $cfg->dailyBudgetEur) {
+            $state = (new QuotaService())->status($userId > 0 ? $userId : null, $userRole, $vid, $ipHash);
+
             return $this->fail('Hoy se ha alcanzado el límite de uso gratuito. Vuelve mañana.', 503, 'budget_exhausted', $state);
+        }
+
+        // Reserva atómica de cuota + idempotencia por request_id
+        $quotaService = new QuotaService();
+        $reservation  = $quotaService->reserve($requestId, $userId > 0 ? $userId : null, $userRole, $vid, $ipHash);
+        if (! $reservation['ok']) {
+            return $this->fail(
+                (string) ($reservation['error'] ?? 'Has agotado tus generaciones disponibles.'),
+                (int) ($reservation['status'] ?? 429),
+                (string) ($reservation['code'] ?? 'quota_exhausted'),
+                $reservation['quota'] ?? null
+            );
+        }
+        if (! empty($reservation['idempotent'])) {
+            $cached = $reservation['response'];
+
+            return $this->response->setJSON([
+                'ok'    => true,
+                'data'  => $cached,
+                'raw'   => json_encode($cached, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'quota' => $reservation['quota'],
+            ]);
         }
 
         // Rondas de preguntas: el servidor también aplica el máximo
@@ -105,6 +124,7 @@ class Generate extends BaseController
 
         if (! $result['ok']) {
             $log('error', null);
+            $quotaService->release($requestId);
 
             return $this->fail('El servicio de IA no ha respondido correctamente. Inténtalo de nuevo.', 502, 'upstream_error');
         }
@@ -113,6 +133,7 @@ class Generate extends BaseController
         $normalized = PromptRules::normalize($parsedJson, $forceFinal, $forcedCat, $forcedMod);
         if ($normalized === null) {
             $log('error', null);
+            $quotaService->release($requestId);
             log_message('error', '[Promptiful] Salida inesperada del modelo: ' . substr($result['content'], 0, 500));
 
             return $this->fail('La IA devolvió una respuesta inesperada. Vuelve a intentarlo.', 502, 'bad_output');
@@ -121,11 +142,12 @@ class Generate extends BaseController
         if ($normalized['type'] === 'final') {
             $cat = $normalized['prompt']['tipo_salida'] ?? $normalized['categoria'] ?? 'texto';
             $log('final', $cat);
-            $quota->record($vid, $ipHash);                    // una consulta = un prompt final generado
-            $state = $quota->status($vid, $ipHash);
+            $state = $quotaService->commit($requestId, $normalized, $userId > 0 ? $userId : null, $userRole, $vid, $ipHash);
         } else {
             $cat = $normalized['categoria'] ?? null;
             $log('questions', $cat);
+            $quotaService->release($requestId);
+            $state = $quotaService->status($userId > 0 ? $userId : null, $userRole, $vid, $ipHash);
         }
 
         // Nivel 1: conteo agregado por modalidad

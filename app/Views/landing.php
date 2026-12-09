@@ -423,7 +423,6 @@
           'showLogo'    => false,
           'showHistory' => false,
           'showTopbar'  => false,
-          'limit'       => 5,
       ]) ?>
     </div>
   </section>

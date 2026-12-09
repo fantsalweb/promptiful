@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Libraries\TrialQuota;
+use App\Libraries\QuotaService;
 use App\Libraries\Visitor;
 use App\Models\DailyAnalyticsModel;
 use App\Models\UserModel;
@@ -18,9 +18,10 @@ class Admin extends BaseController
         helper('form');
         $cfg       = config(Promptiful::class);
         $visitor   = new Visitor($this->request, $this->response, $cfg);
-        $quota     = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
+        $userId    = (int) (session()->get('user_id') ?? 0);
         $userEmail = (string) (session()->get('user_email') ?? '');
         $userRole  = (string) (session()->get('user_role') ?? UserModel::ROLE_USER);
+        $quota     = (new QuotaService())->status($userId > 0 ? $userId : null, $userRole, $visitor->id(), $visitor->ipHash());
         $recentReg = $userRole === UserModel::ROLE_SUPERADMIN
             ? (new VisitorAnalyticsModel())->countRecentConversions()
             : 0;
@@ -42,6 +43,8 @@ class Admin extends BaseController
                 'usersUrl'         => site_url('admin/users'),
                 'analyticsUrl'     => site_url('admin/analytics'),
                 'methodologyUrl'   => site_url('admin/methodology'),
+                'settingsUrl'      => site_url('admin/settings'),
+                'profileUrl'       => site_url('admin/profile'),
                 'recentRegCount'   => $recentReg,
                 'logoutUrl'        => site_url('logout'),
             ],

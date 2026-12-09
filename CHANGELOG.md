@@ -215,4 +215,20 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - Nueva vista `/admin/profile` (`Admin::profile()`, `saveProfile()`, `deleteAccount()`) accesible desde **Mi perfil** en `admin_topbar.php` y `tool_component.php` para que cualquier usuario autenticado edite correo/contraseña o elimine su cuenta verificando su contraseña actual.
 - **Pruebas unitarias:** añadidos `tests/unit/LandingExamplesTest.php` y `tests/unit/UserManagementAndProfileTest.php`.
 
+## Hito 28 · Sistema de cuotas configurables, concurrencia y panel `/admin/settings`
+
+- **Configuración persistente en BBDD (`app_settings`):**
+  - Nueva migración `2026-12-09-120000_CreateQuotaSettingsAndUsageTables.php` (`app_settings`, `user_quota_usage` con restricción única `(user_id, period_start)` y `quota_reservations` con índice único `request_id`).
+  - Nuevos modelos `AppSettingModel`, `UserQuotaUsageModel` y `QuotaReservationModel`.
+  - `SettingsService` inicializa las claves desde `.env` / `Config\Promptiful` (`visitor_max_generations=5`, `visitor_window_days=30`, `ip_max_generations=15`, `user_max_generations=20`, `user_quota_period=monthly`), valida en backend (sin negativos, ventana `>= 1`, `0` = bloqueado) y registra `updated_by` + `updated_at`.
+- **Panel de configuración (`/admin/settings`):**
+  - Controlador `AdminSettings` y vista `app/Views/admin/settings.php` con la sección **«Límites de uso y generaciones»**, protegidos por `auth:superadmin` y CSRF, y enlace **Configuración** en `admin_topbar.php` y `tool_component.php`.
+- **Control de cuotas, renovación automática e idempotencia (`QuotaService`):**
+  - Diferencia visitantes (`pf_vid` + `ip_hash`), usuarios registrados (`user_id` + período `monthly`/`weekly`/`daily` compartido entre dispositivos) y `superadmin` (sin bloqueo por cuota, con registro de consumo).
+  - Renovación automática perezosa por cambio de período sin procesos cron y aplicación inmediata de cambios de límite conservando `generations_used`.
+  - Reservas transaccionales compatibles con SQLite3 (`BEGIN IMMEDIATE`) y MySQL/MariaDB (`SELECT ... FOR UPDATE`), con liberación automática si DeepSeek falla o devuelve `questions`, e idempotencia por `request_id` para evitar dobles descuentos en reintentos.
+- **Integración con el generador y frontend:**
+  - `Api\Generate`, `Home`, `Admin`, `landing.php` y `tool_component.php` consumen `QuotaService` dinámicamente (eliminado el `limit => 5` fijo de portada y `pf_view_used`, y corregida la actualización inmediata de `PF.quota` en `callApi()`).
+- **Pruebas unitarias (`tests/unit/QuotaSystemTest.php`):** validación de configuración, `0` = bloqueado, límites dinámicos visitante/IP/usuario, renovación de período, exención `superadmin` e idempotencia/reservas.
+
 

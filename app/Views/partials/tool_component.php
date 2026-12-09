@@ -18,6 +18,7 @@ $userRole    = $userRole ?? ($pf['userRole'] ?? 'user');
 $usersUrl       = $pf['usersUrl'] ?? site_url('admin/users');
 $analyticsUrl   = $pf['analyticsUrl'] ?? site_url('admin/analytics');
 $methodologyUrl = $pf['methodologyUrl'] ?? site_url('admin/methodology');
+$settingsUrl    = $pf['settingsUrl'] ?? site_url('admin/settings');
 $profileUrl     = $pf['profileUrl'] ?? site_url('admin/profile');
 $recentReg      = (int) ($pf['recentRegCount'] ?? 0);
 $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
@@ -556,6 +557,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
             <?php endif; ?>
           </a>
           <a href="<?= esc($methodologyUrl, 'attr') ?>" class="btn-ghost">Metodología</a>
+          <a href="<?= esc($settingsUrl, 'attr') ?>" class="btn-ghost">Configuración</a>
         <?php endif; ?>
         <a href="<?= esc($profileUrl, 'attr') ?>" class="btn-ghost">Mi perfil</a>
         <span class="user-email"><?= esc($userEmail) ?></span>
@@ -592,6 +594,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
           <?php endif; ?>
         </a>
         <a href="<?= esc($methodologyUrl, 'attr') ?>">Metodología</a>
+        <a href="<?= esc($settingsUrl, 'attr') ?>">Configuración</a>
       <?php endif; ?>
       <a href="<?= esc($profileUrl, 'attr') ?>">Mi perfil</a>
       <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
@@ -757,34 +760,35 @@ if (!customElements.get('promptiful-tool')) {
       }
       const CSRF_MSG = 'La sesión de seguridad ha caducado. Recarga la página e inténtalo de nuevo.';
 
-      // Consultas de prueba y límite de vista
-      function getViewUsed() {
-        if (viewLimit === null) return 0;
-        return parseInt(sessionStorage.getItem('pf_view_used') || '0', 10);
-      }
-      function incViewUsed() {
-        if (viewLimit === null) return;
-        const n = getViewUsed() + 1;
-        sessionStorage.setItem('pf_view_used', String(n));
+      function nextRequestId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
       }
 
       function renderQuota(q) {
         if (!el.quotaLine || !q) return;
-        const usedView = getViewUsed();
-        const globalBlocked = q.blocked || q.remaining <= 0;
-        const viewBlocked = viewLimit !== null && usedView >= viewLimit;
-        const isBlocked = globalBlocked || viewBlocked;
+        const userType = q.user_type || 'visitor';
+        const renewNote = q.renew_at ? ` · Renovación: ${q.renew_at}` : '';
 
-        if (viewBlocked && !globalBlocked && q.remaining > 0) {
-          el.quotaLine.innerHTML = `Has usado las ${viewLimit} consultas de prueba en esta página. Para seguir generando y guardar tu historial, <a href="#authModal" data-open-auth="register">regístrate gratis</a> o <a href="#authModal" data-open-auth="login">inicia sesión</a>.`;
-          el.quotaLine.classList.add('low');
-          el.improve.disabled = true;
-          el.basic.disabled = true;
+        if (userType === 'superadmin') {
+          el.improve.disabled = false;
+          el.basic.disabled = false;
+          el.quotaLine.classList.remove('low');
+          el.quotaLine.textContent = `Superadmin (sin bloqueo por cuota) · Consumo del período: ${q.used ?? 0}${renewNote}`;
           return;
         }
 
-        if (globalBlocked) {
-          el.quotaLine.textContent = 'Has agotado tus consultas de prueba gratuitas.';
+        const isBlocked = Boolean(q.blocked) || (q.remaining ?? 0) <= 0 || (q.limit ?? 0) <= 0;
+        if (isBlocked) {
+          if (userType === 'visitor') {
+            el.quotaLine.innerHTML = (q.limit ?? 0) <= 0
+              ? `Las pruebas gratuitas para visitantes están desactivadas. <a href="#authModal" data-open-auth="register">Regístrate</a> o <a href="#authModal" data-open-auth="login">inicia sesión</a>.`
+              : `Has agotado tus ${q.limit} generaciones gratuitas. Para seguir generando y guardar tu historial, <a href="#authModal" data-open-auth="register">regístrate gratis</a> o <a href="#authModal" data-open-auth="login">inicia sesión</a>.`;
+          } else {
+            el.quotaLine.textContent = `Has alcanzado tu límite de ${q.limit} generaciones del período (${q.used}/${q.limit})${renewNote}.`;
+          }
           el.quotaLine.classList.add('low');
           el.improve.disabled = true;
           el.basic.disabled = true;
@@ -793,15 +797,9 @@ if (!customElements.get('promptiful-tool')) {
 
         el.improve.disabled = false;
         el.basic.disabled = false;
-
-        if (viewLimit !== null) {
-          const remView = Math.max(0, viewLimit - usedView);
-          el.quotaLine.textContent = `Te quedan ${remView} de ${viewLimit} consultas de prueba en esta página.`;
-          el.quotaLine.classList.toggle('low', remView === 1);
-        } else {
-          el.quotaLine.textContent = `Te quedan ${q.remaining} de ${q.limit} consultas de prueba gratuitas.`;
-          el.quotaLine.classList.toggle('low', q.remaining === 1);
-        }
+        const label = userType === 'registered' ? 'generaciones disponibles en este período' : 'consultas de prueba gratuitas';
+        el.quotaLine.textContent = `Te quedan ${q.remaining} de ${q.limit} ${label}${userType === 'registered' ? renewNote : ''}.`;
+        el.quotaLine.classList.toggle('low', q.remaining === 1);
       }
 
       const MAX_ROUNDS = 2;
@@ -1021,7 +1019,7 @@ if (!customElements.get('promptiful-tool')) {
       async function callApi(forceFinal = false, categoria = null, modalidad = null) {
         showError(''); setBusy(true);
         try {
-          const payload = { messages, force_final: forceFinal };
+          const payload = { messages, force_final: forceFinal, request_id: nextRequestId() };
           if (categoria) payload.categoria = categoria;
           if (modalidad) payload.modalidad = modalidad;
           const res = await fetch(API_URL, {
@@ -1032,10 +1030,13 @@ if (!customElements.get('promptiful-tool')) {
           if (res.status === 403) throw new Error(CSRF_MSG);
           let json;
           try { json = await res.json(); } catch { throw new Error('Respuesta no válida del servidor.'); }
-          if (json.quota) renderQuota(json.quota);
+          if (json.quota) {
+            PF.quota = json.quota;
+            renderQuota(json.quota);
+          }
           if (!res.ok || !json.ok) throw new Error(json.error || 'Error inesperado.');
 
-          messages.push({ role: 'assistant', content: json.raw });
+          messages.push({ role: 'assistant', content: json.raw || JSON.stringify(json.data) });
           handleResponse(json.data);
         } catch (err) {
           if (messages.length && messages[messages.length - 1].role === 'user') messages.pop();
@@ -1061,7 +1062,6 @@ if (!customElements.get('promptiful-tool')) {
           rounds++;
           renderQuestions(data);
         } else {
-          incViewUsed();
           const finalCat = resolveCategoryKey(data.categoria || data.prompt?.tipo_salida || currentCategory);
           const finalMod = data.modalidad || data.prompt?.modalidad || currentModality;
           renderResult(data.prompt, finalCat, finalMod);

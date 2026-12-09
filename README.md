@@ -22,13 +22,13 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 - **Recomendador de IA especializado:** Prioriza las mejores herramientas según la categoría detectada (Midjourney, Flux, Veo, Sora, Runway, ElevenLabs, Suno, Cursor, v0, Stitch, ChatGPT, Claude, Gemini, etc.), copiando el prompt al portapapeles y abriendo la consulta donde esté soportado.
 - **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
 - **Web Component nativo `<promptiful-tool>`:** Componente modular reutilizable que permite embeber el generador en cualquier página con props configurables (`show-logo`, `show-history`, `show-topbar`, `limit`).
-- **Landing dinámica e interactiva (`/`):** La portada integra `<promptiful-tool>` con límite de 5 consultas locales, modal de **Acceder / Crear cuenta**, y las secciones **Anatomía de un prompt** y **Ejemplos**, ambas alimentadas dinámicamente desde la BBDD mostrando únicamente las categorías activas (`is_active = 1`) ordenadas por `display_order`.
+- **Landing dinámica e interactiva (`/`):** La portada integra `<promptiful-tool>` conectado a la cuota dinámica de visitantes configurada desde administración, modal de **Acceder / Crear cuenta**, y las secciones **Anatomía de un prompt** y **Ejemplos**, ambas alimentadas dinámicamente desde la BBDD mostrando únicamente las categorías activas (`is_active = 1`) ordenadas por `display_order`.
 - **Roles, perfil y administración:**
-  - **Usuario registrado (`user`):** accede al generador completo en `/admin` con historial persistente (búsqueda, favoritos, renombrar, borrar) y a **Mi perfil** (`/admin/profile`) para actualizar correo electrónico/contraseña o eliminar su propia cuenta.
-  - **Superadmin (`superadmin`):** además de lo anterior, gestiona usuarios en `/admin/users` (crear cuentas `user` o `superadmin`, editar correo/rol/contraseña y bloquear/desbloquear accesos), consulta métricas en `/admin/analytics`, y administra toda la metodología en `/admin/methodology` (categorías con sus ejemplos `example_quote`/`example_excerpt` para la landing, modalidades, parámetros, reglas particulares, catálogo de IAs y recomendaciones, con persistencia de pestaña/filtros y reordenación `▲`/`▼`). Incluye menú hamburguesa lateral derecho en tablet/móvil.
+  - **Usuario registrado (`user`):** accede al generador en `/admin` (sujeto a la cuota periódica configurable por `user_id`, compartida entre navegadores y dispositivos), al historial y a **Mi perfil** (`/admin/profile`) para actualizar correo electrónico/contraseña o eliminar su propia cuenta.
+  - **Superadmin (`superadmin`):** además de lo anterior (sin bloqueo por cuota), gestiona usuarios en `/admin/users` (crear cuentas `user` o `superadmin`, editar correo/rol/contraseña y bloquear/desbloquear accesos), consulta métricas en `/admin/analytics`, administra toda la metodología en `/admin/methodology` y configura los límites de uso en `/admin/settings` («Límites de uso y generaciones» en `app_settings`). Incluye menú hamburguesa lateral derecho en tablet/móvil.
 - **Transición y scroll inteligente:** Las preguntas se inhabilitan suavemente mientras se procesa la solicitud para evitar saltos de pantalla, y la vista se desplaza con animación fluida (*smooth scroll*) al resultado una vez generado.
 - **Historial sincronizado:** Guarda los prompts generados en la landing para que sigan disponibles al iniciar sesión en el panel privado `/admin`.
-- **Prueba gratuita sin registro:** Consultas gratuitas por navegador (cookie), con un tope más holgado por IP para no castigar a redes compartidas. El contador caduca a los 30 días.
+- **Cuotas configurables y control de concurrencia:** Límites persistentes en `app_settings` (visitante `pf_vid`, ventana en días, IP, usuario registrado y período `monthly`/`weekly`/`daily`, donde `0` significa bloqueado), consumo por período en `user_quota_usage` con renovación automática y reservas transaccionales idempotentes (`quota_reservations` + `request_id`) compatibles con SQLite3 y MySQL/MariaDB.
 - **Control de abuso y de coste:** límite de peticiones por visitante, tope global diario de gasto (opcional) y registro de los tokens de cada llamada.
 - **Vídeo de demostración en el hero:** la landing muestra el vídeo (o el GIF) que pongas en `public/media/`, sin tocar código. Hasta entonces, un hueco «Próximamente».
 - **Centro de ayuda unificado y ayuda contextual:** Acceso único **Ayuda** en la barra superior con modal de 3 pestañas (*Sobre Promptiful*, *Prompt engineering* por 7 categorías y *Privacidad y uso de datos*), además de iconos `(i)` opcionales en las preguntas dinámicas.
@@ -38,12 +38,13 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /` | Landing page con herramienta embebida (5 pruebas) y modal de acceso/registro |
+| `GET /` | Landing page con herramienta embebida (cuota dinámica de visitantes) y modal de acceso/registro |
 | `GET /admin` | Área privada de la herramienta para usuarios registrados (protegida por `AuthFilter`) |
 | `GET /admin/profile` | Perfil del usuario autenticado: editar correo/contraseña y eliminar cuenta |
 | `GET /admin/users` | Gestión de usuarios: crear (`user` / `superadmin`), editar y bloquear/desbloquear (`superadmin`) |
 | `GET /admin/analytics` | Analítica de visitantes, tiempos de retorno y conversiones (`superadmin`) |
 | `GET /admin/methodology` | Panel CRUD de categorías, modalidades, parámetros, reglas e IAs (`superadmin`) |
+| `GET /admin/settings` | Panel de configuración persistente («Límites de uso y generaciones», `superadmin`) |
 | `GET /logout` | Cierra la sesión del usuario y redirige a `/` |
 | `GET /politica-cookies`, `politica-privacidad`, `aviso-legal` | Páginas legales públicas |
 | `POST /api/generate` | Conversación con DeepSeek: devuelve preguntas o el prompt final |
@@ -69,19 +70,21 @@ app/
 │   ├── Home.php                  Landing pública y páginas legales
 │   ├── Admin.php                 Área privada /admin, perfil /admin/profile, usuarios y analítica
 │   ├── AdminMethodology.php      CRUD superadmin /admin/methodology
+│   ├── AdminSettings.php         Configuración persistente /admin/settings
 │   └── Api/{Analytics,Auth,Consent,Generate,History}.php
 ├── Filters/AuthFilter.php        Protección de rutas privadas
 ├── Libraries/                    MethodologyService (acceso centralizado a metodología en BBDD), PromptRules, DeepSeekClient,
-│                                 Visitor (pf_vid funcional), AnalyticsAid (pf_aid consentido), TrialQuota
-├── Models/                       UserModel, ConsentLogModel, DailyAnalyticsModel, VisitorAnalyticsModel, HistoryModel,
-│                                 TrialUsageModel, ApiCallModel, PromptCategoryModel, PromptCategoryModalityModel,
-│                                 PromptParameterModel, PromptCategoryRuleModel, AiToolModel, PromptCategoryAiToolModel
+│                                 SettingsService, QuotaService, Visitor (pf_vid funcional), AnalyticsAid (pf_aid consentido), TrialQuota
+├── Models/                       UserModel, AppSettingModel, UserQuotaUsageModel, QuotaReservationModel, ConsentLogModel,
+│                                 DailyAnalyticsModel, VisitorAnalyticsModel, HistoryModel, TrialUsageModel, ApiCallModel,
+│                                 PromptCategoryModel, PromptCategoryModalityModel, PromptParameterModel,
+│                                 PromptCategoryRuleModel, AiToolModel, PromptCategoryAiToolModel
 ├── Database/
-│   ├── Migrations/               Tablas de uso, analítica, usuarios, historial y metodología oficial
+│   ├── Migrations/               Tablas de uso, cuotas, reservas, analítica, usuarios, historial y metodología oficial
 │   └── Seeds/                    MethodologySeeder (categorías, modalidades, parámetros, reglas e IAs)
-└── Views/                        landing.php, admin/{tool,profile,users,analytics,methodology}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,admin_topbar,help_modal,cookie_banner,landing_examples}.php
+└── Views/                        landing.php, admin/{tool,profile,users,analytics,methodology,settings}.php, legal/{cookies,privacy,notice}.php, partials/{tool_component,admin_topbar,help_modal,cookie_banner,landing_examples}.php
 docs/                             Documentación técnica de metodología y correspondencia de parámetros
-tests/unit/                       Pruebas unitarias PHPUnit (MethodologyTest, AdminMethodologyReorderTest, LandingExamplesTest, UserManagementAndProfileTest)
+tests/unit/                       Pruebas unitarias PHPUnit (MethodologyTest, AdminMethodologyReorderTest, LandingExamplesTest, UserManagementAndProfileTest, QuotaSystemTest)
 tests/e2e/                        Prueba de extremo a extremo (DeepSeek simulado + jsdom)
 env                               Plantilla de configuración → copiar a .env
 ```

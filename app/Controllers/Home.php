@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\MethodologyService;
-use App\Libraries\TrialQuota;
+use App\Libraries\QuotaService;
 use App\Libraries\Visitor;
 use Config\Database;
 use Config\Promptiful;
@@ -16,9 +16,10 @@ class Home extends BaseController
         helper('form');
         $cfg       = config(Promptiful::class);
         $visitor   = new Visitor($this->request, $this->response, $cfg);
-        $quota     = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
+        $userId    = (int) (session()->get('user_id') ?? 0);
         $userEmail = (string) (session()->get('user_email') ?? '');
         $userRole  = (string) (session()->get('user_role') ?? 'user');
+        $quota     = (new QuotaService())->status($userId > 0 ? $userId : null, $userId > 0 ? $userRole : null, $visitor->id(), $visitor->ipHash());
 
         return view('landing', [
             'appUrl'    => site_url('/'),

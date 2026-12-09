@@ -15,6 +15,7 @@ $recentRegCount = (int) ($recentRegCount ?? 0);
 $userRole       = (string) ($userRole ?? 'superadmin');
 $usersUrl       = $usersUrl ?? site_url('admin/users');
 $methodologyUrl = $methodologyUrl ?? site_url('admin/methodology');
+$settingsUrl    = $settingsUrl ?? site_url('admin/settings');
 $profileUrl     = $profileUrl ?? site_url('admin/profile');
 $activePage     = $activePage ?? '';
 $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
@@ -88,6 +89,7 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
         <?php endif; ?>
       </a>
       <a href="<?= esc($methodologyUrl, 'attr') ?>" class="<?= $activePage === 'methodology' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'methodology' ? ' aria-current="page"' : '' ?>>Metodología</a>
+      <a href="<?= esc($settingsUrl, 'attr') ?>" class="<?= $activePage === 'settings' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'settings' ? ' aria-current="page"' : '' ?>>Configuración</a>
     <?php endif; ?>
     <a href="<?= esc($profileUrl, 'attr') ?>" class="<?= $activePage === 'profile' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'profile' ? ' aria-current="page"' : '' ?>>Mi perfil</a>
     <span class="user-email"><?= esc($userEmail) ?></span>
@@ -119,6 +121,7 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
         <?php endif; ?>
       </a>
       <a href="<?= esc($methodologyUrl, 'attr') ?>"<?= $activePage === 'methodology' ? ' class="primary" aria-current="page"' : '' ?>>Metodología</a>
+      <a href="<?= esc($settingsUrl, 'attr') ?>"<?= $activePage === 'settings' ? ' class="primary" aria-current="page"' : '' ?>>Configuración</a>
     <?php endif; ?>
     <a href="<?= esc($profileUrl, 'attr') ?>"<?= $activePage === 'profile' ? ' class="primary" aria-current="page"' : '' ?>>Mi perfil</a>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
