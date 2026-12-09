@@ -6,12 +6,16 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'Home::index');
-$routes->get('app', 'Home::tool');
 $routes->get('politica-cookies', 'Home::cookiesPolicy');
 $routes->get('politica-privacidad', 'Home::privacyPolicy');
 $routes->get('aviso-legal', 'Home::legalNotice');
 $routes->get('admin', 'Admin::index', ['filter' => 'auth']);
+$routes->get('admin/profile', 'Admin::profile', ['filter' => 'auth']);
+$routes->post('admin/profile/save', 'Admin::saveProfile', ['filter' => 'auth']);
+$routes->post('admin/profile/delete', 'Admin::deleteAccount', ['filter' => 'auth']);
 $routes->get('admin/users', 'Admin::users', ['filter' => 'auth:superadmin']);
+$routes->post('admin/users/save', 'Admin::saveUser', ['filter' => 'auth:superadmin']);
+$routes->post('admin/users/toggle', 'Admin::toggleUserBlock', ['filter' => 'auth:superadmin']);
 $routes->get('admin/analytics', 'Admin::analytics', ['filter' => 'auth:superadmin']);
 $routes->get('admin/methodology', 'AdminMethodology::index', ['filter' => 'auth:superadmin']);
 $routes->post('admin/methodology/save', 'AdminMethodology::save', ['filter' => 'auth:superadmin']);

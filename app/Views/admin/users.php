@@ -3,15 +3,25 @@
  * Vista de usuarios registrados para el superadmin (/admin/users).
  *
  * @var list<array<string,mixed>> $users
+ * @var int    $currentUserId
  * @var string $userEmail
  * @var string $adminUrl
+ * @var string $usersUrl
  * @var string $analyticsUrl
+ * @var string $methodologyUrl
+ * @var string $profileUrl
  * @var int    $recentRegCount
  * @var string $logoutUrl
+ * @var string $csrf
+ * @var string $csrfHeader
+ * @var string $saveUserUrl
+ * @var string $toggleUserUrl
  */
 $totalUsers     = count($users);
 $totalAdmins    = count(array_filter($users, static fn (array $u): bool => ($u['role'] ?? 'user') === 'superadmin'));
+$totalBlocked   = count(array_filter($users, static fn (array $u): bool => (int) ($u['is_active'] ?? 1) !== 1));
 $recentRegCount = $recentRegCount ?? 0;
+$jsonFlags      = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -113,6 +123,48 @@ $recentRegCount = $recentRegCount ?? 0;
   .role-badge.user {
     background: var(--chip); color: var(--muted); border: 1px solid var(--line);
   }
+  .status-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  }
+  .status-badge.active {
+    background: color-mix(in srgb, var(--green) 14%, transparent);
+    color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+  }
+  .status-badge.blocked {
+    background: color-mix(in srgb, var(--red) 14%, transparent);
+    color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
+  }
+  tr.is-blocked td { opacity: .65; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mini-btn {
+    padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--chip);
+    color: var(--text); font: 500 12px Roboto, Arial, sans-serif; cursor: pointer;
+  }
+  .mini-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .mini-btn.danger:hover { border-color: var(--red); color: var(--red); }
+  .mini-btn:disabled { opacity: .38; cursor: not-allowed; }
+  .mini-btn:disabled:hover { border-color: var(--line); color: var(--text); }
+
+  dialog.user-dlg {
+    border: 0; padding: 0; border-radius: 16px; width: min(460px, calc(100% - 24px));
+    background: var(--surface); color: var(--text); box-shadow: 0 16px 48px rgba(0,0,0,.45);
+  }
+  dialog.user-dlg::backdrop { background: rgba(32,33,36,.6); backdrop-filter: blur(2px); }
+  .dlg-box { padding: 22px 24px; }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .dlg-head h2 { margin: 0; font-size: 20px; font-weight: 500; }
+  .dlg-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--chip); color: var(--muted); font-size: 18px; cursor: pointer; }
+  .form-stack { display: flex; flex-direction: column; gap: 12px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-field label { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .form-field input, .form-field select {
+    width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font: 14px Roboto, Arial, sans-serif;
+  }
+  .dlg-error { margin: 12px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13px; color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); }
+  .dlg-error[hidden] { display: none; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-link { cursor: pointer; border: 0; font-family: inherit; }
   .empty-msg { padding: 28px; text-align: center; color: var(--muted); }
   footer {
     width: 100%; padding: 14px 20px; font-size: 13px; color: var(--muted);
@@ -124,7 +176,10 @@ $recentRegCount = $recentRegCount ?? 0;
 
 <?= view('partials/admin_topbar', [
     'adminUrl'       => $adminUrl,
+    'usersUrl'       => $usersUrl,
     'analyticsUrl'   => $analyticsUrl,
+    'methodologyUrl' => $methodologyUrl,
+    'profileUrl'     => $profileUrl,
     'recentRegCount' => $recentRegCount,
     'userEmail'      => $userEmail,
     'logoutUrl'      => $logoutUrl,
@@ -134,7 +189,7 @@ $recentRegCount = $recentRegCount ?? 0;
 
 <main>
   <h1>Usuarios registrados</h1>
-  <p class="sub">Listado de cuentas registradas en Promptiful.</p>
+  <p class="sub">Crea cuentas (estándar o superadmin), edita roles y bloquea o desbloquea accesos.</p>
 
   <div class="stats">
     <div class="stat-card">
@@ -149,10 +204,15 @@ $recentRegCount = $recentRegCount ?? 0;
       <div class="stat-label">Usuarios estándar</div>
       <div class="stat-value"><?= $totalUsers - $totalAdmins ?></div>
     </div>
+    <div class="stat-card">
+      <div class="stat-label">Bloqueados</div>
+      <div class="stat-value"><?= $totalBlocked ?></div>
+    </div>
   </div>
 
   <div class="toolbar">
     <input type="search" id="userSearch" class="search-input" placeholder="Buscar por correo o rol..." aria-label="Buscar usuarios">
+    <button type="button" class="btn-link" id="btnNewUser">+ Nuevo usuario</button>
   </div>
 
   <div class="table-wrap">
@@ -165,21 +225,53 @@ $recentRegCount = $recentRegCount ?? 0;
             <th>ID</th>
             <th>Correo electrónico</th>
             <th>Rol</th>
+            <th>Estado</th>
             <th>Fecha de registro</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           <?php foreach ($users as $u): ?>
-            <?php $role = ($u['role'] ?? 'user') === 'superadmin' ? 'superadmin' : 'user'; ?>
-            <tr data-search="<?= esc(mb_strtolower(($u['email'] ?? '') . ' ' . $role), 'attr') ?>">
-              <td><?= (int) $u['id'] ?></td>
-              <td><?= esc((string) ($u['email'] ?? '')) ?></td>
+            <?php
+              $uid      = (int) $u['id'];
+              $role     = ($u['role'] ?? 'user') === 'superadmin' ? 'superadmin' : 'user';
+              $isActive = (int) ($u['is_active'] ?? 1) === 1;
+              $isSelf   = $uid === (int) $currentUserId;
+            ?>
+            <tr class="<?= $isActive ? '' : 'is-blocked' ?>" data-search="<?= esc(mb_strtolower(($u['email'] ?? '') . ' ' . $role . ' ' . ($isActive ? 'activa' : 'bloqueada')), 'attr') ?>">
+              <td><?= $uid ?></td>
+              <td><?= esc((string) ($u['email'] ?? '')) ?><?= $isSelf ? ' <small style="color:var(--muted)">(tú)</small>' : '' ?></td>
               <td>
                 <span class="role-badge <?= $role ?>">
                   <?= $role === 'superadmin' ? 'Superadmin' : 'Usuario' ?>
                 </span>
               </td>
+              <td>
+                <span class="status-badge <?= $isActive ? 'active' : 'blocked' ?>">
+                  <?= $isActive ? 'Activa' : 'Bloqueada' ?>
+                </span>
+              </td>
               <td><?= esc((string) ($u['created_at'] ?? '—')) ?></td>
+              <td>
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    data-act="edit"
+                    data-id="<?= $uid ?>"
+                    data-email="<?= esc((string) ($u['email'] ?? ''), 'attr') ?>"
+                    data-role="<?= $role ?>"
+                    data-self="<?= $isSelf ? '1' : '0' ?>"
+                  >Editar</button>
+                  <button
+                    type="button"
+                    class="mini-btn<?= $isActive ? ' danger' : '' ?>"
+                    data-act="toggle"
+                    data-id="<?= $uid ?>"
+                    <?= $isSelf ? 'disabled title="No puedes bloquear tu propia cuenta"' : '' ?>
+                  ><?= $isActive ? 'Bloquear' : 'Desbloquear' ?></button>
+                </div>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>
@@ -188,18 +280,148 @@ $recentRegCount = $recentRegCount ?? 0;
   </div>
 </main>
 
+<dialog class="user-dlg" id="userDialog" aria-labelledby="dlgUserTitle">
+  <form class="dlg-box" id="userForm">
+    <div class="dlg-head">
+      <h2 id="dlgUserTitle">Nuevo usuario</h2>
+      <button type="button" class="dlg-close" id="dlgUserClose" aria-label="Cerrar">×</button>
+    </div>
+    <input type="hidden" name="id" id="fUserId" value="">
+    <div class="form-stack">
+      <div class="form-field">
+        <label for="fUserEmail">Correo electrónico</label>
+        <input id="fUserEmail" name="email" type="email" required autocomplete="off" placeholder="usuario@ejemplo.com">
+      </div>
+      <div class="form-field">
+        <label for="fUserRole">Rol</label>
+        <select id="fUserRole" name="role">
+          <option value="user">Usuario registrado (estándar)</option>
+          <option value="superadmin">Superadmin</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="fUserPass" id="fUserPassLabel">Contraseña (mín. 8 caracteres)</label>
+        <input id="fUserPass" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="••••••••">
+      </div>
+    </div>
+    <p class="dlg-error" id="dlgUserError" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" id="dlgUserCancel">Cancelar</button>
+      <button type="submit" class="btn-link" id="dlgUserSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
 <footer>Promptiful · Panel de administración</footer>
 
 <script>
   (function () {
+    const CSRF = { token: <?= json_encode($csrf, $jsonFlags) ?>, header: <?= json_encode($csrfHeader, $jsonFlags) ?> };
+    const API = {
+      save: <?= json_encode($saveUserUrl, $jsonFlags) ?>,
+      toggle: <?= json_encode($toggleUserUrl, $jsonFlags) ?>,
+    };
+
     const input = document.getElementById('userSearch');
     const rows = document.querySelectorAll('#usersTable tbody tr');
-    if (!input || !rows.length) return;
-    input.addEventListener('input', () => {
-      const q = input.value.trim().toLowerCase();
-      rows.forEach(tr => {
-        tr.hidden = q !== '' && !(tr.dataset.search || '').includes(q);
+    if (input && rows.length) {
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        rows.forEach(tr => {
+          tr.hidden = q !== '' && !(tr.dataset.search || '').includes(q);
+        });
       });
+    }
+
+    const dlg = document.getElementById('userDialog');
+    const form = document.getElementById('userForm');
+    const title = document.getElementById('dlgUserTitle');
+    const fId = document.getElementById('fUserId');
+    const fEmail = document.getElementById('fUserEmail');
+    const fRole = document.getElementById('fUserRole');
+    const fPass = document.getElementById('fUserPass');
+    const fPassLabel = document.getElementById('fUserPassLabel');
+    const err = document.getElementById('dlgUserError');
+
+    async function postJson(url, payload) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          [CSRF.header]: CSRF.token,
+        },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || 'No se pudo completar la operación.');
+      return json;
+    }
+
+    function openUserModal(data = null) {
+      err.hidden = true;
+      form.reset();
+      if (data) {
+        title.textContent = 'Editar usuario';
+        fId.value = data.id;
+        fEmail.value = data.email;
+        fRole.value = data.role;
+        fRole.disabled = data.isSelf;
+        fPass.required = false;
+        fPassLabel.textContent = 'Nueva contraseña (opcional, mín. 8 caracteres)';
+      } else {
+        title.textContent = 'Nuevo usuario';
+        fId.value = '';
+        fRole.value = 'user';
+        fRole.disabled = false;
+        fPass.required = true;
+        fPassLabel.textContent = 'Contraseña (mín. 8 caracteres)';
+      }
+      dlg.showModal();
+      fEmail.focus();
+    }
+
+    document.getElementById('btnNewUser').addEventListener('click', () => openUserModal(null));
+    document.getElementById('dlgUserClose').addEventListener('click', () => dlg.close());
+    document.getElementById('dlgUserCancel').addEventListener('click', () => dlg.close());
+
+    document.querySelectorAll('[data-act="edit"]').forEach(btn => {
+      btn.addEventListener('click', () => openUserModal({
+        id: btn.dataset.id,
+        email: btn.dataset.email || '',
+        role: btn.dataset.role || 'user',
+        isSelf: btn.dataset.self === '1',
+      }));
+    });
+
+    document.querySelectorAll('[data-act="toggle"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await postJson(API.toggle, { id: Number(btn.dataset.id) });
+          location.reload();
+        } catch (e) {
+          alert(e.message || 'No se pudo cambiar el estado del usuario.');
+        }
+      });
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      err.hidden = true;
+      const payload = {
+        id: fId.value ? Number(fId.value) : null,
+        email: fEmail.value.trim(),
+        role: fRole.value,
+        password: fPass.value,
+      };
+      try {
+        await postJson(API.save, payload);
+        location.reload();
+      } catch (e2) {
+        err.textContent = e2.message || 'No se pudo guardar el usuario.';
+        err.hidden = false;
+      }
     });
   })();
 </script>

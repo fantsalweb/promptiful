@@ -14,7 +14,7 @@ class UserModel extends Model
     protected $primaryKey     = 'id';
     protected $returnType     = 'array';
     protected $useTimestamps  = true;
-    protected $allowedFields  = ['email', 'password_hash', 'role'];
+    protected $allowedFields  = ['email', 'password_hash', 'role', 'is_active'];
 
     public function findByEmail(string $email): ?array
     {
@@ -23,15 +23,20 @@ class UserModel extends Model
         return is_array($row) ? $row : null;
     }
 
-    public function createUser(string $email, string $password): array
+    public function createUser(string $email, string $password, ?string $role = null, int $isActive = 1): array
     {
-        $isFirst = $this->countAllResults() === 0;
-        $role    = $isFirst ? self::ROLE_SUPERADMIN : self::ROLE_USER;
+        if ($role === null) {
+            $isFirst = $this->countAllResults() === 0;
+            $role    = $isFirst ? self::ROLE_SUPERADMIN : self::ROLE_USER;
+        } else {
+            $role = $role === self::ROLE_SUPERADMIN ? self::ROLE_SUPERADMIN : self::ROLE_USER;
+        }
 
         $id = $this->insert([
             'email'         => mb_strtolower(trim($email)),
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
             'role'          => $role,
+            'is_active'     => $isActive ? 1 : 0,
         ], true);
 
         return ['id' => (int) $id, 'role' => $role];
@@ -40,7 +45,7 @@ class UserModel extends Model
     /** @return list<array<string,mixed>> */
     public function listAll(): array
     {
-        return $this->select('id, email, role, created_at')
+        return $this->select('id, email, role, is_active, created_at')
             ->orderBy('id', 'ASC')
             ->findAll();
     }

@@ -15,6 +15,8 @@ class PromptCategoryModel extends Model
         'code',
         'name',
         'description',
+        'example_quote',
+        'example_excerpt',
         'methodology_origin',
         'methodology_version',
         'display_order',

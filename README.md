@@ -23,9 +23,9 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 - **Parser JSON tolerante:** Limpieza automática de bloques markdown (` ```json `), comentarios y caracteres de control para garantizar respuestas estables de la IA.
 - **Web Component nativo `<promptiful-tool>`:** Componente modular reutilizable que permite embeber el generador en cualquier página con props configurables (`show-logo`, `show-history`, `show-topbar`, `limit`).
 - **Landing actualizada y prueba interactiva:** La portada integra `<promptiful-tool>` con límite de 5 consultas locales, pestañas interactivas en «Anatomía de un prompt» para explorar las 7 categorías y modal de **Acceder / Crear cuenta**.
-- **Cuentas de usuario y panel privado `/admin`:** Registro e inicio de sesión nativos en CodeIgniter 4 (`users`) que redirigen al área privada `/admin`, con menú hamburguesa lateral derecho en tablet/móvil para `/admin`, `/admin/users` y `/admin/analytics`, manteniendo `/app` accesible de forma pública para visitantes anónimos.
+- **Cuentas de usuario y panel privado `/admin`:** Registro e inicio de sesión nativos en CodeIgniter 4 (`users`) que redirigen al área privada `/admin`, perfil de usuario (`/admin/profile`) para editar correo/contraseña o eliminar la cuenta, y gestión de usuarios para superadmin (`/admin/users`) con alta de cuentas (`user` / `superadmin`), edición y bloqueo/desbloqueo, además de menú hamburguesa lateral derecho en tablet/móvil.
 - **Transición y scroll inteligente:** Las preguntas se inhabilitan suavemente mientras se procesa la solicitud para evitar saltos de pantalla, y la vista se desplaza con animación fluida (*smooth scroll*) al resultado una vez generado.
-- **Historial anónimo sincronizado:** Guarda silenciosamente los prompts generados en la landing para que sigan disponibles si el usuario abre la herramienta completa en `/app`.
+- **Historial sincronizado:** Guarda los prompts generados en la landing para que sigan disponibles al iniciar sesión en el panel privado `/admin`.
 - **Prueba gratuita sin registro:** Consultas gratuitas por navegador (cookie), con un tope más holgado por IP para no castigar a redes compartidas. El contador caduca a los 30 días.
 - **Control de abuso y de coste:** límite de peticiones por visitante, tope global diario de gasto (opcional) y registro de los tokens de cada llamada.
 - **Vídeo de demostración en el hero:** la landing muestra el vídeo (o el GIF) que pongas en `public/media/`, sin tocar código. Hasta entonces, un hueco «Próximamente».
@@ -36,10 +36,10 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /` | Landing page con herramienta embebida y modal de acceso/registro |
-| `GET /app` | La herramienta pública para visitantes anónimos |
+| `GET /` | Landing page con herramienta embebida (5 pruebas) y modal de acceso/registro |
 | `GET /admin` | Área privada de la herramienta para usuarios registrados (protegida por `AuthFilter`) |
-| `GET /admin/users` | Listado de usuarios registrados (solo accesible para el rol `superadmin`) |
+| `GET /admin/profile` | Perfil del usuario autenticado: editar correo/contraseña y eliminar cuenta |
+| `GET /admin/users` | Gestión de usuarios: crear (`user` / `superadmin`), editar y bloquear/desbloquear (`superadmin`) |
 | `GET /admin/analytics` | Analítica de visitantes, tiempos de retorno y conversiones (`superadmin`) |
 | `GET /admin/methodology` | Panel CRUD de categorías, modalidades, parámetros, reglas e IAs (`superadmin`) |
 | `GET /logout` | Cierra la sesión del usuario y redirige a `/` |
@@ -105,7 +105,7 @@ php spark db:seed MethodologySeeder
 php spark serve
 ```
 
-Abre `http://localhost:8080/` (landing) y `http://localhost:8080/app` (herramienta). Para probar sin MySQL, en `.env` usa `database.default.DBDriver = SQLite3` y `database.default.database = promptiful.sqlite`.
+Abre `http://localhost:8080/` (landing y prueba pública; tras acceder o registrarte entrarás en `/admin`). Para probar sin MySQL, en `.env` usa `database.default.DBDriver = SQLite3` y `database.default.database = promptiful.sqlite`.
 
 ## Vídeo de demostración
 

@@ -499,7 +499,9 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         + fieldHtml('methodology_version', 'Versión', 'text', row?.methodology_version || '1.0')
         + fieldHtml('display_order', 'Orden (display_order)', 'number', row?.display_order ?? 1)
         + fieldHtml('is_active', 'Estado', 'select', row?.is_active ?? 1, activeOpts)
-        + fieldHtml('description', 'Descripción', 'textarea', row?.description || '', [], true);
+        + fieldHtml('description', 'Descripción', 'textarea', row?.description || '', [], true)
+        + fieldHtml('example_quote', 'Ejemplo landing: idea inicial', 'textarea', row?.example_quote || '', [], true)
+        + fieldHtml('example_excerpt', 'Ejemplo landing: extracto generado (usa **negrita**)', 'textarea', row?.example_excerpt || '', [], true);
     } else if (activeTab === 'modality') {
       html += fieldHtml('category_id', 'Categoría', 'select', row?.category_id || (el.filterCat.value || catOpts[0]?.[0]), catOpts)
         + fieldHtml('code', 'Código', 'text', row?.code || '')

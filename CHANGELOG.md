@@ -200,4 +200,19 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Reordenación por intercambio de vecinos (`app/Controllers/AdminMethodology.php` y `app/Views/admin/methodology.php`):** `AdminMethodology::reorder()` admite `direction` (`up` / `down`), intercambia el registro con su vecino inmediato dentro del mismo grupo (`category_id` / `modality_id`) y renumera `display_order` secuencialmente dentro de una transacción para resolver empates o huecos. Las flechas `▲` / `▼` se deshabilitan en los extremos de cada grupo.
 - **Pruebas unitarias (`tests/unit/AdminMethodologyReorderTest.php`):** validación del intercambio con empates/huecos y aislamiento por categoría/modalidad.
 
+## Hito 27 · Ejemplos dinámicos en la landing, retirada de `/app`, gestión de usuarios y perfil
+
+- **Ejemplos dinámicos por categoría activa en la landing:**
+  - Nueva migración `2026-12-09-100000_AddExampleFieldsToPromptCategories.php` (`example_quote` y `example_excerpt` en `prompt_categories`), actualizada en `PromptCategoryModel` y `PromptCategoriesSeeder`.
+  - Edición de ambos campos desde el modal de **Categorías** en `/admin/methodology` (`AdminMethodology::saveCategory()`).
+  - Parcial `app/Views/partials/landing_examples.php` conectado a `Home::landingAnatomy()`: solo muestra ejemplos de categorías activas con ambos campos rellenos, escapa HTML con soporte seguro de `**negrita**` y ajusta `.ex-wide` automáticamente si el total es impar.
+- **Retirada de la ruta pública `/app`:**
+  - Eliminada la ruta `GET /app`, `Home::tool()` y `app/Views/tool.php`.
+  - La portada mantiene el límite de 5 consultas en `#probar` y enlaza a registro/inicio de sesión en FAQ y mensajes de cuota (`tool_component.php` y `landing.php`).
+- **Gestión de usuarios (`superadmin`) y perfil de usuario (`/admin/profile`):**
+  - Nueva migración `2026-12-09-110000_AddIsActiveToUsersTable.php` (`is_active` en `users`), bloqueo de login (`403`) y expulsión de sesión en `AuthFilter` para cuentas bloqueadas.
+  - En `/admin/users` (`Admin::saveUser()` y `Admin::toggleUserBlock()`), el superadmin puede crear usuarios (`user` o `superadmin`), editarlos y bloquear/desbloquear cuentas (sin eliminar usuarios ni bloquearse/quitarse rol a sí mismo).
+  - Nueva vista `/admin/profile` (`Admin::profile()`, `saveProfile()`, `deleteAccount()`) accesible desde **Mi perfil** en `admin_topbar.php` y `tool_component.php` para que cualquier usuario autenticado edite correo/contraseña o elimine su cuenta verificando su contraseña actual.
+- **Pruebas unitarias:** añadidos `tests/unit/LandingExamplesTest.php` y `tests/unit/UserManagementAndProfileTest.php`.
+
 

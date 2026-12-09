@@ -547,60 +547,7 @@
   </section>
 
   <!-- EJEMPLOS -->
-  <section class="section alt" id="ejemplos">
-    <div class="container">
-      <div class="section-head c-green">
-        <span class="kicker">Ejemplos</span>
-        <h2>Del «hazme algo» al prompt que da resultados</h2>
-        <p>Ideas sencillas convertidas en prompts especializados para distintas categorías.</p>
-      </div>
-      <div class="grid grid-2">
-        <article class="card c-blue">
-          <div class="ex-head"><span class="tag">📝 Texto</span></div>
-          <p class="quote">«Créame un post para mi blog sobre viajes por América»</p>
-          <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt"><strong>Rol:</strong> Periodista de viajes con 10 años de experiencia en Latinoamérica. <strong>Contexto:</strong> Blog low cost para jóvenes que preparan su primer viaje. <strong>Tema:</strong> Las 5 mejores rutas de un mes por América del Sur. <strong>Instrucción:</strong> Escribe el post completo, listo para publicar.</p>
-        </article>
-        <article class="card c-red">
-          <div class="ex-head"><span class="tag">🎨 Imagen</span></div>
-          <p class="quote">«Quiero una imagen sobre el descuento que voy a dar en Black Friday»</p>
-          <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt"><strong>Sujeto:</strong> Escena minimalista de producto con etiqueta "BLACK FRIDAY -40%". <strong>Estilo:</strong> Fotografía publicitaria de estudio, fondo oscuro mate. <strong>Iluminación:</strong> Luz de contorno cálida dorada. <strong>Parámetros:</strong> 16:9, fotorrealista, sin marcas de agua.</p>
-        </article>
-        <article class="card c-yellow">
-          <div class="ex-head"><span class="tag">🎬 Vídeo</span></div>
-          <p class="quote">«Un vídeo corto de un dron sobrevolando montañas al amanecer»</p>
-          <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt"><strong>Escena:</strong> Picos nevados emergiendo entre nubes bajas al alba. <strong>Movimiento de cámara:</strong> Travelling aéreo fluido hacia adelante con ligero ascenso. <strong>Iluminación:</strong> Hora dorada cálida. <strong>Parámetros:</strong> 5 segundos, 24fps, calidad cinematográfica 4K.</p>
-        </article>
-        <article class="card c-green">
-          <div class="ex-head"><span class="tag">🎵 Audio / Música</span></div>
-          <p class="quote">«Una canción lo-fi relajante para estudiar con lluvia de fondo»</p>
-          <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt"><strong>Género:</strong> Lo-fi hip hop instrumental ambiental. <strong>Instrumentación:</strong> Piano eléctrico Rhodes cálido, batería suave con textura de vinilo y lluvia sutil. <strong>Tempo:</strong> 75 BPM relajado, progresión repetitiva sin voz.</p>
-        </article>
-        <article class="card c-blue">
-          <div class="ex-head"><span class="tag">📊 Datos / SQL</span></div>
-          <p class="quote">«Tengo un CSV con las ventas del año y quiero sacar los productos más rentables por mes»</p>
-          <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt"><strong>Contexto:</strong> Registro anual de ventas de tienda online. <strong>Columnas:</strong> fecha, producto, categoria, unidades, precio, coste. <strong>Objetivo:</strong> Calcular ingresos, margen neto y top 5 mensual. <strong>Salida:</strong> Consulta SQL y tabla resumen sin valores nulos.</p>
-        </article>
-        <article class="card c-red">
-          <div class="ex-head"><span class="tag">💻 Código</span></div>
-          <p class="quote">«Una función para validar un email»</p>
-          <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt"><strong>Stack:</strong> PHP 8.2 sin dependencias externas. <strong>Objetivo:</strong> Validar sintaxis RFC, longitud máxima y verificación opcional de registro MX. <strong>Casos borde y pruebas:</strong> Subdominios, caracteres Unicode e instrucciones de test unitario.</p>
-        </article>
-        <article class="card c-yellow ex-wide">
-          <div class="ex-head"><span class="tag">🚀 Proyecto / App</span></div>
-          <p class="quote">«Una app web de gestión de tareas para equipos pequeños»</p>
-          <p class="excerpt-label">Prompt generado (extracto)</p>
-          <p class="excerpt"><strong>Visión:</strong> Tablero Kanban ágil para equipos de 3-10 personas. <strong>Stack:</strong> React, Tailwind CSS y estado local persistente. <strong>Componentes clave:</strong> Barra lateral, tarjetas arrastrables, modal de detalle y filtros por prioridad.</p>
-        </article>
-      </div>
-      <p class="note">Ejemplos ilustrativos y abreviados: el prompt real incluye todos los apartados específicos de la categoría elegida y se adapta a tus respuestas.</p>
-    </div>
-  </section>
+  <?= view('partials/landing_examples', ['anatomy' => $anatomy]) ?>
 
   <!-- FAQ -->
   <section class="section" id="faq">
@@ -624,11 +571,11 @@
         </details>
         <details class="c-green">
           <summary>¿Cuántas pruebas gratuitas tengo?</summary>
-          <p>Puedes generar hasta <strong>5 prompts directamente desde esta portada</strong> sin registro. Si quieres seguir probando hasta completar tu cuota gratuita (15 consultas) o ver tu historial, puedes abrir la <a href="<?= esc($appUrl, 'attr') ?>">herramienta completa</a>.</p>
+          <p>Puedes generar hasta <strong>5 prompts directamente desde esta portada</strong> sin registro. Si quieres seguir generando y guardar tu historial, puedes <a href="#authModal" data-open-auth="register">crear una cuenta gratis</a> o <a href="#authModal" data-open-auth="login">iniciar sesión</a>.</p>
         </details>
         <details class="c-blue">
           <summary>¿Se guardan mis prompts?</summary>
-          <p>Sí: incluso los que generas desde aquí se guardan en el servidor asociados a tu navegador para que los encuentres al abrir la herramienta completa, donde podrás buscarlos, renombrarlos o marcarlos como favoritos.</p>
+          <p>Sí: los prompts que generas se guardan en el servidor y, al <a href="#authModal" data-open-auth="login">iniciar sesión</a>, puedes consultar tu historial completo, buscarlos, renombrarlos o marcarlos como favoritos desde el panel.</p>
         </details>
         <details class="c-red">
           <summary>¿Quién genera las preguntas y el prompt?</summary>
@@ -865,13 +812,14 @@
       switchBtn.textContent = isReg ? 'Iniciar sesión' : 'Crear una cuenta';
     }
 
-    document.querySelectorAll('[data-open-auth]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setMode(btn.dataset.openAuth === 'register' ? 'register' : 'login');
-        form.reset();
-        dlg.showModal();
-        emailInp.focus();
-      });
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-open-auth]');
+      if (!btn) return;
+      e.preventDefault();
+      setMode(btn.dataset.openAuth === 'register' ? 'register' : 'login');
+      form.reset();
+      dlg.showModal();
+      emailInp.focus();
     });
 
     closeBtn.addEventListener('click', () => dlg.close());

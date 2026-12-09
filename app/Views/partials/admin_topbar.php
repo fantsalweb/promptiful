@@ -12,8 +12,10 @@
  * @var string $badgeTitle
  */
 $recentRegCount = (int) ($recentRegCount ?? 0);
+$userRole       = (string) ($userRole ?? 'superadmin');
 $usersUrl       = $usersUrl ?? site_url('admin/users');
 $methodologyUrl = $methodologyUrl ?? site_url('admin/methodology');
+$profileUrl     = $profileUrl ?? site_url('admin/profile');
 $activePage     = $activePage ?? '';
 $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
 ?>
@@ -77,20 +79,23 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
   <a class="brand-mini" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
   <div class="top-actions">
     <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-ghost">Abrir generador</a>
-    <a href="<?= esc($usersUrl, 'attr') ?>" class="<?= $activePage === 'users' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'users' ? ' aria-current="page"' : '' ?>>Usuarios</a>
-    <a href="<?= esc($analyticsUrl, 'attr') ?>" class="<?= $activePage === 'analytics' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'analytics' ? ' aria-current="page"' : '' ?>>
-      Analítica
-      <?php if ($recentRegCount > 0): ?>
-        <span class="nav-badge" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
-      <?php endif; ?>
-    </a>
-    <a href="<?= esc($methodologyUrl, 'attr') ?>" class="<?= $activePage === 'methodology' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'methodology' ? ' aria-current="page"' : '' ?>>Metodología</a>
+    <?php if ($userRole === 'superadmin'): ?>
+      <a href="<?= esc($usersUrl, 'attr') ?>" class="<?= $activePage === 'users' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'users' ? ' aria-current="page"' : '' ?>>Usuarios</a>
+      <a href="<?= esc($analyticsUrl, 'attr') ?>" class="<?= $activePage === 'analytics' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'analytics' ? ' aria-current="page"' : '' ?>>
+        Analítica
+        <?php if ($recentRegCount > 0): ?>
+          <span class="nav-badge" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
+        <?php endif; ?>
+      </a>
+      <a href="<?= esc($methodologyUrl, 'attr') ?>" class="<?= $activePage === 'methodology' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'methodology' ? ' aria-current="page"' : '' ?>>Metodología</a>
+    <?php endif; ?>
+    <a href="<?= esc($profileUrl, 'attr') ?>" class="<?= $activePage === 'profile' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'profile' ? ' aria-current="page"' : '' ?>>Mi perfil</a>
     <span class="user-email"><?= esc($userEmail) ?></span>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
   </div>
   <button type="button" class="admin-nav-toggle" id="adminNavToggle" aria-expanded="false" aria-controls="adminDrawer" aria-label="Abrir menú">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    <?php if ($recentRegCount > 0): ?>
+    <?php if ($userRole === 'superadmin' && $recentRegCount > 0): ?>
       <span class="admin-nav-dot" aria-hidden="true"><?= $recentRegCount ?></span>
     <?php endif; ?>
   </button>
@@ -105,14 +110,17 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
   <div class="admin-drawer-user"><?= esc($userEmail) ?></div>
   <div class="admin-drawer-links">
     <a href="<?= esc($adminUrl, 'attr') ?>">Abrir generador</a>
-    <a href="<?= esc($usersUrl, 'attr') ?>"<?= $activePage === 'users' ? ' class="primary" aria-current="page"' : '' ?>>Usuarios</a>
-    <a href="<?= esc($analyticsUrl, 'attr') ?>"<?= $activePage === 'analytics' ? ' class="primary" aria-current="page"' : '' ?>>
-      <span>Analítica</span>
-      <?php if ($recentRegCount > 0): ?>
-        <span class="admin-drawer-badge" style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
-      <?php endif; ?>
-    </a>
-    <a href="<?= esc($methodologyUrl, 'attr') ?>"<?= $activePage === 'methodology' ? ' class="primary" aria-current="page"' : '' ?>>Metodología</a>
+    <?php if ($userRole === 'superadmin'): ?>
+      <a href="<?= esc($usersUrl, 'attr') ?>"<?= $activePage === 'users' ? ' class="primary" aria-current="page"' : '' ?>>Usuarios</a>
+      <a href="<?= esc($analyticsUrl, 'attr') ?>"<?= $activePage === 'analytics' ? ' class="primary" aria-current="page"' : '' ?>>
+        <span>Analítica</span>
+        <?php if ($recentRegCount > 0): ?>
+          <span class="admin-drawer-badge" style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
+        <?php endif; ?>
+      </a>
+      <a href="<?= esc($methodologyUrl, 'attr') ?>"<?= $activePage === 'methodology' ? ' class="primary" aria-current="page"' : '' ?>>Metodología</a>
+    <?php endif; ?>
+    <a href="<?= esc($profileUrl, 'attr') ?>"<?= $activePage === 'profile' ? ' class="primary" aria-current="page"' : '' ?>>Mi perfil</a>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
   </div>
 </nav>

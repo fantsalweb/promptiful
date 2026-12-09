@@ -18,6 +18,7 @@ $userRole    = $userRole ?? ($pf['userRole'] ?? 'user');
 $usersUrl       = $pf['usersUrl'] ?? site_url('admin/users');
 $analyticsUrl   = $pf['analyticsUrl'] ?? site_url('admin/analytics');
 $methodologyUrl = $pf['methodologyUrl'] ?? site_url('admin/methodology');
+$profileUrl     = $pf['profileUrl'] ?? site_url('admin/profile');
 $recentReg      = (int) ($pf['recentRegCount'] ?? 0);
 $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
 ?>
@@ -556,6 +557,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
           </a>
           <a href="<?= esc($methodologyUrl, 'attr') ?>" class="btn-ghost">Metodología</a>
         <?php endif; ?>
+        <a href="<?= esc($profileUrl, 'attr') ?>" class="btn-ghost">Mi perfil</a>
         <span class="user-email"><?= esc($userEmail) ?></span>
         <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
       <?php endif; ?>
@@ -591,6 +593,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
         </a>
         <a href="<?= esc($methodologyUrl, 'attr') ?>">Metodología</a>
       <?php endif; ?>
+      <a href="<?= esc($profileUrl, 'attr') ?>">Mi perfil</a>
       <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
     </div>
   </nav>
@@ -773,7 +776,7 @@ if (!customElements.get('promptiful-tool')) {
         const isBlocked = globalBlocked || viewBlocked;
 
         if (viewBlocked && !globalBlocked && q.remaining > 0) {
-          el.quotaLine.innerHTML = `Has usado las ${viewLimit} consultas de prueba en esta página. Para seguir usando tus consultas gratuitas (${q.remaining} restantes), <a href="${appUrl}">abre la herramienta completa</a>.`;
+          el.quotaLine.innerHTML = `Has usado las ${viewLimit} consultas de prueba en esta página. Para seguir generando y guardar tu historial, <a href="#authModal" data-open-auth="register">regístrate gratis</a> o <a href="#authModal" data-open-auth="login">inicia sesión</a>.`;
           el.quotaLine.classList.add('low');
           el.improve.disabled = true;
           el.basic.disabled = true;

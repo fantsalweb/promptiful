@@ -7,6 +7,7 @@ use App\Libraries\Visitor;
 use App\Models\DailyAnalyticsModel;
 use App\Models\UserModel;
 use App\Models\VisitorAnalyticsModel;
+use CodeIgniter\HTTP\ResponseInterface;
 use Config\Promptiful;
 
 class Admin extends BaseController
@@ -56,12 +57,244 @@ class Admin extends BaseController
 
         return view('admin/users', [
             'users'          => $users,
+            'currentUserId'  => (int) (session()->get('user_id') ?? 0),
             'userEmail'      => $userEmail,
             'adminUrl'       => site_url('admin'),
+            'usersUrl'       => site_url('admin/users'),
             'analyticsUrl'   => site_url('admin/analytics'),
+            'methodologyUrl' => site_url('admin/methodology'),
+            'profileUrl'     => site_url('admin/profile'),
             'recentRegCount' => $recentReg,
             'logoutUrl'      => site_url('logout'),
+            'csrf'           => csrf_hash(),
+            'csrfHeader'     => csrf_header(),
+            'saveUserUrl'    => site_url('admin/users/save'),
+            'toggleUserUrl'  => site_url('admin/users/toggle'),
         ]);
+    }
+
+    /** Crear o editar un usuario (solo superadmin). */
+    public function saveUser(): ResponseInterface
+    {
+        $payload = $this->request->getJSON(true);
+        if (! is_array($payload)) {
+            return $this->jsonError('Petición JSON no válida.', 400);
+        }
+
+        $id       = isset($payload['id']) && (int) $payload['id'] > 0 ? (int) $payload['id'] : null;
+        $email    = mb_strtolower(trim((string) ($payload['email'] ?? '')));
+        $role     = (string) ($payload['role'] ?? UserModel::ROLE_USER);
+        $password = (string) ($payload['password'] ?? '');
+
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 191) {
+            return $this->jsonError('Introduce un correo electrónico válido.');
+        }
+        if (! in_array($role, [UserModel::ROLE_USER, UserModel::ROLE_SUPERADMIN], true)) {
+            return $this->jsonError('Rol no válido.');
+        }
+
+        $model = new UserModel();
+        $dup   = $model->findByEmail($email);
+        if ($dup !== null && (int) $dup['id'] !== (int) $id) {
+            return $this->jsonError('Ya existe una cuenta registrada con ese correo electrónico.', 409);
+        }
+
+        if ($id === null) {
+            if (mb_strlen($password) < 8) {
+                return $this->jsonError('La contraseña debe tener al menos 8 caracteres.');
+            }
+            $created = $model->createUser($email, $password, $role, 1);
+
+            return $this->response->setStatusCode(201)->setJSON([
+                'ok' => true,
+                'id' => $created['id'],
+            ]);
+        }
+
+        $existing = $model->find($id);
+        if (! is_array($existing)) {
+            return $this->jsonError('Usuario no encontrado.', 404);
+        }
+
+        $currentUserId = (int) (session()->get('user_id') ?? 0);
+        if ($id === $currentUserId && $role !== UserModel::ROLE_SUPERADMIN) {
+            return $this->jsonError('No puedes quitarte a ti mismo el rol de superadmin.');
+        }
+
+        $data = [
+            'email' => $email,
+            'role'  => $role,
+        ];
+        if ($password !== '') {
+            if (mb_strlen($password) < 8) {
+                return $this->jsonError('La nueva contraseña debe tener al menos 8 caracteres.');
+            }
+            $data['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+        }
+
+        $model->update($id, $data);
+        if ($id === $currentUserId) {
+            session()->set('user_email', $email);
+        }
+
+        return $this->response->setJSON(['ok' => true, 'id' => $id]);
+    }
+
+    /** Bloquea o desbloquea un usuario registrado (solo superadmin; nunca a sí mismo). */
+    public function toggleUserBlock(): ResponseInterface
+    {
+        $payload = $this->request->getJSON(true);
+        if (! is_array($payload)) {
+            return $this->jsonError('Petición JSON no válida.', 400);
+        }
+
+        $id            = (int) ($payload['id'] ?? 0);
+        $currentUserId = (int) (session()->get('user_id') ?? 0);
+        if ($id <= 0) {
+            return $this->jsonError('Usuario no válido.');
+        }
+        if ($id === $currentUserId) {
+            return $this->jsonError('No puedes bloquear tu propia cuenta.');
+        }
+
+        $model = new UserModel();
+        $user  = $model->find($id);
+        if (! is_array($user)) {
+            return $this->jsonError('Usuario no encontrado.', 404);
+        }
+
+        $newState = ((int) ($user['is_active'] ?? 1)) === 1 ? 0 : 1;
+        $model->update($id, ['is_active' => $newState]);
+
+        return $this->response->setJSON(['ok' => true, 'is_active' => $newState]);
+    }
+
+    /** Página de perfil del usuario autenticado (editar email/contraseña o eliminar cuenta). */
+    public function profile(): string
+    {
+        $userId = (int) (session()->get('user_id') ?? 0);
+        $user   = (new UserModel())->find($userId);
+        if (! is_array($user)) {
+            return view('errors/html/error_404', ['message' => 'Usuario no encontrado.']);
+        }
+
+        $userRole  = (string) ($user['role'] ?? UserModel::ROLE_USER);
+        $recentReg = $userRole === UserModel::ROLE_SUPERADMIN
+            ? (new VisitorAnalyticsModel())->countRecentConversions()
+            : 0;
+
+        return view('admin/profile', [
+            'user'           => $user,
+            'userEmail'      => (string) $user['email'],
+            'userRole'       => $userRole,
+            'adminUrl'       => site_url('admin'),
+            'usersUrl'       => site_url('admin/users'),
+            'analyticsUrl'   => site_url('admin/analytics'),
+            'methodologyUrl' => site_url('admin/methodology'),
+            'profileUrl'     => site_url('admin/profile'),
+            'recentRegCount' => $recentReg,
+            'logoutUrl'      => site_url('logout'),
+            'csrf'           => csrf_hash(),
+            'csrfHeader'     => csrf_header(),
+            'saveUrl'        => site_url('admin/profile/save'),
+            'deleteUrl'      => site_url('admin/profile/delete'),
+        ]);
+    }
+
+    /** Actualiza el email y/o contraseña del usuario autenticado. */
+    public function saveProfile(): ResponseInterface
+    {
+        $payload = $this->request->getJSON(true);
+        if (! is_array($payload)) {
+            return $this->jsonError('Petición JSON no válida.', 400);
+        }
+
+        $userId = (int) (session()->get('user_id') ?? 0);
+        $model  = new UserModel();
+        $user   = $model->find($userId);
+        if (! is_array($user)) {
+            return $this->jsonError('Usuario no encontrado.', 404);
+        }
+
+        $currentPassword = (string) ($payload['current_password'] ?? '');
+        if ($currentPassword === '' || ! password_verify($currentPassword, (string) $user['password_hash'])) {
+            return $this->jsonError('La contraseña actual no es correcta.', 401);
+        }
+
+        $email       = mb_strtolower(trim((string) ($payload['email'] ?? '')));
+        $newPassword = (string) ($payload['new_password'] ?? '');
+        $confirm     = (string) ($payload['new_password_confirm'] ?? '');
+
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 191) {
+            return $this->jsonError('Introduce un correo electrónico válido.');
+        }
+
+        $dup = $model->findByEmail($email);
+        if ($dup !== null && (int) $dup['id'] !== $userId) {
+            return $this->jsonError('Ese correo electrónico ya está en uso.', 409);
+        }
+
+        $data = ['email' => $email];
+        if ($newPassword !== '') {
+            if (mb_strlen($newPassword) < 8) {
+                return $this->jsonError('La nueva contraseña debe tener al menos 8 caracteres.');
+            }
+            if ($newPassword !== $confirm) {
+                return $this->jsonError('Las contraseñas nuevas no coinciden.');
+            }
+            $data['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
+        }
+
+        $model->update($userId, $data);
+        session()->set('user_email', $email);
+
+        return $this->response->setJSON(['ok' => true, 'email' => $email]);
+    }
+
+    /** Elimina la cuenta del usuario autenticado tras verificar su contraseña actual. */
+    public function deleteAccount(): ResponseInterface
+    {
+        $payload = $this->request->getJSON(true);
+        if (! is_array($payload)) {
+            return $this->jsonError('Petición JSON no válida.', 400);
+        }
+
+        $userId = (int) (session()->get('user_id') ?? 0);
+        $model  = new UserModel();
+        $user   = $model->find($userId);
+        if (! is_array($user)) {
+            return $this->jsonError('Usuario no encontrado.', 404);
+        }
+
+        $currentPassword = (string) ($payload['current_password'] ?? '');
+        if ($currentPassword === '' || ! password_verify($currentPassword, (string) $user['password_hash'])) {
+            return $this->jsonError('La contraseña actual no es correcta.', 401);
+        }
+
+        if (($user['role'] ?? UserModel::ROLE_USER) === UserModel::ROLE_SUPERADMIN) {
+            $superCount = $model->where('role', UserModel::ROLE_SUPERADMIN)->countAllResults();
+            if ($superCount <= 1) {
+                return $this->jsonError('No puedes eliminar el único superadmin del sistema.');
+            }
+        }
+
+        $db = $model->db;
+        if ($db->tableExists('visitor_profiles')) {
+            $db->table('visitor_profiles')->where('converted_user_id', $userId)->update(['converted_user_id' => null]);
+        }
+
+        $model->delete($userId);
+
+        $session = session();
+        $session->remove(['user_id', 'user_email', 'user_role']);
+        $session->regenerate(true);
+
+        return $this->response->setJSON(['ok' => true, 'redirect' => site_url('/')]);
+    }
+
+    private function jsonError(string $message, int $status = 422): ResponseInterface
+    {
+        return $this->response->setStatusCode($status)->setJSON(['ok' => false, 'error' => $message]);
     }
 
     /** Analítica de visitantes públicos, retorno y conversiones (solo superadmin). */

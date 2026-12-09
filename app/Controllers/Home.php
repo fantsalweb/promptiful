@@ -21,7 +21,7 @@ class Home extends BaseController
         $userRole  = (string) (session()->get('user_role') ?? 'user');
 
         return view('landing', [
-            'appUrl'    => site_url('app'),
+            'appUrl'    => site_url('/'),
             'adminUrl'  => $userRole === 'superadmin' ? site_url('admin/users') : site_url('admin'),
             'userEmail' => $userEmail,
             'quota'     => $quota,
@@ -38,7 +38,7 @@ class Home extends BaseController
                 'csrfHeader'     => csrf_header(),
                 'quota'          => $quota,
                 'historyMax'     => $cfg->anonHistoryMax,
-                'appUrl'         => site_url('app'),
+                'appUrl'         => site_url('/'),
             ],
         ]);
     }
@@ -99,13 +99,15 @@ class Home extends BaseController
             }
 
             $out[] = [
-                'code'        => $code,
-                'name'        => (string) $cat['name'],
-                'icon'        => $icons[$code] ?? '📌',
-                'description' => (string) $cat['description'],
-                'tools'       => $modList === [] ? $mapTools($service->getRecommendedAiTools($code, null, true)) : '',
-                'items'       => $modList === [] ? $mapParams($service->getParameters($code, null, null, null, true)) : [],
-                'modalities'  => $modList,
+                'code'            => $code,
+                'name'            => (string) $cat['name'],
+                'icon'            => $icons[$code] ?? '📌',
+                'description'     => (string) $cat['description'],
+                'example_quote'   => trim((string) ($cat['example_quote'] ?? '')),
+                'example_excerpt' => trim((string) ($cat['example_excerpt'] ?? '')),
+                'tools'           => $modList === [] ? $mapTools($service->getRecommendedAiTools($code, null, true)) : '',
+                'items'           => $modList === [] ? $mapParams($service->getParameters($code, null, null, null, true)) : [],
+                'modalities'      => $modList,
             ];
         }
 
@@ -130,30 +132,6 @@ class Home extends BaseController
             'webm'   => $webm,
             'poster' => $has('poster.jpg'),
         ];
-    }
-
-    /** La herramienta. Recibe las rutas de la API, el token CSRF y el estado de la prueba gratuita. */
-    public function tool(): string
-    {
-        helper('form');
-        $cfg     = config(Promptiful::class);
-        $visitor = new Visitor($this->request, $this->response, $cfg);
-        $quota   = (new TrialQuota($cfg))->status($visitor->id(), $visitor->ipHash());
-
-        return view('tool', [
-            'appUrl' => site_url('app'),
-            'pf'     => [
-                'api'            => site_url('api/generate'),
-                'history'        => site_url('api/history'),
-                'analyticsTrack' => site_url('api/analytics/track'),
-                'consentUrl'     => site_url('api/consent'),
-                'csrf'           => csrf_hash(),
-                'csrfHeader'     => csrf_header(),
-                'quota'          => $quota,
-                'historyMax'     => $cfg->anonHistoryMax,
-                'appUrl'         => site_url('app'),
-            ],
-        ]);
     }
 
     public function cookiesPolicy(): string

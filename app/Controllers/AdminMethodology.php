@@ -270,13 +270,15 @@ class AdminMethodology extends BaseController
 
     private function saveCategory(?int $id, array $p): ResponseInterface
     {
-        $code        = $this->cleanCode((string) ($p['code'] ?? ''));
-        $name        = trim((string) ($p['name'] ?? ''));
-        $description = trim((string) ($p['description'] ?? ''));
-        $origin      = trim((string) ($p['methodology_origin'] ?? 'promptiful'));
-        $version     = trim((string) ($p['methodology_version'] ?? '1.0'));
-        $order       = max(0, (int) ($p['display_order'] ?? 0));
-        $isActive    = isset($p['is_active']) ? ((int) $p['is_active'] ? 1 : 0) : 1;
+        $code           = $this->cleanCode((string) ($p['code'] ?? ''));
+        $name           = trim((string) ($p['name'] ?? ''));
+        $description    = trim((string) ($p['description'] ?? ''));
+        $exampleQuote   = trim((string) ($p['example_quote'] ?? ''));
+        $exampleExcerpt = trim((string) ($p['example_excerpt'] ?? ''));
+        $origin         = trim((string) ($p['methodology_origin'] ?? 'promptiful'));
+        $version        = trim((string) ($p['methodology_version'] ?? '1.0'));
+        $order          = max(0, (int) ($p['display_order'] ?? 0));
+        $isActive       = isset($p['is_active']) ? ((int) $p['is_active'] ? 1 : 0) : 1;
 
         if ($code === '' || $name === '') {
             return $this->jsonError('El código y el nombre son obligatorios.');
@@ -295,6 +297,8 @@ class AdminMethodology extends BaseController
             'code'                => $code,
             'name'                => $name,
             'description'         => $description,
+            'example_quote'       => $exampleQuote !== '' ? $exampleQuote : null,
+            'example_excerpt'     => $exampleExcerpt !== '' ? $exampleExcerpt : null,
             'methodology_origin'  => $origin,
             'methodology_version' => $version !== '' ? $version : '1.0',
             'display_order'       => $order,

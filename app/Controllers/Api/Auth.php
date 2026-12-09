@@ -34,6 +34,9 @@ class Auth extends BaseController
         if ($user === null || ! password_verify($password, $user['password_hash'])) {
             return $this->fail('El correo electrónico o la contraseña no son correctos.', 401);
         }
+        if ((int) ($user['is_active'] ?? 1) !== 1) {
+            return $this->fail('Tu cuenta está bloqueada. Contacta con un administrador.', 403);
+        }
 
         $role = (string) ($user['role'] ?? UserModel::ROLE_USER);
         $this->startUserSession((int) $user['id'], $user['email'], $role);
