@@ -194,4 +194,10 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Integración en el generador (`PromptRules.php`, `Api/Generate.php`, `DailyAnalyticsModel.php`, `tool_component.php`):** el prompt de sistema enviado a DeepSeek, la normalización, el selector de modalidad (`#modalityPickerWrap`), el ensamblado del prompt final, las ayudas `(i)` y el recomendador de IAs consumen la configuración de la BBDD, manteniendo compatibilidad con historiales y analítica (`cat_texto`..`cat_proyecto`).
 - **Documentación y pruebas:** añadidos `docs/promptiful-metodologia-backend.md`, `docs/correspondencia-parametros.md`, `tests/bootstrap.php` y `tests/unit/MethodologyTest.php` (10 pruebas).
 
+## Hito 26 · Persistencia de pestaña/filtros y reordenación en `/admin/methodology`
+
+- **Persistencia de estado en la URL (`app/Views/admin/methodology.php`):** al cambiar de pestaña o aplicar filtros (`cat`, `mod`, `priority`, `q`), el estado se sincroniza en los parámetros de consulta mediante `history.replaceState`, manteniéndose tras recargar la página al guardar, activar/desactivar, reordenar o eliminar registros.
+- **Reordenación por intercambio de vecinos (`app/Controllers/AdminMethodology.php` y `app/Views/admin/methodology.php`):** `AdminMethodology::reorder()` admite `direction` (`up` / `down`), intercambia el registro con su vecino inmediato dentro del mismo grupo (`category_id` / `modality_id`) y renumera `display_order` secuencialmente dentro de una transacción para resolver empates o huecos. Las flechas `▲` / `▼` se deshabilitan en los extremos de cada grupo.
+- **Pruebas unitarias (`tests/unit/AdminMethodologyReorderTest.php`):** validación del intercambio con empates/huecos y aislamiento por categoría/modalidad.
+
 

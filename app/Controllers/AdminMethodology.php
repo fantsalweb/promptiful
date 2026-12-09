@@ -27,12 +27,12 @@ class AdminMethodology extends BaseController
         $aiModel   = new AiToolModel();
         $relModel  = new PromptCategoryAiToolModel();
 
-        $categories = $catModel->orderBy('display_order', 'ASC')->findAll();
-        $modalities = $modModel->orderBy('display_order', 'ASC')->findAll();
-        $parameters = $paramModel->orderBy('category_id', 'ASC')->orderBy('modality_id', 'ASC')->orderBy('display_order', 'ASC')->findAll();
-        $rules      = $ruleModel->orderBy('category_id', 'ASC')->orderBy('modality_id', 'ASC')->orderBy('display_order', 'ASC')->findAll();
-        $aiTools    = $aiModel->orderBy('name', 'ASC')->findAll();
-        $relations  = $relModel->orderBy('category_id', 'ASC')->orderBy('modality_id', 'ASC')->orderBy('display_order', 'ASC')->findAll();
+        $categories = $catModel->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->findAll();
+        $modalities = $modModel->orderBy('category_id', 'ASC')->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->findAll();
+        $parameters = $paramModel->orderBy('category_id', 'ASC')->orderBy('modality_id', 'ASC')->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->findAll();
+        $rules      = $ruleModel->orderBy('category_id', 'ASC')->orderBy('modality_id', 'ASC')->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->findAll();
+        $aiTools    = $aiModel->orderBy('name', 'ASC')->orderBy('id', 'ASC')->findAll();
+        $relations  = $relModel->orderBy('category_id', 'ASC')->orderBy('modality_id', 'ASC')->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->findAll();
 
         $recentReg = (new VisitorAnalyticsModel())->countRecentConversions();
         $userEmail = (string) (session()->get('user_email') ?? '');
@@ -117,22 +117,109 @@ class AdminMethodology extends BaseController
             return $this->jsonError('Cuerpo JSON inválido.');
         }
 
-        $entity   = (string) ($payload['entity'] ?? '');
-        $id       = (int) ($payload['id'] ?? 0);
-        $newOrder = max(0, (int) ($payload['display_order'] ?? 0));
+        $entity    = (string) ($payload['entity'] ?? '');
+        $id        = (int) ($payload['id'] ?? 0);
+        $direction = (string) ($payload['direction'] ?? '');
 
         if (! in_array($entity, ['category', 'modality', 'parameter', 'rule', 'recommendation'], true)) {
             return $this->jsonError('Esta entidad no admite ordenación por display_order.');
         }
 
         $model = $this->resolveModel($entity);
-        if (! $model || $id <= 0 || ! $model->find($id)) {
+        if (! $model || $id <= 0) {
             return $this->jsonError('Registro no encontrado.', 404);
         }
 
+        $target = $model->find($id);
+        if (! is_array($target)) {
+            return $this->jsonError('Registro no encontrado.', 404);
+        }
+
+        if ($direction !== '') {
+            if (! in_array($direction, ['up', 'down'], true)) {
+                return $this->jsonError('Dirección de ordenación no válida.');
+            }
+
+            return $this->swapSiblingOrder($entity, $target, $direction);
+        }
+
+        $newOrder = max(0, (int) ($payload['display_order'] ?? 0));
         $model->update($id, ['display_order' => $newOrder]);
 
         return $this->response->setJSON(['ok' => true, 'display_order' => $newOrder]);
+    }
+
+    /**
+     * Intercambia la posición de un registro con su vecino inmediato dentro del mismo grupo
+     * (categoría / modalidad) y normaliza los display_order para evitar empates o huecos.
+     *
+     * @param array<string,mixed> $target
+     */
+    private function swapSiblingOrder(string $entity, array $target, string $direction): ResponseInterface
+    {
+        $siblingModel = $this->resolveModel($entity);
+        if (! $siblingModel) {
+            return $this->jsonError('Entidad no válida.');
+        }
+
+        if ($entity === 'modality') {
+            $siblingModel->where('category_id', (int) $target['category_id']);
+        } elseif (in_array($entity, ['parameter', 'rule', 'recommendation'], true)) {
+            $siblingModel->where('category_id', (int) $target['category_id']);
+            if (isset($target['modality_id']) && $target['modality_id'] !== null && $target['modality_id'] !== '') {
+                $siblingModel->where('modality_id', (int) $target['modality_id']);
+            } else {
+                $siblingModel->where('modality_id IS NULL', null, false);
+            }
+        }
+
+        $siblings = $siblingModel->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->findAll();
+        $targetId = (int) $target['id'];
+
+        $index = null;
+        foreach ($siblings as $i => $row) {
+            if ((int) $row['id'] === $targetId) {
+                $index = $i;
+                break;
+            }
+        }
+
+        if ($index === null) {
+            return $this->jsonError('Registro no encontrado.', 404);
+        }
+
+        $swapIndex = $direction === 'up' ? $index - 1 : $index + 1;
+        if ($swapIndex < 0 || $swapIndex >= count($siblings)) {
+            return $this->response->setJSON([
+                'ok'            => true,
+                'changed'       => false,
+                'display_order' => (int) ($target['display_order'] ?? 0),
+            ]);
+        }
+
+        [$siblings[$index], $siblings[$swapIndex]] = [$siblings[$swapIndex], $siblings[$index]];
+
+        $updateModel = $this->resolveModel($entity);
+        $db          = $updateModel->db;
+        $db->transStart();
+        $newTargetOrder = (int) ($target['display_order'] ?? 0);
+        foreach ($siblings as $pos => $row) {
+            $desiredOrder = $pos + 1;
+            $rowId        = (int) $row['id'];
+            if ((int) ($row['display_order'] ?? 0) !== $desiredOrder) {
+                $this->resolveModel($entity)->update($rowId, ['display_order' => $desiredOrder]);
+            }
+            if ($rowId === $targetId) {
+                $newTargetOrder = $desiredOrder;
+            }
+        }
+        $db->transComplete();
+
+        return $this->response->setJSON([
+            'ok'            => true,
+            'changed'       => true,
+            'display_order' => $newTargetOrder,
+        ]);
     }
 
     public function delete(): ResponseInterface

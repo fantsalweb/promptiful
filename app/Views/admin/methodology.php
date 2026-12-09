@@ -110,6 +110,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
   }
   .mini-btn:hover { border-color: var(--blue); color: var(--blue); }
   .mini-btn.danger:hover { border-color: var(--red); color: var(--red); }
+  .mini-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .mini-btn:disabled:hover { border-color: var(--line); color: var(--text); }
 
   .desc-cell { max-width: 360px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
   .code-tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--text); }
@@ -250,6 +252,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     del: <?= json_encode(site_url('admin/methodology/delete'), $jsonFlags) ?>,
   };
 
+  const VALID_TABS = ['category', 'modality', 'parameter', 'rule', 'ai_tool', 'recommendation'];
   let activeTab = 'category';
   const catMap = Object.fromEntries(DATA.categories.map(c => [Number(c.id), c]));
   const modMap = Object.fromEntries(DATA.modalities.map(m => [Number(m.id), m]));
@@ -278,20 +281,51 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
+  const listMap = {
+    category: DATA.categories,
+    modality: DATA.modalities,
+    parameter: DATA.parameters,
+    rule: DATA.rules,
+    ai_tool: DATA.aiTools,
+    recommendation: DATA.relations,
+  };
+
+  function syncUrlState() {
+    const params = new URLSearchParams();
+    if (activeTab !== 'category') params.set('tab', activeTab);
+    if (el.filterCat.value) params.set('cat', el.filterCat.value);
+    if (el.filterMod.value) params.set('mod', el.filterMod.value);
+    if (el.filterPriority.value) params.set('priority', el.filterPriority.value);
+    if (el.filterSearch.value.trim()) params.set('q', el.filterSearch.value.trim());
+    const qs = params.toString();
+    const nextUrl = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+    window.history.replaceState(null, '', nextUrl);
+  }
+
+  function restoreUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab && VALID_TABS.includes(tab)) {
+      activeTab = tab;
+    }
+    el.tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+    if (params.has('cat')) el.filterCat.value = params.get('cat') || '';
+    if (params.has('mod')) el.filterMod.value = params.get('mod') || '';
+    if (params.has('priority')) el.filterPriority.value = params.get('priority') || '';
+    if (params.has('q')) el.filterSearch.value = params.get('q') || '';
+  }
+
+  function groupKey(r) {
+    if (activeTab === 'category') return 'all';
+    if (activeTab === 'modality') return String(r.category_id ?? '');
+    return `${r.category_id ?? ''}:${r.modality_id ?? ''}`;
+  }
+
   function getRows() {
     const q = el.filterSearch.value.trim().toLowerCase();
     const fc = Number(el.filterCat.value || 0);
     const fm = Number(el.filterMod.value || 0);
     const fp = el.filterPriority.value;
-
-    const listMap = {
-      category: DATA.categories,
-      modality: DATA.modalities,
-      parameter: DATA.parameters,
-      rule: DATA.rules,
-      ai_tool: DATA.aiTools,
-      recommendation: DATA.relations,
-    };
 
     return (listMap[activeTab] || []).filter(r => {
       if (fc && Number(r.category_id) !== fc && activeTab !== 'category' && activeTab !== 'ai_tool') return false;
@@ -344,16 +378,29 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     el.body.replaceChildren();
     el.empty.hidden = rows.length > 0;
 
+    const canReorder = activeTab !== 'ai_tool';
+    const groupIds = {};
+    if (canReorder) {
+      (listMap[activeTab] || []).forEach(item => {
+        const key = groupKey(item);
+        if (!groupIds[key]) groupIds[key] = [];
+        groupIds[key].push(Number(item.id));
+      });
+    }
+
     rows.forEach(r => {
       const tr = document.createElement('tr');
       if (Number(r.is_active) !== 1) tr.className = 'inactive';
 
-      const canReorder = activeTab !== 'ai_tool';
+      const grp = canReorder ? (groupIds[groupKey(r)] || []) : [];
+      const rowId = Number(r.id);
+      const isFirst = grp.length > 0 && grp[0] === rowId;
+      const isLast = grp.length > 0 && grp[grp.length - 1] === rowId;
       const actions = `
         <div class="row-actions">
           <button type="button" class="mini-btn" data-act="edit">Editar</button>
           <button type="button" class="mini-btn" data-act="toggle">${Number(r.is_active) === 1 ? 'Desactivar' : 'Activar'}</button>
-          ${canReorder ? '<button type="button" class="mini-btn" data-act="up" title="Subir orden">▲</button><button type="button" class="mini-btn" data-act="down" title="Bajar orden">▼</button>' : ''}
+          ${canReorder ? `<button type="button" class="mini-btn" data-act="up" title="Subir orden"${isFirst ? ' disabled' : ''}>▲</button><button type="button" class="mini-btn" data-act="down" title="Bajar orden"${isLast ? ' disabled' : ''}>▼</button>` : ''}
           <button type="button" class="mini-btn danger" data-act="delete">Borrar</button>
         </div>`;
 
@@ -403,18 +450,20 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
       }
       if (act === 'toggle') {
         await postJson(API.toggle, { entity: activeTab, id: row.id });
+        syncUrlState();
         location.reload();
         return;
       }
       if (act === 'up' || act === 'down') {
-        const nextOrder = Math.max(0, Number(row.display_order || 0) + (act === 'up' ? -1 : 1));
-        await postJson(API.reorder, { entity: activeTab, id: row.id, display_order: nextOrder });
+        await postJson(API.reorder, { entity: activeTab, id: row.id, direction: act });
+        syncUrlState();
         location.reload();
         return;
       }
       if (act === 'delete') {
         if (!confirm('¿Seguro que deseas eliminar este registro?')) return;
         await postJson(API.del, { entity: activeTab, id: row.id });
+        syncUrlState();
         location.reload();
       }
     } catch (e) {
@@ -510,6 +559,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     for (const [k, v] of fd.entries()) payload[k] = v;
     try {
       await postJson(API.save, payload);
+      syncUrlState();
       location.reload();
     } catch (err) {
       el.err.textContent = err.message || 'No se pudo guardar.';
@@ -522,16 +572,24 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
       el.tabs.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeTab = btn.dataset.tab;
+      syncUrlState();
       renderTable();
     });
   });
 
-  [el.filterCat, el.filterMod, el.filterPriority].forEach(s => s.addEventListener('change', renderTable));
-  el.filterSearch.addEventListener('input', renderTable);
+  [el.filterCat, el.filterMod, el.filterPriority].forEach(s => s.addEventListener('change', () => {
+    syncUrlState();
+    renderTable();
+  }));
+  el.filterSearch.addEventListener('input', () => {
+    syncUrlState();
+    renderTable();
+  });
   el.btnNew.addEventListener('click', () => openModal(null));
   el.dlgClose.addEventListener('click', () => el.dlg.close());
   el.dlgCancel.addEventListener('click', () => el.dlg.close());
 
+  restoreUrlState();
   renderTable();
 })();
 </script>
