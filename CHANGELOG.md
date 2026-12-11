@@ -231,4 +231,15 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - `Api\Generate`, `Home`, `Admin`, `landing.php` y `tool_component.php` consumen `QuotaService` dinámicamente (eliminado el `limit => 5` fijo de portada y `pf_view_used`, y corregida la actualización inmediata de `PF.quota` en `callApi()`).
 - **Pruebas unitarias (`tests/unit/QuotaSystemTest.php`):** validación de configuración, `0` = bloqueado, límites dinámicos visitante/IP/usuario, renovación de período, exención `superadmin` e idempotencia/reservas.
 
+## Hito 29 · Historial por cuenta y límites configurables en `/admin/settings`
+
+- **Historial vinculado a `user_id` (`history_entries`):**
+  - Nueva migración `2026-12-09-130000_AddUserIdToHistoryEntriesTable.php` añadiendo `user_id` indexado a `history_entries`.
+  - `HistoryModel` y `Api\History` separan el alcance por `user_id` (compartido entre dispositivos) o `visitor_id` anónimo (`user_id IS NULL`), preservando los favoritos al podar y limpiando el historial del usuario al eliminar su cuenta en `Admin::deleteAccount()`.
+  - `Api\Auth` (`login` y `register`) reclama automáticamente los prompts anónimos previos del navegador (`pf_vid`) para la cuenta del usuario y aplica la poda al límite vigente.
+- **Límites de historial administrables (`SettingsService` y `/admin/settings`):**
+  - Añadidas `visitor_history_max` (inicial `5`, desde `Promptiful::$anonHistoryMax`) y `user_history_max` (inicial `50`) a `app_settings` y al panel `/admin/settings` (`0` desactiva el guardado en historial).
+  - `Admin`, `Home` y `tool_component.php` reflejan el máximo dinámico y evitan enviar `add` si el límite es `0`.
+- **Pruebas unitarias (`tests/unit/HistoryLimitTest.php`):** validación de límites de historial por usuario/visitante, preservación de favoritos, desactivación con `0` e importación al autenticar.
+
 

@@ -616,7 +616,13 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     <div class="side-content" id="sideContent">
       <input type="search" id="historySearch" placeholder="Buscar en el historial" aria-label="Buscar en el historial" autocomplete="off">
       <div id="historyList" class="history-list"></div>
-      <p class="drawer-note">Se guarda en el servidor, asociado a este navegador (sin cuenta), hasta <span id="histMax">5</span> prompts.</p>
+      <?php if ((int) ($pf['historyMax'] ?? 0) <= 0): ?>
+        <p class="drawer-note" id="histNote">El guardado en historial está desactivado (<span id="histMax">0</span>).</p>
+      <?php elseif ($userEmail !== ''): ?>
+        <p class="drawer-note" id="histNote">Se guarda en tu cuenta (compartido entre dispositivos) hasta <span id="histMax"><?= (int) ($pf['historyMax'] ?? 50) ?></span> prompts.</p>
+      <?php else: ?>
+        <p class="drawer-note" id="histNote">Se guarda en el servidor, asociado a este navegador (sin cuenta), hasta <span id="histMax"><?= (int) ($pf['historyMax'] ?? 5) ?></span> prompts.</p>
+      <?php endif; ?>
       <button type="button" class="danger-link" id="historyClear" hidden>Borrar todo el historial</button>
     </div>
   </aside>
@@ -1455,6 +1461,7 @@ if (!customElements.get('promptiful-tool')) {
         if (!currentRequest) return;
         const prompt = el.output.value;
         if (currentId) { await mutate({ action: 'update', id: currentId, prompt, messages }); return; }
+        if (Number(PF.historyMax ?? 0) <= 0) return;
         const myGen = gen;
         const j = await mutate({ action: 'add', request: currentRequest, prompt, type: tipo || 'otro', fuentes, messages });
         if (j && j.id && myGen === gen) currentId = j.id;
@@ -1635,7 +1642,7 @@ if (!customElements.get('promptiful-tool')) {
           if (confirm('¿Borrar TODO el historial, incluidos los favoritos? No se puede deshacer.')) mutate({ action: 'clear' });
         });
         const histMax = $('histMax');
-        if (histMax && PF.historyMax) histMax.textContent = PF.historyMax;
+        if (histMax && PF.historyMax !== undefined && PF.historyMax !== null) histMax.textContent = PF.historyMax;
         hApi().then(j => { if (j && j.items) { historyItems = j.items; renderHistory(); } }).catch(() => {});
       }
 

@@ -178,6 +178,18 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                   'desc'  => 'Intervalo de renovación automática del contador de usuarios registrados (por defecto, mes natural).',
                   'type'  => 'select',
               ],
+              'visitor_history_max' => [
+                  'title' => 'Máximo de historial para visitantes',
+                  'desc'  => 'Número máximo de prompts no favoritos guardados por navegador anónimo. 0 = historial desactivado.',
+                  'type'  => 'number',
+                  'min'   => 0,
+              ],
+              'user_history_max' => [
+                  'title' => 'Máximo de historial para usuarios registrados',
+                  'desc'  => 'Número máximo de prompts no favoritos guardados en la cuenta del usuario registrado (compartido entre dispositivos). 0 = historial desactivado.',
+                  'type'  => 'number',
+                  'min'   => 0,
+              ],
           ];
         ?>
 
@@ -248,6 +260,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         ip_max_generations: Number(document.getElementById('s_ip_max_generations').value),
         user_max_generations: Number(document.getElementById('s_user_max_generations').value),
         user_quota_period: document.getElementById('s_user_quota_period').value,
+        visitor_history_max: Number(document.getElementById('s_visitor_history_max').value),
+        user_history_max: Number(document.getElementById('s_user_history_max').value),
       };
 
       try {

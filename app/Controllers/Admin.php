@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\QuotaService;
+use App\Libraries\SettingsService;
 use App\Libraries\Visitor;
 use App\Models\DailyAnalyticsModel;
 use App\Models\UserModel;
@@ -22,6 +23,10 @@ class Admin extends BaseController
         $userEmail = (string) (session()->get('user_email') ?? '');
         $userRole  = (string) (session()->get('user_role') ?? UserModel::ROLE_USER);
         $quota     = (new QuotaService())->status($userId > 0 ? $userId : null, $userRole, $visitor->id(), $visitor->ipHash());
+        $settings  = (new SettingsService())->getQuotaConfig();
+        $histMax   = $userId > 0
+            ? $settings[SettingsService::KEY_USER_HISTORY_MAX]
+            : $settings[SettingsService::KEY_VISITOR_HISTORY_MAX];
         $recentReg = $userRole === UserModel::ROLE_SUPERADMIN
             ? (new VisitorAnalyticsModel())->countRecentConversions()
             : 0;
@@ -36,7 +41,7 @@ class Admin extends BaseController
                 'csrf'             => csrf_hash(),
                 'csrfHeader'       => csrf_header(),
                 'quota'            => $quota,
-                'historyMax'       => $cfg->anonHistoryMax,
+                'historyMax'       => $histMax,
                 'appUrl'           => site_url('admin'),
                 'userEmail'        => $userEmail,
                 'userRole'         => $userRole,
@@ -284,6 +289,9 @@ class Admin extends BaseController
         $db = $model->db;
         if ($db->tableExists('visitor_profiles')) {
             $db->table('visitor_profiles')->where('converted_user_id', $userId)->update(['converted_user_id' => null]);
+        }
+        if ($db->tableExists('history_entries')) {
+            $db->table('history_entries')->where('user_id', $userId)->delete();
         }
 
         $model->delete($userId);

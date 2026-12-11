@@ -4,7 +4,10 @@ namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
 use App\Libraries\AnalyticsAid;
+use App\Libraries\SettingsService;
+use App\Libraries\Visitor;
 use App\Models\DailyAnalyticsModel;
+use App\Models\HistoryModel;
 use App\Models\UserModel;
 use App\Models\VisitorAnalyticsModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -40,6 +43,7 @@ class Auth extends BaseController
 
         $role = (string) ($user['role'] ?? UserModel::ROLE_USER);
         $this->startUserSession((int) $user['id'], $user['email'], $role);
+        $this->claimBrowserHistory((int) $user['id']);
 
         return $this->response->setJSON([
             'ok'       => true,
@@ -76,6 +80,7 @@ class Auth extends BaseController
 
         $created = $users->createUser($email, $password);
         $this->startUserSession($created['id'], $email, $created['role']);
+        $this->claimBrowserHistory((int) $created['id']);
 
         // Nivel 1: conteo agregado diario de registros (sin vincular visita con usuario)
         (new DailyAnalyticsModel())->recordRegistration();
@@ -107,6 +112,16 @@ class Auth extends BaseController
         }
 
         return redirect()->to('/');
+    }
+
+    private function claimBrowserHistory(int $userId): void
+    {
+        $vid = (new Visitor($this->request, $this->response))->id();
+        if ($vid === null || $vid === '') {
+            return;
+        }
+        $settings = (new SettingsService())->getQuotaConfig();
+        (new HistoryModel())->claimVisitorHistory($vid, $userId, $settings[SettingsService::KEY_USER_HISTORY_MAX]);
     }
 
     private function startUserSession(int $userId, string $email, string $role): void

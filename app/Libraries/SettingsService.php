@@ -13,11 +13,13 @@ use Config\Promptiful;
  */
 class SettingsService
 {
-    public const KEY_VISITOR_MAX    = 'visitor_max_generations';
-    public const KEY_VISITOR_WINDOW = 'visitor_window_days';
-    public const KEY_IP_MAX         = 'ip_max_generations';
-    public const KEY_USER_MAX       = 'user_max_generations';
-    public const KEY_USER_PERIOD    = 'user_quota_period';
+    public const KEY_VISITOR_MAX         = 'visitor_max_generations';
+    public const KEY_VISITOR_WINDOW      = 'visitor_window_days';
+    public const KEY_IP_MAX              = 'ip_max_generations';
+    public const KEY_USER_MAX            = 'user_max_generations';
+    public const KEY_USER_PERIOD         = 'user_quota_period';
+    public const KEY_VISITOR_HISTORY_MAX = 'visitor_history_max';
+    public const KEY_USER_HISTORY_MAX    = 'user_history_max';
 
     public const PERIOD_MONTHLY = 'monthly';
     public const PERIOD_WEEKLY  = 'weekly';
@@ -42,11 +44,13 @@ class SettingsService
     public function initialDefaults(): array
     {
         return [
-            self::KEY_VISITOR_MAX    => (string) max(0, $this->cfg->trialPerVisitor),
-            self::KEY_VISITOR_WINDOW => (string) max(1, $this->cfg->trialWindowDays),
-            self::KEY_IP_MAX         => (string) max(0, $this->cfg->trialPerIp),
-            self::KEY_USER_MAX       => '20',
-            self::KEY_USER_PERIOD    => self::PERIOD_MONTHLY,
+            self::KEY_VISITOR_MAX         => (string) max(0, $this->cfg->trialPerVisitor),
+            self::KEY_VISITOR_WINDOW      => (string) max(1, $this->cfg->trialWindowDays),
+            self::KEY_IP_MAX              => (string) max(0, $this->cfg->trialPerIp),
+            self::KEY_USER_MAX            => '20',
+            self::KEY_USER_PERIOD         => self::PERIOD_MONTHLY,
+            self::KEY_VISITOR_HISTORY_MAX => (string) max(0, $this->cfg->anonHistoryMax),
+            self::KEY_USER_HISTORY_MAX    => '50',
         ];
     }
 
@@ -73,7 +77,9 @@ class SettingsService
      *     visitor_window_days:int,
      *     ip_max_generations:int,
      *     user_max_generations:int,
-     *     user_quota_period:string
+     *     user_quota_period:string,
+     *     visitor_history_max:int,
+     *     user_history_max:int
      * }
      */
     public function getQuotaConfig(): array
@@ -91,11 +97,13 @@ class SettingsService
         }
 
         return [
-            self::KEY_VISITOR_MAX    => max(0, (int) ($map[self::KEY_VISITOR_MAX] ?? 5)),
-            self::KEY_VISITOR_WINDOW => max(1, (int) ($map[self::KEY_VISITOR_WINDOW] ?? 30)),
-            self::KEY_IP_MAX         => max(0, (int) ($map[self::KEY_IP_MAX] ?? 15)),
-            self::KEY_USER_MAX       => max(0, (int) ($map[self::KEY_USER_MAX] ?? 20)),
-            self::KEY_USER_PERIOD    => $period,
+            self::KEY_VISITOR_MAX         => max(0, (int) ($map[self::KEY_VISITOR_MAX] ?? 5)),
+            self::KEY_VISITOR_WINDOW      => max(1, (int) ($map[self::KEY_VISITOR_WINDOW] ?? 30)),
+            self::KEY_IP_MAX              => max(0, (int) ($map[self::KEY_IP_MAX] ?? 15)),
+            self::KEY_USER_MAX            => max(0, (int) ($map[self::KEY_USER_MAX] ?? 20)),
+            self::KEY_USER_PERIOD         => $period,
+            self::KEY_VISITOR_HISTORY_MAX => max(0, (int) ($map[self::KEY_VISITOR_HISTORY_MAX] ?? 5)),
+            self::KEY_USER_HISTORY_MAX    => max(0, (int) ($map[self::KEY_USER_HISTORY_MAX] ?? 50)),
         ];
     }
 
@@ -146,15 +154,21 @@ class SettingsService
         $this->ensureInitialized();
 
         $intRules = [
-            self::KEY_VISITOR_MAX    => ['label' => 'Máximo de generaciones por visitante', 'min' => 0],
-            self::KEY_VISITOR_WINDOW => ['label' => 'Ventana de visitantes (días)', 'min' => 1],
-            self::KEY_IP_MAX         => ['label' => 'Máximo de generaciones por IP', 'min' => 0],
-            self::KEY_USER_MAX       => ['label' => 'Máximo de generaciones por usuario registrado', 'min' => 0],
+            self::KEY_VISITOR_MAX         => ['label' => 'Máximo de generaciones por visitante', 'min' => 0, 'required' => true],
+            self::KEY_VISITOR_WINDOW      => ['label' => 'Ventana de visitantes (días)', 'min' => 1, 'required' => true],
+            self::KEY_IP_MAX              => ['label' => 'Máximo de generaciones por IP', 'min' => 0, 'required' => true],
+            self::KEY_USER_MAX            => ['label' => 'Máximo de generaciones por usuario registrado', 'min' => 0, 'required' => true],
+            self::KEY_VISITOR_HISTORY_MAX => ['label' => 'Máximo de historial para visitantes', 'min' => 0, 'required' => false],
+            self::KEY_USER_HISTORY_MAX    => ['label' => 'Máximo de historial para usuarios registrados', 'min' => 0, 'required' => false],
         ];
 
+        $defaults  = $this->initialDefaults();
         $validated = [];
         foreach ($intRules as $key => $rule) {
             if (! array_key_exists($key, $input)) {
+                if (! $rule['required']) {
+                    continue;
+                }
                 return ['ok' => false, 'error' => "Falta el campo {$rule['label']}."];
             }
             $raw = $input[$key];
