@@ -131,9 +131,17 @@ class History extends BaseController
     /** @param array<string,mixed> $extra */
     private function items(?int $userId, ?string $vid, array $extra): ResponseInterface
     {
-        $items = (new HistoryModel())->listForOwner($userId, $vid);
+        $items    = (new HistoryModel())->listForOwner($userId, $vid);
+        $settings = (new SettingsService())->getQuotaConfig();
+        $max      = $userId !== null
+            ? $settings[SettingsService::KEY_USER_HISTORY_MAX]
+            : $settings[SettingsService::KEY_VISITOR_HISTORY_MAX];
 
-        return $this->response->setJSON(array_merge(['ok' => true, 'items' => $items], $extra));
+        return $this->response->setJSON(array_merge([
+            'ok'          => true,
+            'items'       => $items,
+            'history_max' => $max,
+        ], $extra));
     }
 
     private function fail(string $message, int $status): ResponseInterface

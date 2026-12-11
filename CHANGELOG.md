@@ -242,4 +242,10 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - `Admin`, `Home` y `tool_component.php` reflejan el máximo dinámico y evitan enviar `add` si el límite es `0`.
 - **Pruebas unitarias (`tests/unit/HistoryLimitTest.php`):** validación de límites de historial por usuario/visitante, preservación de favoritos, desactivación con `0` e importación al autenticar.
 
+## Hito 30 · Indicador dinámico de capacidad del historial
+
+- **Límite en vivo desde `/api/history` (`app/Controllers/Api/History.php`):** todas las respuestas (`GET` y `POST`) devuelven `history_max` según la configuración vigente en `app_settings` (`user_history_max` o `visitor_history_max`).
+- **Indicador en el panel lateral (`app/Views/partials/tool_component.php`):** añadida la línea `.history-quota` (`#historyQuota`) que muestra los espacios disponibles en el historial, avisa cuando queda 1 o está lleno (sustitución del más antiguo no favorito) o indica si el guardado está desactivado (`0`).
+- **Pruebas unitarias (`tests/unit/HistoryLimitTest.php`):** verificación del campo `history_max` en las respuestas de `/api/history`.
+
 

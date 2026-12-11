@@ -514,6 +514,8 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   promptiful-tool .icon-btn.on svg { fill: var(--yellow); }
   promptiful-tool .icon-btn.ok svg { fill: var(--green); }
   promptiful-tool .drawer-note { margin: 10px 0 6px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  promptiful-tool .history-quota { margin: 8px 0 4px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  promptiful-tool .history-quota.low { color: var(--red); font-weight: 500; }
   promptiful-tool .danger-link { align-self: flex-start; background: none; border: 0; box-shadow: none; height: auto; padding: 4px 0; color: var(--red); font-size: 13px; cursor: pointer; }
   promptiful-tool .danger-link:hover { text-decoration: underline; background: none; }
   promptiful-tool .danger-link[hidden] { display: none; }
@@ -615,6 +617,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     </div>
     <div class="side-content" id="sideContent">
       <input type="search" id="historySearch" placeholder="Buscar en el historial" aria-label="Buscar en el historial" autocomplete="off">
+      <p class="history-quota" id="historyQuota"></p>
       <div id="historyList" class="history-list"></div>
       <?php if ((int) ($pf['historyMax'] ?? 0) <= 0): ?>
         <p class="drawer-note" id="histNote">El guardado en historial está desactivado (<span id="histMax">0</span>).</p>
@@ -1453,7 +1456,11 @@ if (!customElements.get('promptiful-tool')) {
       async function mutate(body) {
         try {
           const j = await hApi(body);
-          if (showHistory && j && j.items) { historyItems = j.items; renderHistory(); }
+          if (showHistory && j) {
+            if (typeof j.history_max === 'number') PF.historyMax = j.history_max;
+            if (j.items) { historyItems = j.items; renderHistory(); }
+            else { renderHistoryQuota(); }
+          }
           return j;
         } catch { return null; }
       }
@@ -1586,8 +1593,31 @@ if (!customElements.get('promptiful-tool')) {
         return row;
       }
 
+      function renderHistoryQuota() {
+        const qEl = $('historyQuota');
+        const histMaxEl = $('histMax');
+        const max = Number(PF.historyMax ?? 0);
+        if (histMaxEl) histMaxEl.textContent = String(max);
+        if (!qEl) return;
+        const used = historyItems.length;
+        if (max <= 0) {
+          qEl.classList.add('low');
+          qEl.textContent = 'Guardado en historial desactivado (límite: 0).';
+          return;
+        }
+        if (used >= max) {
+          qEl.classList.add('low');
+          qEl.textContent = `Historial lleno (${used} de ${max}). Los nuevos prompts sustituirán al más antiguo no favorito.`;
+          return;
+        }
+        const rem = Math.max(0, max - used);
+        qEl.classList.toggle('low', rem === 1);
+        qEl.textContent = `Te quedan ${rem} de ${max} espacios en el historial (${used} guardados).`;
+      }
+
       function renderHistory() {
         if (!showHistory || !el.sidebar) return;
+        renderHistoryQuota();
         const list = $('historyList');
         const searchInp = $('historySearch');
         const clearBtn = $('historyClear');
@@ -1626,7 +1656,7 @@ if (!customElements.get('promptiful-tool')) {
             toggle.title = label;
             toggle.setAttribute('aria-label', label);
           }
-          if (open) { editingId = null; renderHistory(); hApi().then(j => { if (j && j.items) { historyItems = j.items; renderHistory(); } }).catch(() => {}); }
+          if (open) { editingId = null; renderHistory(); hApi().then(j => { if (j) { if (typeof j.history_max === 'number') PF.historyMax = j.history_max; if (j.items) historyItems = j.items; renderHistory(); } }).catch(() => {}); }
           if (persist) { try { localStorage.setItem('pf_side', open ? '1' : '0'); } catch {} }
         };
         toggle?.addEventListener('click', () => setSidebar(!el.sidebar.classList.contains('open')));
@@ -1643,7 +1673,13 @@ if (!customElements.get('promptiful-tool')) {
         });
         const histMax = $('histMax');
         if (histMax && PF.historyMax !== undefined && PF.historyMax !== null) histMax.textContent = PF.historyMax;
-        hApi().then(j => { if (j && j.items) { historyItems = j.items; renderHistory(); } }).catch(() => {});
+        renderHistoryQuota();
+        hApi().then(j => {
+          if (!j) return;
+          if (typeof j.history_max === 'number') PF.historyMax = j.history_max;
+          if (j.items) historyItems = j.items;
+          renderHistory();
+        }).catch(() => {});
       }
 
       // Diálogos informativos

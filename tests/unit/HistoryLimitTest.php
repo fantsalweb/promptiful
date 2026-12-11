@@ -85,6 +85,7 @@ final class HistoryLimitTest extends CIUnitTestCase
 
         $items  = $r3['body']['items'] ?? [];
         $titles = array_column($items, 'title');
+        $this->assertSame(2, $r3['body']['history_max'] ?? null);
         $this->assertCount(2, $items);
         $this->assertContains('Req 1', $titles);
         $this->assertContains('Req 3', $titles);
@@ -102,6 +103,7 @@ final class HistoryLimitTest extends CIUnitTestCase
         ], $user['id']);
 
         $r4 = $this->callHistoryAction(['action' => 'add', 'request' => 'Req 4', 'prompt' => 'Prompt 4', 'type' => 'texto']);
+        $this->assertSame(0, $r4['body']['history_max'] ?? null);
         $this->assertTrue($r4['body']['disabled'] ?? false);
         $this->assertCount(2, $r4['body']['items'] ?? []);
     }
