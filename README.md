@@ -31,7 +31,7 @@ La interfaz imita la portada de un buscador (logo con letras de colores y una ba
 - **Cuotas configurables y control de concurrencia:** Límites persistentes en `app_settings` (visitante `pf_vid`, ventana en días, IP, usuario registrado y período `monthly`/`weekly`/`daily`, donde `0` significa bloqueado), consumo por período en `user_quota_usage` con renovación automática y reservas transaccionales idempotentes (`quota_reservations` + `request_id`) compatibles con SQLite3 y MySQL/MariaDB.
 - **Control de abuso y de coste:** límite de peticiones por visitante, tope global diario de gasto (opcional) y registro de los tokens de cada llamada.
 - **Vídeo de demostración en el hero:** la landing muestra el vídeo (o el GIF) que pongas en `public/media/`, sin tocar código. Hasta entonces, un hueco «Próximamente».
-- **Centro de ayuda unificado y ayuda contextual:** Acceso único **Ayuda** en la barra superior con modal de 3 pestañas (*Sobre Promptiful*, *Prompt engineering* por 7 categorías y *Privacidad y uso de datos*), además de iconos `(i)` opcionales en las preguntas dinámicas.
+- **Centro de ayuda unificado y ayuda contextual:** Acceso único **Ayuda** en la barra superior con modal de 3 pestañas (*Sobre Promptiful*, *Prompt engineering* por 7 categorías y *Privacidad y uso de datos*), además de iconos `(i)` con tooltips flotantes en las preguntas dinámicas y en los paneles de administración (Analítica, Usuarios y Metodología).
 - Landing page con CTAs unificados (*«Probar ahora»*, *«Acceder»* en cabecera/footer y *«Crear cuenta gratis»*), menú hamburguesa lateral en tablet/móvil, modo oscuro y diseño adaptable sin desbordamientos.
 
 ## Cómo funciona

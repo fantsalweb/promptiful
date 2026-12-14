@@ -314,12 +314,15 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     border-color: var(--blue); color: var(--blue);
     background: color-mix(in srgb, var(--blue) 12%, var(--surface));
   }
-  promptiful-tool .q-help-box {
-    margin: 4px 0 8px; padding: 9px 12px; border-radius: 8px;
-    background: var(--chip); border-left: 3px solid var(--blue);
-    font-size: 12.5px; line-height: 1.5; color: var(--muted);
+  promptiful-tool .q-help-tooltip {
+    position: fixed; z-index: 95; max-width: min(300px, calc(100vw - 24px));
+    padding: 9px 12px; border-radius: 10px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--line); border-left: 3px solid var(--blue);
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+    font-size: 12.5px; line-height: 1.5; pointer-events: auto;
   }
-  promptiful-tool .q-help-box[hidden] { display: none; }
+  promptiful-tool .q-help-tooltip[hidden] { display: none; }
   promptiful-tool .q-type-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
   promptiful-tool .question input[type="text"] {
     width: 100%; font: 15px Roboto, Arial, sans-serif; color: var(--text); background: var(--surface);
@@ -372,6 +375,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     background: var(--chip); border: 1px solid var(--line); border-radius: 999px;
     padding: 3px 5px 3px 12px; align-self: flex-start;
   }
+  promptiful-tool .q-category-picker[hidden] { display: none; }
   promptiful-tool .q-cat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
   promptiful-tool .q-cat-dropdown { position: relative; }
   promptiful-tool .q-cat-btn {
@@ -714,6 +718,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
     <p class="note" id="recNote"></p>
     <p class="note" id="iaNote">Al pulsar, el prompt se copia al portapapeles. En las IAs que lo admiten se abre con el prompt ya escrito; en el resto, solo tienes que pegarlo (Ctrl+V).</p>
   </section>
+  <div class="q-help-tooltip" id="qHelpTooltip" role="tooltip" hidden></div>
 </promptiful-tool>
 
 <script>
@@ -887,7 +892,11 @@ if (!customElements.get('promptiful-tool')) {
 
       function updateCategoryUI() {
         const cat = CATEGORIES[currentCategory] || Object.values(CATEGORIES)[0];
-        if (!cat) return;
+        if (el.categoryPickerWrap) el.categoryPickerWrap.hidden = !cat;
+        if (!cat) {
+          if (el.modalityPickerWrap) el.modalityPickerWrap.hidden = true;
+          return;
+        }
         if (el.categoryCurrentIcon) el.categoryCurrentIcon.textContent = cat.icon;
         if (el.categoryCurrentLabel) el.categoryCurrentLabel.textContent = cat.label;
         if (el.categoryMenu) {
@@ -1165,32 +1174,18 @@ if (!customElements.get('promptiful-tool')) {
           mainLabel.append(textSpan);
 
           const helpText = q.apartado && PARAM_HELP[q.apartado] ? PARAM_HELP[q.apartado] : '';
-          let helpBox = null;
           if (helpText) {
             const helpBtn = document.createElement('button');
             helpBtn.type = 'button';
             helpBtn.className = 'q-help-btn';
             helpBtn.textContent = 'i';
+            helpBtn.dataset.help = helpText;
             helpBtn.setAttribute('aria-label', 'Más información sobre esta pregunta');
             helpBtn.setAttribute('aria-expanded', 'false');
-
-            helpBox = document.createElement('div');
-            helpBox.className = 'q-help-box';
-            helpBox.hidden = true;
-            helpBox.textContent = helpText;
-
-            helpBtn.addEventListener('click', e => {
-              e.preventDefault();
-              e.stopPropagation();
-              const isOpen = !helpBox.hidden;
-              helpBox.hidden = isOpen;
-              helpBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-            });
             mainLabel.append(helpBtn);
           }
 
           wrap.append(mainLabel);
-          if (helpBox) wrap.append(helpBox);
 
           if ((q.tipo === 'unica' || q.tipo === 'multiple') && q.opciones.length > 0) {
             const typeHint = document.createElement('small');
@@ -1767,6 +1762,98 @@ if (!customElements.get('promptiful-tool')) {
       });
 
       initCategoryMenu();
+      // Tooltips flotantes para iconos (i) de las preguntas dinámicas
+      (() => {
+        const qTip = $('qHelpTooltip');
+        if (!qTip) return;
+        let activeBtn = null;
+        let pinned = false;
+        let hideTimer = null;
+
+        function pos(btn) {
+          const rect = btn.getBoundingClientRect();
+          qTip.style.left = '0px';
+          qTip.style.top = '0px';
+          const tr = qTip.getBoundingClientRect();
+          const pad = 12;
+          let left = rect.left + (rect.width - tr.width) / 2;
+          left = Math.max(pad, Math.min(left, window.innerWidth - tr.width - pad));
+          let top = rect.bottom + 8;
+          if (top + tr.height > window.innerHeight - pad && rect.top - tr.height - 8 >= pad) {
+            top = rect.top - tr.height - 8;
+          }
+          qTip.style.left = Math.round(left) + 'px';
+          qTip.style.top = Math.round(top) + 'px';
+        }
+        function openTip(btn, pin = false) {
+          const txt = btn.dataset.help || '';
+          if (!txt) return;
+          clearTimeout(hideTimer);
+          if (activeBtn && activeBtn !== btn) activeBtn.setAttribute('aria-expanded', 'false');
+          activeBtn = btn;
+          pinned = pin || pinned;
+          qTip.textContent = txt;
+          qTip.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+          pos(btn);
+        }
+        function closeTip(force = false) {
+          if (pinned && !force) return;
+          clearTimeout(hideTimer);
+          if (activeBtn) activeBtn.setAttribute('aria-expanded', 'false');
+          activeBtn = null;
+          pinned = false;
+          qTip.hidden = true;
+        }
+        function delayClose() {
+          if (pinned) return;
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => closeTip(false), 120);
+        }
+
+        host.addEventListener('mouseover', e => {
+          const btn = e.target.closest('.q-help-btn');
+          if (btn && !pinned) openTip(btn, false);
+        });
+        host.addEventListener('mouseout', e => {
+          const btn = e.target.closest('.q-help-btn');
+          if (btn && !qTip.contains(e.relatedTarget)) delayClose();
+        });
+        qTip.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+        qTip.addEventListener('mouseleave', () => delayClose());
+        host.addEventListener('focusin', e => {
+          const btn = e.target.closest('.q-help-btn');
+          if (btn) openTip(btn, false);
+        });
+        host.addEventListener('focusout', e => {
+          const btn = e.target.closest('.q-help-btn');
+          if (btn && !pinned) delayClose();
+        });
+        host.addEventListener('click', e => {
+          const btn = e.target.closest('.q-help-btn');
+          if (btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (activeBtn === btn && pinned && !qTip.hidden) closeTip(true);
+            else { pinned = false; openTip(btn, true); }
+            return;
+          }
+          if (!qTip.contains(e.target)) closeTip(true);
+        });
+        document.addEventListener('click', e => {
+          if (!host.contains(e.target)) closeTip(true);
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && !qTip.hidden) {
+            const prev = activeBtn;
+            closeTip(true);
+            prev?.focus();
+          }
+        });
+        window.addEventListener('scroll', () => { if (!qTip.hidden && activeBtn) pos(activeBtn); }, true);
+        window.addEventListener('resize', () => { if (!qTip.hidden && activeBtn) pos(activeBtn); });
+      })();
+
       updateCategoryUI();
       renderQuota(PF.quota);
       if (showHistory) initHistory();

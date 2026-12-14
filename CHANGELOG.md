@@ -248,4 +248,10 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Indicador en el panel lateral (`app/Views/partials/tool_component.php`):** añadida la línea `.history-quota` (`#historyQuota`) que muestra los espacios disponibles en el historial, avisa cuando queda 1 o está lleno (sustitución del más antiguo no favorito) o indica si el guardado está desactivado (`0`).
 - **Pruebas unitarias (`tests/unit/HistoryLimitTest.php`):** verificación del campo `history_max` en las respuestas de `/api/history`.
 
+## Hito 31 · Tooltips flotantes de información y visibilidad de modalidad
+
+- **Botones `(i)` en Usuarios y Metodología (`app/Views/admin/users.php` y `app/Views/admin/methodology.php`):** añadidos iconos `(i)` en todas las tarjetas estadísticas y cabeceras de tabla (con descripción dinámica por pestaña en Metodología).
+- **Tooltips flotantes unificados (`app/Views/partials/admin_topbar.php` y `app/Views/partials/tool_component.php`):** todos los iconos `(i)` de Analítica, Usuarios, Metodología (`.pf-tooltip`) y preguntas dinámicas del generador (`.q-help-tooltip`) se muestran en tooltips flotantes (`position: fixed`, ajustados al viewport) al pasar el ratón, enfocar o hacer clic/tap, cerrándose al salir o pulsar `Escape`.
+- **Visibilidad del selector de modalidad (`app/Views/partials/tool_component.php`):** añadida la regla `.q-category-picker[hidden] { display: none; }` para ocultar `#modalityPickerWrap` cuando la categoría activa no tiene modalidades y ocultar `#categoryPickerWrap` si no hay categorías activas.
+
 

@@ -74,6 +74,19 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
     header.topbar .top-actions { display: none; }
     .admin-nav-toggle { display: inline-flex; }
   }
+  .pf-tooltip {
+    position: fixed; z-index: 90; max-width: min(320px, calc(100vw - 24px));
+    padding: 10px 13px; border-radius: 10px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--line); border-left: 3px solid var(--blue);
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+    font-size: 12.5px; line-height: 1.5; pointer-events: auto;
+  }
+  .pf-tooltip[hidden] { display: none; }
+  .pf-tooltip code {
+    padding: 1px 5px; border-radius: 4px; background: var(--chip);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+  }
 </style>
 
 <header class="topbar">
@@ -159,5 +172,106 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
     window.matchMedia('(min-width: 901px)').addEventListener('change', e => {
       if (e.matches) setOpen(false);
     });
+  })();
+
+  (function () {
+    const tip = document.createElement('div');
+    tip.id = 'pfInfoTooltip';
+    tip.className = 'pf-tooltip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    document.body.appendChild(tip);
+
+    let activeBtn = null;
+    let pinned = false;
+    let hideTimer = null;
+
+    function positionTip(btn) {
+      const rect = btn.getBoundingClientRect();
+      tip.style.left = '0px';
+      tip.style.top = '0px';
+      const tipRect = tip.getBoundingClientRect();
+      const pad = 12;
+      let left = rect.left + (rect.width - tipRect.width) / 2;
+      left = Math.max(pad, Math.min(left, window.innerWidth - tipRect.width - pad));
+      let top = rect.bottom + 8;
+      if (top + tipRect.height > window.innerHeight - pad && rect.top - tipRect.height - 8 >= pad) {
+        top = rect.top - tipRect.height - 8;
+      }
+      tip.style.left = Math.round(left) + 'px';
+      tip.style.top = Math.round(top) + 'px';
+    }
+
+    function showTip(btn, pin = false) {
+      clearTimeout(hideTimer);
+      const src = btn.dataset.infoTarget ? document.getElementById(btn.dataset.infoTarget) : null;
+      const html = src ? src.innerHTML.trim() : (btn.dataset.infoText || '');
+      if (!html) return;
+      if (activeBtn && activeBtn !== btn) activeBtn.setAttribute('aria-expanded', 'false');
+      activeBtn = btn;
+      pinned = pin || pinned;
+      tip.innerHTML = html;
+      tip.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      positionTip(btn);
+    }
+
+    function hideTip(force = false) {
+      if (pinned && !force) return;
+      clearTimeout(hideTimer);
+      if (activeBtn) activeBtn.setAttribute('aria-expanded', 'false');
+      activeBtn = null;
+      pinned = false;
+      tip.hidden = true;
+    }
+
+    function scheduleHide() {
+      if (pinned) return;
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => hideTip(false), 120);
+    }
+
+    document.addEventListener('mouseover', e => {
+      const btn = e.target.closest('.info-btn[data-info-target]');
+      if (btn && !pinned) showTip(btn, false);
+    });
+    document.addEventListener('mouseout', e => {
+      const btn = e.target.closest('.info-btn[data-info-target]');
+      if (btn && !tip.contains(e.relatedTarget)) scheduleHide();
+    });
+    tip.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    tip.addEventListener('mouseleave', () => scheduleHide());
+    document.addEventListener('focusin', e => {
+      const btn = e.target.closest('.info-btn[data-info-target]');
+      if (btn) showTip(btn, false);
+    });
+    document.addEventListener('focusout', e => {
+      const btn = e.target.closest('.info-btn[data-info-target]');
+      if (btn && !pinned) scheduleHide();
+    });
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.info-btn[data-info-target]');
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeBtn === btn && pinned && !tip.hidden) {
+          hideTip(true);
+        } else {
+          pinned = false;
+          showTip(btn, true);
+        }
+        return;
+      }
+      if (!tip.contains(e.target)) hideTip(true);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !tip.hidden) {
+        const prev = activeBtn;
+        hideTip(true);
+        prev?.focus();
+      }
+    });
+    window.addEventListener('scroll', () => { if (!tip.hidden && activeBtn) positionTip(activeBtn); }, true);
+    window.addEventListener('resize', () => { if (!tip.hidden && activeBtn) positionTip(activeBtn); });
   })();
 </script>

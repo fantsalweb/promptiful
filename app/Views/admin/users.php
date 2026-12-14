@@ -93,8 +93,31 @@ $jsonFlags      = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | 
   .stat-card {
     background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px;
   }
-  .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .stat-label { font-size: 13px; color: var(--muted); }
   .stat-value { font-size: 28px; font-weight: 600; font-family: Outfit, sans-serif; }
+
+  .info-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 20px; height: 20px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+    font: 600 11.5px Roboto, Arial, sans-serif; cursor: pointer; transition: all .15s;
+  }
+  .info-btn:hover, .info-btn[aria-expanded="true"] {
+    border-color: var(--blue); color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  }
+  .info-box {
+    margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+    background: var(--chip); border-left: 3px solid var(--blue);
+    font-size: 12.5px; line-height: 1.5; color: var(--muted);
+  }
+  .info-box[hidden] { display: none; }
+  .table-head-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface);
+  }
+  .table-head-bar h2 { margin: 0; font-size: 15px; font-weight: 500; }
 
   .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
   .search-input {
@@ -193,20 +216,36 @@ $jsonFlags      = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | 
 
   <div class="stats">
     <div class="stat-card">
-      <div class="stat-label">Total de usuarios</div>
+      <div class="stat-head">
+        <div class="stat-label">Total de usuarios</div>
+        <button type="button" class="info-btn" data-info-target="info-u-total" aria-label="Ver explicación" aria-expanded="false">i</button>
+      </div>
       <div class="stat-value"><?= $totalUsers ?></div>
+      <div class="info-box" id="info-u-total" hidden>Número total de cuentas registradas en la base de datos (activas y bloqueadas, incluyendo superadmins).</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Superadmins</div>
+      <div class="stat-head">
+        <div class="stat-label">Superadmins</div>
+        <button type="button" class="info-btn" data-info-target="info-u-admin" aria-label="Ver explicación" aria-expanded="false">i</button>
+      </div>
       <div class="stat-value"><?= $totalAdmins ?></div>
+      <div class="info-box" id="info-u-admin" hidden>Cuentas con acceso completo al panel de administración (usuarios, analítica, metodología y configuración), sin bloqueo por cuota.</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Usuarios estándar</div>
+      <div class="stat-head">
+        <div class="stat-label">Usuarios estándar</div>
+        <button type="button" class="info-btn" data-info-target="info-u-std" aria-label="Ver explicación" aria-expanded="false">i</button>
+      </div>
       <div class="stat-value"><?= $totalUsers - $totalAdmins ?></div>
+      <div class="info-box" id="info-u-std" hidden>Cuentas con rol <code>user</code>: acceden al generador en <code>/admin</code>, a su historial compartido y a su perfil en <code>/admin/profile</code>.</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Bloqueados</div>
+      <div class="stat-head">
+        <div class="stat-label">Bloqueados</div>
+        <button type="button" class="info-btn" data-info-target="info-u-blk" aria-label="Ver explicación" aria-expanded="false">i</button>
+      </div>
       <div class="stat-value"><?= $totalBlocked ?></div>
+      <div class="info-box" id="info-u-blk" hidden>Cuentas desactivadas (<code>is_active = 0</code>). No pueden iniciar sesión y sus sesiones activas quedan cerradas automáticamente.</div>
     </div>
   </div>
 
@@ -216,6 +255,11 @@ $jsonFlags      = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | 
   </div>
 
   <div class="table-wrap">
+    <div class="table-head-bar">
+      <h2>Listado de cuentas</h2>
+      <button type="button" class="info-btn" data-info-target="info-u-tbl" aria-label="Ver explicación" aria-expanded="false">i</button>
+    </div>
+    <div class="info-box" id="info-u-tbl" hidden style="margin: 10px 16px;">Desde aquí puedes crear cuentas nuevas (<code>user</code> o <code>superadmin</code>), editar su correo, rol o contraseña, y bloquear/desbloquear accesos. Por seguridad, no puedes bloquearte ni quitarte el rol de superadmin a ti mismo.</div>
     <?php if ($users === []): ?>
       <p class="empty-msg">Todavía no hay usuarios registrados.</p>
     <?php else: ?>

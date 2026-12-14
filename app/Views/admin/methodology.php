@@ -72,8 +72,31 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 22px; }
   .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-  .stat-label { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .stat-label { font-size: 12.5px; color: var(--muted); }
   .stat-value { font-size: 24px; font-weight: 600; font-family: Outfit, sans-serif; }
+
+  .info-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 20px; height: 20px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--chip); color: var(--muted);
+    font: 600 11.5px Roboto, Arial, sans-serif; cursor: pointer; transition: all .15s;
+  }
+  .info-btn:hover, .info-btn[aria-expanded="true"] {
+    border-color: var(--blue); color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  }
+  .info-box {
+    margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+    background: var(--chip); border-left: 3px solid var(--blue);
+    font-size: 12.5px; line-height: 1.5; color: var(--muted);
+  }
+  .info-box[hidden] { display: none; }
+  .table-head-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--surface);
+  }
+  .table-head-bar h2 { margin: 0; font-size: 15px; font-weight: 500; }
 
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .tab-btn {
@@ -165,12 +188,36 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
   <p class="sub">Administración centralizada de categorías, modalidades, parámetros, reglas particulares, catálogo de IAs y recomendaciones.</p>
 
   <div class="stats">
-    <div class="stat-card"><div class="stat-label">Categorías</div><div class="stat-value"><?= count($categories) ?></div></div>
-    <div class="stat-card"><div class="stat-label">Modalidades</div><div class="stat-value"><?= count($modalities) ?></div></div>
-    <div class="stat-card"><div class="stat-label">Parámetros</div><div class="stat-value"><?= count($parameters) ?></div></div>
-    <div class="stat-card"><div class="stat-label">Reglas</div><div class="stat-value"><?= count($rules) ?></div></div>
-    <div class="stat-card"><div class="stat-label">Catálogo IAs</div><div class="stat-value"><?= count($aiTools) ?></div></div>
-    <div class="stat-card"><div class="stat-label">Recomendaciones</div><div class="stat-value"><?= count($relations) ?></div></div>
+    <div class="stat-card">
+      <div class="stat-head"><div class="stat-label">Categorías</div><button type="button" class="info-btn" data-info-target="info-m-cat" aria-label="Ver explicación" aria-expanded="false">i</button></div>
+      <div class="stat-value"><?= count($categories) ?></div>
+      <div class="info-box" id="info-m-cat" hidden>Tipos principales de prompt (Texto, Imagen, Vídeo, etc.). Controlan la clasificación de DeepSeek, Anatomía y Ejemplos de la landing.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-head"><div class="stat-label">Modalidades</div><button type="button" class="info-btn" data-info-target="info-m-mod" aria-label="Ver explicación" aria-expanded="false">i</button></div>
+      <div class="stat-value"><?= count($modalities) ?></div>
+      <div class="info-box" id="info-m-mod" hidden>Subvariantes internas de una categoría (p. ej. Música, Voz y Efectos en Audio/Música) con sus propios parámetros y reglas.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-head"><div class="stat-label">Parámetros</div><button type="button" class="info-btn" data-info-target="info-m-par" aria-label="Ver explicación" aria-expanded="false">i</button></div>
+      <div class="stat-value"><?= count($parameters) ?></div>
+      <div class="info-box" id="info-m-par" hidden>Apartados oficiales que componen cada prompt final y las preguntas dinámicas, con prioridad (<code>required</code>, <code>conditional</code>, <code>optional</code>).</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-head"><div class="stat-label">Reglas</div><button type="button" class="info-btn" data-info-target="info-m-rul" aria-label="Ver explicación" aria-expanded="false">i</button></div>
+      <div class="stat-value"><?= count($rules) ?></div>
+      <div class="info-box" id="info-m-rul" hidden>Instrucciones técnicas y de validación inyectadas en el prompt de sistema que guía a DeepSeek por categoría o modalidad.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-head"><div class="stat-label">Catálogo IAs</div><button type="button" class="info-btn" data-info-target="info-m-ai" aria-label="Ver explicación" aria-expanded="false">i</button></div>
+      <div class="stat-value"><?= count($aiTools) ?></div>
+      <div class="info-box" id="info-m-ai" hidden>Listado maestro de herramientas de IA externas disponibles para enlazar en el recomendador tras generar un prompt.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-head"><div class="stat-label">Recomendaciones</div><button type="button" class="info-btn" data-info-target="info-m-rec" aria-label="Ver explicación" aria-expanded="false">i</button></div>
+      <div class="stat-value"><?= count($relations) ?></div>
+      <div class="info-box" id="info-m-rec" hidden>Asignación ordenada de herramientas del catálogo a cada categoría o modalidad, mostrada en la landing y en el resultado final.</div>
+    </div>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Tablas de metodología">
@@ -208,6 +255,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
   </div>
 
   <div class="table-wrap">
+    <div class="table-head-bar">
+      <h2 id="tableTitle">Categorías</h2>
+      <button type="button" class="info-btn" data-info-target="info-m-tbl" aria-label="Ver explicación" aria-expanded="false">i</button>
+    </div>
+    <div class="info-box" id="info-m-tbl" hidden style="margin: 10px 14px;"></div>
     <table>
       <thead id="tableHead"></thead>
       <tbody id="tableBody"></tbody>
@@ -268,6 +320,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     head: document.getElementById('tableHead'),
     body: document.getElementById('tableBody'),
     empty: document.getElementById('emptyMsg'),
+    tableTitle: document.getElementById('tableTitle'),
+    tableInfo: document.getElementById('info-m-tbl'),
     dlg: document.getElementById('crudDialog'),
     dlgTitle: document.getElementById('dlgTitle'),
     dlgClose: document.getElementById('dlgClose'),
@@ -362,8 +416,38 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     return m ? `${escHtml(c)}<br><small style="color:var(--muted)">↳ ${escHtml(m)}</small>` : escHtml(c);
   }
 
+  const TAB_INFO = {
+    category: {
+      title: 'Categorías',
+      desc: 'Gestiona las categorías activas, su orden (▲/▼) y sus ejemplos de portada (example_quote y example_excerpt). Solo las activas aparecen en la landing y en el generador.',
+    },
+    modality: {
+      title: 'Modalidades',
+      desc: 'Subvariantes internas de una categoría (p. ej. Música, Voz y Efectos en Audio/Música). Se ordenan dentro de su categoría con ▲/▼.',
+    },
+    parameter: {
+      title: 'Parámetros',
+      desc: 'Apartados que DeepSeek pregunta al usuario y estructura en el prompt final. Su orden (display_order) dentro de cada categoría/modalidad define la secuencia oficial.',
+    },
+    rule: {
+      title: 'Reglas particulares',
+      desc: 'Directrices específicas de generación, validación o seguridad que se envían en el prompt de sistema para cada categoría o modalidad.',
+    },
+    ai_tool: {
+      title: 'Catálogo de IAs',
+      desc: 'Inventario centralizado de herramientas externas (ChatGPT, Claude, Midjourney, Veo, etc.). No se puede borrar una IA mientras esté recomendada en alguna categoría.',
+    },
+    recommendation: {
+      title: 'Recomendaciones de IA',
+      desc: 'Vincula herramientas del catálogo a una categoría o modalidad en orden de prioridad (▲/▼) con el motivo mostrado al usuario.',
+    },
+  };
+
   function renderTable() {
     updateFilterVisibility();
+    const tabMeta = TAB_INFO[activeTab] || { title: '', desc: '' };
+    if (el.tableTitle) el.tableTitle.textContent = tabMeta.title;
+    if (el.tableInfo) el.tableInfo.textContent = tabMeta.desc;
     const rows = getRows();
     const headers = {
       category: ['Orden', 'Código', 'Nombre', 'Origen', 'Estado', 'Acciones'],

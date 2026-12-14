@@ -456,16 +456,6 @@ function infoBtn(string $id): string
 
 <script>
   (function () {
-    document.querySelectorAll('.info-btn[data-info-target]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const box = document.getElementById(btn.dataset.infoTarget);
-        if (!box) return;
-        const willOpen = box.hidden;
-        box.hidden = !willOpen;
-        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      });
-    });
-
     const dlg = document.getElementById('analyticsHelpDialog');
     const openBtn = document.getElementById('analyticsHelpBtn');
     const closeBtn = document.getElementById('ahClose');
