@@ -14,6 +14,7 @@
 $recentRegCount = (int) ($recentRegCount ?? 0);
 $userRole       = (string) ($userRole ?? 'superadmin');
 $usersUrl       = $usersUrl ?? site_url('admin/users');
+$dashboardUrl   = $dashboardUrl ?? site_url('admin/dashboard');
 $methodologyUrl = $methodologyUrl ?? site_url('admin/methodology');
 $settingsUrl    = $settingsUrl ?? site_url('admin/settings');
 $profileUrl     = $profileUrl ?? site_url('admin/profile');
@@ -21,6 +22,65 @@ $activePage     = $activePage ?? '';
 $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
 ?>
 <style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50; width: 100%; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
+  }
+  .pf-header-container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .pf-header-bar { display: flex; align-items: center; gap: 20px; height: 64px; }
+  .wordmark {
+    font-family: "Product Sans", "Google Sans", Outfit, sans-serif; font-weight: 500;
+    letter-spacing: -1px; line-height: 1; text-decoration: none; font-size: 28px; flex: none;
+    display: inline-flex;
+  }
+  .wordmark span:nth-child(5n+1) { color: var(--blue); }
+  .wordmark span:nth-child(5n+2) { color: var(--red); }
+  .wordmark span:nth-child(5n+3) { color: var(--yellow); }
+  .wordmark span:nth-child(5n+4) { color: var(--green); }
+  .wordmark span:nth-child(5n+5) { color: var(--red); }
+
+  .pf-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .pf-nav a {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 15px;
+    color: var(--muted); white-space: nowrap; transition: background .15s, color .15s;
+  }
+  .pf-nav a:hover { background: var(--chip); color: var(--text); }
+  .pf-nav a[aria-current="page"] { color: var(--text); font-weight: 500; background: var(--chip); }
+  .pf-nav .nav-badge {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600;
+  }
+
+  .user-menu { position: relative; flex: none; }
+  .user-menu-btn {
+    width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .15s, border-color .15s;
+  }
+  .user-menu-btn:hover,
+  .user-menu-btn[aria-expanded="true"] { background: var(--chip); border-color: var(--blue); }
+  .user-menu-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .user-menu-dropdown {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 80;
+    min-width: 220px; max-width: 280px; padding: 6px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: 0 10px 28px rgba(0,0,0,.18);
+  }
+  .user-menu-dropdown[hidden] { display: none; }
+  .user-menu-email {
+    padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--muted); word-break: break-all;
+  }
+  .user-menu-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border-radius: 8px;
+    text-decoration: none; font-size: 14px; font-weight: 500; color: var(--text);
+  }
+  .user-menu-item:hover { background: var(--chip); }
+  .user-menu-item[aria-current="page"] { background: var(--chip); color: var(--blue); }
+  .user-menu-item.logout { color: var(--red); }
+
   .admin-nav-toggle {
     display: none; position: relative; align-items: center; justify-content: center;
     width: 40px; height: 40px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
@@ -39,17 +99,18 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
   }
   .admin-nav-scrim.open { opacity: 1; visibility: visible; pointer-events: auto; }
   .admin-drawer {
-    position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(300px, 85vw);
-    background: var(--bg); border-left: 1px solid var(--line); box-shadow: 0 0 24px rgba(0,0,0,.35);
-    display: flex; flex-direction: column; padding: 14px 16px 20px;
-    transform: translateX(100%); visibility: hidden; pointer-events: none;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 70; width: min(300px, 85vw);
+    background: var(--bg); border-right: 1px solid var(--line); box-shadow: 0 0 24px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; padding: 12px 16px 20px;
+    transform: translateX(-100%); visibility: hidden; pointer-events: none;
     transition: transform .22s ease, visibility .22s ease;
   }
   .admin-drawer.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
   .admin-drawer-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
+    padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line);
   }
+  .admin-drawer-head .wordmark { font-size: 24px; }
   .admin-drawer-close {
     width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
     background: var(--surface); color: var(--text); font-size: 20px; line-height: 1;
@@ -60,19 +121,25 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
     font-size: 13px; color: var(--muted); padding: 6px 10px 12px; margin-bottom: 6px;
     border-bottom: 1px solid var(--line); word-break: break-word;
   }
-  .admin-drawer-links { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .admin-drawer-links { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
   .admin-drawer-links a {
-    display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
-    border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 500;
-    color: var(--text); border: 1px solid var(--line); background: var(--surface);
+    display: flex; align-items: center; justify-content: space-between; padding: 11px 12px;
+    border-radius: 10px; text-decoration: none; font-size: 15px; color: var(--text);
   }
-  .admin-drawer-links a:hover { border-color: var(--blue); background: var(--chip); }
-  .admin-drawer-links a.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-  .admin-drawer-links a.logout { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--line)); margin-top: 6px; }
+  .admin-drawer-links a:hover { background: var(--chip); }
+  .admin-drawer-links a.primary { background: var(--chip); font-weight: 500; color: var(--blue); }
+  .admin-drawer-links a.logout { color: var(--red); margin-top: 6px; }
   body.admin-nav-open { overflow: hidden; }
-  @media (max-width: 900px) {
-    header.topbar .top-actions { display: none; }
+  @media (max-width: 960px) {
+    .pf-nav, .user-menu { display: none; }
     .admin-nav-toggle { display: inline-flex; }
+  }
+  @media (max-width: 600px) {
+    .pf-header-container { padding: 0 16px; }
+    .pf-header-bar { gap: 10px; }
+    .pf-header-bar .wordmark { font-size: 23px; }
+    .admin-nav-toggle { width: 36px; height: 36px; }
+    main { padding-left: 16px; padding-right: 16px; }
   }
   .pf-tooltip {
     position: fixed; z-index: 90; max-width: min(320px, calc(100vw - 24px));
@@ -89,43 +156,57 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
   }
 </style>
 
-<header class="topbar">
-  <a class="brand-mini" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
-  <div class="top-actions">
-    <a href="<?= esc($adminUrl, 'attr') ?>" class="btn-ghost">Abrir generador</a>
-    <?php if ($userRole === 'superadmin'): ?>
-      <a href="<?= esc($usersUrl, 'attr') ?>" class="<?= $activePage === 'users' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'users' ? ' aria-current="page"' : '' ?>>Usuarios</a>
-      <a href="<?= esc($analyticsUrl, 'attr') ?>" class="<?= $activePage === 'analytics' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'analytics' ? ' aria-current="page"' : '' ?>>
-        Analítica
-        <?php if ($recentRegCount > 0): ?>
-          <span class="nav-badge" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
-        <?php endif; ?>
-      </a>
-      <a href="<?= esc($methodologyUrl, 'attr') ?>" class="<?= $activePage === 'methodology' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'methodology' ? ' aria-current="page"' : '' ?>>Metodología</a>
-      <a href="<?= esc($settingsUrl, 'attr') ?>" class="<?= $activePage === 'settings' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'settings' ? ' aria-current="page"' : '' ?>>Configuración</a>
-    <?php endif; ?>
-    <a href="<?= esc($profileUrl, 'attr') ?>" class="<?= $activePage === 'profile' ? 'btn-link' : 'btn-ghost' ?>"<?= $activePage === 'profile' ? ' aria-current="page"' : '' ?>>Mi perfil</a>
-    <span class="user-email"><?= esc($userEmail) ?></span>
-    <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
+<header class="site-header">
+  <div class="pf-header-container pf-header-bar">
+    <button type="button" class="admin-nav-toggle" id="adminNavToggle" aria-expanded="false" aria-controls="adminDrawer" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <?php if ($userRole === 'superadmin' && $recentRegCount > 0): ?>
+        <span class="admin-nav-dot" aria-hidden="true"><?= $recentRegCount ?></span>
+      <?php endif; ?>
+    </button>
+    <a class="wordmark" href="<?= esc($adminUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
+    <nav class="pf-nav" aria-label="Principal">
+      <a href="<?= esc($adminUrl, 'attr') ?>">Abrir generador</a>
+      <?php if ($userRole === 'superadmin'): ?>
+        <a href="<?= esc($dashboardUrl, 'attr') ?>"<?= $activePage === 'dashboard' ? ' aria-current="page"' : '' ?>>Dashboard</a>
+        <a href="<?= esc($usersUrl, 'attr') ?>"<?= $activePage === 'users' ? ' aria-current="page"' : '' ?>>Usuarios</a>
+        <a href="<?= esc($analyticsUrl, 'attr') ?>"<?= $activePage === 'analytics' ? ' aria-current="page"' : '' ?>>
+          Analítica
+          <?php if ($recentRegCount > 0): ?>
+            <span class="nav-badge" title="<?= esc($badgeTitle, 'attr') ?>"><?= $recentRegCount ?></span>
+          <?php endif; ?>
+        </a>
+        <a href="<?= esc($methodologyUrl, 'attr') ?>"<?= $activePage === 'methodology' ? ' aria-current="page"' : '' ?>>Metodología</a>
+        <a href="<?= esc($settingsUrl, 'attr') ?>"<?= $activePage === 'settings' ? ' aria-current="page"' : '' ?>>Configuración</a>
+      <?php endif; ?>
+    </nav>
+    <div class="user-menu">
+      <button type="button" class="user-menu-btn" id="userMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenuDropdown" aria-label="Menú de usuario">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>
+        </svg>
+      </button>
+      <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" hidden>
+        <div class="user-menu-email"><?= esc($userEmail) ?></div>
+        <a href="<?= esc($profileUrl, 'attr') ?>" class="user-menu-item" role="menuitem"<?= $activePage === 'profile' ? ' aria-current="page"' : '' ?>>Mi perfil</a>
+        <a href="<?= esc($logoutUrl, 'attr') ?>" class="user-menu-item logout" role="menuitem">Cerrar sesión</a>
+      </div>
+    </div>
   </div>
-  <button type="button" class="admin-nav-toggle" id="adminNavToggle" aria-expanded="false" aria-controls="adminDrawer" aria-label="Abrir menú">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    <?php if ($userRole === 'superadmin' && $recentRegCount > 0): ?>
-      <span class="admin-nav-dot" aria-hidden="true"><?= $recentRegCount ?></span>
-    <?php endif; ?>
-  </button>
 </header>
 
 <div class="admin-nav-scrim" id="adminNavScrim" aria-hidden="true"></div>
 <nav class="admin-drawer" id="adminDrawer" aria-label="Menú de administración" aria-hidden="true">
   <div class="admin-drawer-head">
-    <span class="brand-mini" aria-hidden="true"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></span>
+    <span class="wordmark" aria-hidden="true"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></span>
     <button type="button" class="admin-drawer-close" id="adminNavClose" aria-label="Cerrar menú">×</button>
   </div>
   <div class="admin-drawer-user"><?= esc($userEmail) ?></div>
   <div class="admin-drawer-links">
     <a href="<?= esc($adminUrl, 'attr') ?>">Abrir generador</a>
     <?php if ($userRole === 'superadmin'): ?>
+      <a href="<?= esc($dashboardUrl, 'attr') ?>"<?= $activePage === 'dashboard' ? ' class="primary" aria-current="page"' : '' ?>>Dashboard</a>
       <a href="<?= esc($usersUrl, 'attr') ?>"<?= $activePage === 'users' ? ' class="primary" aria-current="page"' : '' ?>>Usuarios</a>
       <a href="<?= esc($analyticsUrl, 'attr') ?>"<?= $activePage === 'analytics' ? ' class="primary" aria-current="page"' : '' ?>>
         <span>Analítica</span>
@@ -147,31 +228,55 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
     const closeBtn = document.getElementById('adminNavClose');
     const drawer = document.getElementById('adminDrawer');
     const scrim = document.getElementById('adminNavScrim');
-    if (!toggle || !drawer || !scrim) return;
+    if (toggle && drawer && scrim) {
+      function setOpen(open) {
+        drawer.classList.toggle('open', open);
+        scrim.classList.toggle('open', open);
+        document.body.classList.toggle('admin-nav-open', open);
+        drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        if (open && closeBtn) closeBtn.focus();
+      }
 
-    function setOpen(open) {
-      drawer.classList.toggle('open', open);
-      scrim.classList.toggle('open', open);
-      document.body.classList.toggle('admin-nav-open', open);
-      drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-      if (open && closeBtn) closeBtn.focus();
+      toggle.addEventListener('click', () => setOpen(!drawer.classList.contains('open')));
+      if (closeBtn) closeBtn.addEventListener('click', () => { setOpen(false); toggle.focus(); });
+      scrim.addEventListener('click', () => setOpen(false));
+      drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && drawer.classList.contains('open')) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+      window.matchMedia('(min-width: 961px)').addEventListener('change', e => {
+        if (e.matches) setOpen(false);
+      });
     }
 
-    toggle.addEventListener('click', () => setOpen(!drawer.classList.contains('open')));
-    if (closeBtn) closeBtn.addEventListener('click', () => { setOpen(false); toggle.focus(); });
-    scrim.addEventListener('click', () => setOpen(false));
-    drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && drawer.classList.contains('open')) {
-        setOpen(false);
-        toggle.focus();
+    const userBtn = document.getElementById('userMenuBtn');
+    const userDrop = document.getElementById('userMenuDropdown');
+    if (userBtn && userDrop) {
+      function setUserOpen(open) {
+        userDrop.hidden = !open;
+        userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       }
-    });
-    window.matchMedia('(min-width: 901px)').addEventListener('change', e => {
-      if (e.matches) setOpen(false);
-    });
+      userBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        setUserOpen(userDrop.hidden);
+      });
+      document.addEventListener('click', e => {
+        if (!userDrop.hidden && !userDrop.contains(e.target) && e.target !== userBtn) {
+          setUserOpen(false);
+        }
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !userDrop.hidden) {
+          setUserOpen(false);
+          userBtn.focus();
+        }
+      });
+    }
   })();
 
   (function () {

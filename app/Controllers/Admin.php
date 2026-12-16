@@ -5,7 +5,12 @@ namespace App\Controllers;
 use App\Libraries\QuotaService;
 use App\Libraries\SettingsService;
 use App\Libraries\Visitor;
+use App\Models\AiToolModel;
 use App\Models\DailyAnalyticsModel;
+use App\Models\PromptCategoryModalityModel;
+use App\Models\PromptCategoryModel;
+use App\Models\PromptCategoryRuleModel;
+use App\Models\PromptParameterModel;
 use App\Models\UserModel;
 use App\Models\VisitorAnalyticsModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -53,6 +58,80 @@ class Admin extends BaseController
                 'recentRegCount'   => $recentReg,
                 'logoutUrl'        => site_url('logout'),
             ],
+        ]);
+    }
+
+    /** Dashboard principal de resumen para superadmin (/admin/dashboard). */
+    public function dashboard(): string
+    {
+        $range = (string) ($this->request->getGet('range') ?? '30d');
+        if (! in_array($range, ['today', '7d', '30d', 'all'], true)) {
+            $range = '30d';
+        }
+
+        $users = (new UserModel())->listAll();
+        $userStats = [
+            'total'       => count($users),
+            'active'      => 0,
+            'blocked'     => 0,
+            'superadmins' => 0,
+        ];
+        foreach ($users as $u) {
+            if (! empty($u['is_blocked'])) {
+                $userStats['blocked']++;
+            } else {
+                $userStats['active']++;
+            }
+            if (($u['role'] ?? '') === UserModel::ROLE_SUPERADMIN) {
+                $userStats['superadmins']++;
+            }
+        }
+
+        $dailyModel   = new DailyAnalyticsModel();
+        $daily        = $dailyModel->summary($range);
+        $series       = $dailyModel->dailySeries($range);
+        $visitorModel = new VisitorAnalyticsModel();
+        $visitorData  = $visitorModel->dashboard($range);
+        $recentReg    = $visitorModel->countRecentConversions();
+
+        $methodologyEntities = [
+            'categories' => ['label' => 'Categorías',       'model' => PromptCategoryModel::class],
+            'modalities' => ['label' => 'Modalidades',      'model' => PromptCategoryModalityModel::class],
+            'parameters' => ['label' => 'Parámetros',       'model' => PromptParameterModel::class],
+            'rules'      => ['label' => 'Reglas',           'model' => PromptCategoryRuleModel::class],
+            'aiTools'    => ['label' => 'Herramientas IA',  'model' => AiToolModel::class],
+        ];
+        $methodologyStats = [];
+        foreach ($methodologyEntities as $key => $cfg) {
+            /** @var \CodeIgniter\Model $m */
+            $m      = new $cfg['model']();
+            $total  = $m->countAllResults(false);
+            $active = $m->where('is_active', 1)->countAllResults();
+            $methodologyStats[$key] = [
+                'label'    => $cfg['label'],
+                'total'    => (int) $total,
+                'active'   => (int) $active,
+                'inactive' => max(0, (int) $total - (int) $active),
+            ];
+        }
+
+        return view('admin/dashboard', [
+            'range'            => $range,
+            'userStats'        => $userStats,
+            'daily'            => $daily,
+            'series'           => $series,
+            'visitorData'      => $visitorData,
+            'methodologyStats' => $methodologyStats,
+            'recentRegCount'   => $recentReg,
+            'userEmail'        => (string) (session()->get('user_email') ?? ''),
+            'adminUrl'         => site_url('admin'),
+            'dashboardUrl'     => site_url('admin/dashboard'),
+            'usersUrl'         => site_url('admin/users'),
+            'analyticsUrl'     => site_url('admin/analytics'),
+            'methodologyUrl'   => site_url('admin/methodology'),
+            'settingsUrl'      => site_url('admin/settings'),
+            'profileUrl'       => site_url('admin/profile'),
+            'logoutUrl'        => site_url('logout'),
         ]);
     }
 

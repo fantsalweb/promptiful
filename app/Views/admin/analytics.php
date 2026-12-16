@@ -92,7 +92,7 @@ function infoBtn(string $id): string
   .user-email { font-size: 13px; color: var(--muted); }
   .logout-link { font-size: 14px; color: var(--red); text-decoration: none; font-weight: 500; }
 
-  main { width: 100%; max-width: 1100px; margin: 32px auto; padding: 0 20px 48px; flex: 1; }
+  main { width: 100%; max-width: 1080px; margin: 32px auto; padding: 0 24px 48px; flex: 1; }
   .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 500; }
   .sub { margin: 0; color: var(--muted); font-size: 14.5px; }

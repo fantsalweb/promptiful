@@ -84,7 +84,7 @@ $jsonFlags      = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | 
   .logout-link:hover { text-decoration: underline; }
 
   main {
-    width: 100%; max-width: 960px; margin: 32px auto; padding: 0 20px; flex: 1;
+    width: 100%; max-width: 1080px; margin: 32px auto; padding: 0 24px; flex: 1;
   }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 500; }
   .sub { margin: 0 0 24px; color: var(--muted); font-size: 15px; }

@@ -16,6 +16,7 @@ $limit       = $limit ?? null;
 $userEmail   = $userEmail ?? ($pf['userEmail'] ?? '');
 $userRole    = $userRole ?? ($pf['userRole'] ?? 'user');
 $usersUrl       = $pf['usersUrl'] ?? site_url('admin/users');
+$dashboardUrl   = $pf['dashboardUrl'] ?? site_url('admin/dashboard');
 $analyticsUrl   = $pf['analyticsUrl'] ?? site_url('admin/analytics');
 $methodologyUrl = $pf['methodologyUrl'] ?? site_url('admin/methodology');
 $settingsUrl    = $pf['settingsUrl'] ?? site_url('admin/settings');
@@ -124,47 +125,76 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   /* Barra superior y modales */
   promptiful-tool .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 25;
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
     transition: left .2s ease;
   }
   body.tool-standalone.has-history-rail promptiful-tool .topbar { left: var(--rail); }
   body.tool-standalone.has-history-rail.side-open promptiful-tool .topbar { left: var(--panel); }
-  promptiful-tool .topbar-left { display: flex; align-items: center; gap: 14px; }
-  promptiful-tool .brand-mini {
+  promptiful-tool .pf-header-container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+  promptiful-tool .pf-header-bar { display: flex; align-items: center; gap: 20px; height: 64px; }
+  promptiful-tool .wordmark {
     font-family: "Product Sans", "Google Sans", Outfit, sans-serif;
-    font-weight: 600; font-size: 22px; letter-spacing: -.5px; text-decoration: none;
+    font-weight: 500; font-size: 28px; letter-spacing: -1px; line-height: 1; text-decoration: none;
+    display: inline-flex; flex: none;
   }
-  promptiful-tool .brand-mini span:nth-child(5n+1) { color: var(--blue); }
-  promptiful-tool .brand-mini span:nth-child(5n+2) { color: var(--red); }
-  promptiful-tool .brand-mini span:nth-child(5n+3) { color: var(--yellow); }
-  promptiful-tool .brand-mini span:nth-child(5n+4) { color: var(--green); }
-  promptiful-tool .brand-mini span:nth-child(5n+5) { color: var(--red); }
-  promptiful-tool .top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  promptiful-tool .about-link {
-    background: none; border: 0; box-shadow: none; padding: 6px 4px; height: auto;
-    font-size: 14px; color: var(--text); text-decoration: none; border-radius: 4px; cursor: pointer;
+  promptiful-tool .wordmark span:nth-child(5n+1) { color: var(--blue); }
+  promptiful-tool .wordmark span:nth-child(5n+2) { color: var(--red); }
+  promptiful-tool .wordmark span:nth-child(5n+3) { color: var(--yellow); }
+  promptiful-tool .wordmark span:nth-child(5n+4) { color: var(--green); }
+  promptiful-tool .wordmark span:nth-child(5n+5) { color: var(--red); }
+
+  promptiful-tool .pf-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  promptiful-tool .pf-nav a,
+  promptiful-tool .pf-nav button.nav-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px; height: auto; border: 0; border-radius: 8px; background: transparent;
+    text-decoration: none; font: 400 15px Roboto, Arial, sans-serif; color: var(--muted);
+    white-space: nowrap; cursor: pointer; box-shadow: none;
+    transition: background .15s, color .15s;
   }
-  promptiful-tool .about-link:hover { text-decoration: underline; background: none; }
-  promptiful-tool .btn-link {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
-    background: var(--blue); color: #fff; text-decoration: none; font-size: 14px; font-weight: 500;
+  promptiful-tool .pf-nav a:hover,
+  promptiful-tool .pf-nav button.nav-link:hover { background: var(--chip); color: var(--text); border: 0; box-shadow: none; }
+  promptiful-tool .pf-nav a[aria-current="page"] { color: var(--text); font-weight: 500; background: var(--chip); }
+  promptiful-tool .pf-nav .nav-badge {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600;
   }
-  promptiful-tool .btn-link:hover { background: #3b78e7; }
-  promptiful-tool .btn-ghost {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--chip); color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500;
+
+  promptiful-tool .user-menu { position: relative; flex: none; }
+  promptiful-tool .user-menu-btn {
+    width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text); cursor: pointer; box-shadow: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .15s, border-color .15s;
   }
-  promptiful-tool .btn-ghost:hover { border-color: var(--blue); }
-  promptiful-tool .user-email { font-size: 13px; color: var(--muted); }
-  promptiful-tool .logout-link { font-size: 14px; color: var(--red); text-decoration: none; font-weight: 500; }
-  promptiful-tool .logout-link:hover { text-decoration: underline; }
+  promptiful-tool .user-menu-btn:hover,
+  promptiful-tool .user-menu-btn[aria-expanded="true"] { background: var(--chip); border-color: var(--blue); box-shadow: none; }
+  promptiful-tool .user-menu-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  promptiful-tool .user-menu-dropdown {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 80; text-align: left;
+    min-width: 220px; max-width: 280px; padding: 6px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: 0 10px 28px rgba(0,0,0,.18);
+  }
+  promptiful-tool .user-menu-dropdown[hidden] { display: none; }
+  promptiful-tool .user-menu-email {
+    padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--muted); word-break: break-all;
+  }
+  promptiful-tool .user-menu-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border-radius: 8px;
+    text-decoration: none; font-size: 14px; font-weight: 500; color: var(--text); box-sizing: border-box;
+  }
+  promptiful-tool .user-menu-item:hover { background: var(--chip); }
+  promptiful-tool .user-menu-item.logout { color: var(--red); }
+
   promptiful-tool .admin-nav-toggle {
     display: none; position: relative; align-items: center; justify-content: center;
     width: 40px; height: 40px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--surface); color: var(--text); cursor: pointer; flex: none;
+    background: var(--surface); color: var(--text); cursor: pointer; flex: none; box-shadow: none;
   }
-  promptiful-tool .admin-nav-toggle:hover { background: var(--chip); }
+  promptiful-tool .admin-nav-toggle:hover { background: var(--chip); border-color: var(--line); box-shadow: none; }
   promptiful-tool .admin-nav-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   promptiful-tool .admin-nav-dot {
     position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
@@ -177,46 +207,54 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   }
   promptiful-tool .admin-nav-scrim.open { opacity: 1; visibility: visible; pointer-events: auto; }
   promptiful-tool .admin-drawer {
-    position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(300px, 85vw);
-    background: var(--bg); border-left: 1px solid var(--line); box-shadow: 0 0 24px rgba(0,0,0,.35);
-    display: flex; flex-direction: column; padding: 14px 16px 20px; text-align: left;
-    transform: translateX(100%); visibility: hidden; pointer-events: none;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 70; width: min(300px, 85vw);
+    background: var(--bg); border-right: 1px solid var(--line); box-shadow: 0 0 24px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; padding: 12px 16px 20px; text-align: left;
+    transform: translateX(-100%); visibility: hidden; pointer-events: none;
     transition: transform .22s ease, visibility .22s ease;
   }
   promptiful-tool .admin-drawer.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
   promptiful-tool .admin-drawer-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
+    padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line);
   }
+  promptiful-tool .admin-drawer-head .wordmark { font-size: 24px; }
   promptiful-tool .admin-drawer-close {
     width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
     background: var(--surface); color: var(--text); font-size: 20px; line-height: 1;
-    cursor: pointer; display: grid; place-items: center; flex: none;
+    cursor: pointer; display: grid; place-items: center; flex: none; box-shadow: none;
   }
-  promptiful-tool .admin-drawer-close:hover { background: var(--chip); }
+  promptiful-tool .admin-drawer-close:hover { background: var(--chip); border-color: var(--line); box-shadow: none; }
   promptiful-tool .admin-drawer-user {
     font-size: 13px; color: var(--muted); padding: 6px 10px 12px; margin-bottom: 6px;
     border-bottom: 1px solid var(--line); word-break: break-word;
   }
-  promptiful-tool .admin-drawer-links { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  promptiful-tool .admin-drawer-links { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
   promptiful-tool .admin-drawer-links a,
   promptiful-tool .admin-drawer-links button {
-    display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px;
-    border-radius: 10px; text-decoration: none; font: 500 15px Roboto, Arial, sans-serif;
-    color: var(--text); border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; width: 100%; height: auto; padding: 11px 12px;
+    border-radius: 10px; text-decoration: none; font: 400 15px Roboto, Arial, sans-serif;
+    color: var(--text); border: 0; background: transparent; cursor: pointer; text-align: left; box-shadow: none;
   }
   promptiful-tool .admin-drawer-links a:hover,
-  promptiful-tool .admin-drawer-links button:hover { border-color: var(--blue); background: var(--chip); }
-  promptiful-tool .admin-drawer-links a.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-  promptiful-tool .admin-drawer-links a.logout { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--line)); margin-top: 6px; }
+  promptiful-tool .admin-drawer-links button:hover { background: var(--chip); border: 0; box-shadow: none; }
+  promptiful-tool .admin-drawer-links a.primary { background: var(--chip); font-weight: 500; color: var(--blue); }
+  promptiful-tool .admin-drawer-links a.logout { color: var(--red); margin-top: 6px; }
   promptiful-tool .admin-drawer-badge {
     display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
     border-radius: 999px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600;
   }
   body.admin-nav-open { overflow: hidden; }
-  @media (max-width: 900px) {
-    promptiful-tool.has-admin-nav .top-actions { display: none; }
+  @media (max-width: 960px) {
+    promptiful-tool.has-admin-nav .pf-nav,
+    promptiful-tool.has-admin-nav .user-menu { display: none; }
     promptiful-tool.has-admin-nav .admin-nav-toggle { display: inline-flex; }
+  }
+  @media (max-width: 600px) {
+    promptiful-tool .pf-header-container { padding: 0 16px; }
+    promptiful-tool .pf-header-bar { gap: 10px; }
+    promptiful-tool .pf-header-bar .wordmark { font-size: 23px; }
+    promptiful-tool .admin-nav-toggle { width: 36px; height: 36px; }
   }
   dialog.pf-dialog {
     border: 0; padding: 0; border-radius: 16px; width: min(560px, calc(100% - 32px));
@@ -544,47 +582,60 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
 >
   <?php if ($showTopbar): ?>
   <header class="topbar">
-    <div class="topbar-left">
-      <a class="brand-mini" href="<?= esc($appUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
-    </div>
-    <div class="top-actions">
-      <?php if ($userEmail === ''): ?>
-        <a href="<?= esc(site_url('/'), 'attr') ?>" class="about-link">Inicio</a>
-      <?php endif; ?>
-      <button type="button" class="about-link" id="helpLink">Ayuda</button>
+    <div class="pf-header-container pf-header-bar">
       <?php if ($userEmail !== ''): ?>
-        <a href="<?= esc($appUrl, 'attr') ?>" class="btn-link" aria-current="page">Abrir generador</a>
-        <?php if ($userRole === 'superadmin'): ?>
-          <a href="<?= esc($usersUrl, 'attr') ?>" class="btn-ghost">Usuarios</a>
-          <a href="<?= esc($analyticsUrl, 'attr') ?>" class="btn-ghost">
-            Analítica
-            <?php if ($recentReg > 0): ?>
-              <span style="display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;"><?= $recentReg ?></span>
-            <?php endif; ?>
-          </a>
-          <a href="<?= esc($methodologyUrl, 'attr') ?>" class="btn-ghost">Metodología</a>
-          <a href="<?= esc($settingsUrl, 'attr') ?>" class="btn-ghost">Configuración</a>
+        <button type="button" class="admin-nav-toggle" id="adminNavToggle" aria-expanded="false" aria-controls="adminDrawer" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <?php if ($userRole === 'superadmin' && $recentReg > 0): ?>
+            <span class="admin-nav-dot" aria-hidden="true"><?= $recentReg ?></span>
+          <?php endif; ?>
+        </button>
+      <?php endif; ?>
+      <a class="wordmark" href="<?= esc($appUrl, 'attr') ?>" aria-label="Promptiful"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
+      <nav class="pf-nav" aria-label="Principal">
+        <?php if ($userEmail === ''): ?>
+          <a href="<?= esc(site_url('/'), 'attr') ?>">Inicio</a>
         <?php endif; ?>
-        <a href="<?= esc($profileUrl, 'attr') ?>" class="btn-ghost">Mi perfil</a>
-        <span class="user-email"><?= esc($userEmail) ?></span>
-        <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout-link">Cerrar sesión</a>
+        <button type="button" class="nav-link" id="helpLink">Ayuda</button>
+        <?php if ($userEmail !== ''): ?>
+          <a href="<?= esc($appUrl, 'attr') ?>" aria-current="page">Abrir generador</a>
+          <?php if ($userRole === 'superadmin'): ?>
+            <a href="<?= esc($dashboardUrl, 'attr') ?>">Dashboard</a>
+            <a href="<?= esc($usersUrl, 'attr') ?>">Usuarios</a>
+            <a href="<?= esc($analyticsUrl, 'attr') ?>">
+              Analítica
+              <?php if ($recentReg > 0): ?>
+                <span class="nav-badge"><?= $recentReg ?></span>
+              <?php endif; ?>
+            </a>
+            <a href="<?= esc($methodologyUrl, 'attr') ?>">Metodología</a>
+            <a href="<?= esc($settingsUrl, 'attr') ?>">Configuración</a>
+          <?php endif; ?>
+        <?php endif; ?>
+      </nav>
+      <?php if ($userEmail !== ''): ?>
+        <div class="user-menu">
+          <button type="button" class="user-menu-btn" id="userMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenuDropdown" aria-label="Menú de usuario">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>
+            </svg>
+          </button>
+          <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" hidden>
+            <div class="user-menu-email"><?= esc($userEmail) ?></div>
+            <a href="<?= esc($profileUrl, 'attr') ?>" class="user-menu-item" role="menuitem">Mi perfil</a>
+            <a href="<?= esc($logoutUrl, 'attr') ?>" class="user-menu-item logout" role="menuitem">Cerrar sesión</a>
+          </div>
+        </div>
       <?php endif; ?>
     </div>
-    <?php if ($userEmail !== ''): ?>
-      <button type="button" class="admin-nav-toggle" id="adminNavToggle" aria-expanded="false" aria-controls="adminDrawer" aria-label="Abrir menú">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <?php if ($userRole === 'superadmin' && $recentReg > 0): ?>
-          <span class="admin-nav-dot" aria-hidden="true"><?= $recentReg ?></span>
-        <?php endif; ?>
-      </button>
-    <?php endif; ?>
   </header>
 
   <?php if ($userEmail !== ''): ?>
   <div class="admin-nav-scrim" id="adminNavScrim" aria-hidden="true"></div>
   <nav class="admin-drawer" id="adminDrawer" aria-label="Menú de administración" aria-hidden="true">
     <div class="admin-drawer-head">
-      <span class="brand-mini" aria-hidden="true"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></span>
+      <span class="wordmark" aria-hidden="true"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></span>
       <button type="button" class="admin-drawer-close" id="adminNavClose" aria-label="Cerrar menú">×</button>
     </div>
     <div class="admin-drawer-user"><?= esc($userEmail) ?></div>
@@ -592,6 +643,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
       <button type="button" id="helpLinkMobile">Ayuda</button>
       <a href="<?= esc($appUrl, 'attr') ?>" class="primary" aria-current="page">Abrir generador</a>
       <?php if ($userRole === 'superadmin'): ?>
+        <a href="<?= esc($dashboardUrl, 'attr') ?>">Dashboard</a>
         <a href="<?= esc($usersUrl, 'attr') ?>">Usuarios</a>
         <a href="<?= esc($analyticsUrl, 'attr') ?>">
           <span>Analítica</span>
@@ -1717,8 +1769,32 @@ if (!customElements.get('promptiful-tool')) {
               adminToggle.focus();
             }
           });
-          window.matchMedia('(min-width: 901px)').addEventListener('change', e => {
+          window.matchMedia('(min-width: 961px)').addEventListener('change', e => {
             if (e.matches) setAdminNavOpen(false);
+          });
+        }
+
+        const userBtn = $('userMenuBtn');
+        const userDrop = $('userMenuDropdown');
+        if (userBtn && userDrop) {
+          function setUserOpen(open) {
+            userDrop.hidden = !open;
+            userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+          userBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            setUserOpen(userDrop.hidden);
+          });
+          document.addEventListener('click', e => {
+            if (!userDrop.hidden && !userDrop.contains(e.target) && e.target !== userBtn) {
+              setUserOpen(false);
+            }
+          });
+          document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !userDrop.hidden) {
+              setUserOpen(false);
+              userBtn.focus();
+            }
           });
         }
       }

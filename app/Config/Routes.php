@@ -13,6 +13,7 @@ $routes->get('admin', 'Admin::index', ['filter' => 'auth']);
 $routes->get('admin/profile', 'Admin::profile', ['filter' => 'auth']);
 $routes->post('admin/profile/save', 'Admin::saveProfile', ['filter' => 'auth']);
 $routes->post('admin/profile/delete', 'Admin::deleteAccount', ['filter' => 'auth']);
+$routes->get('admin/dashboard', 'Admin::dashboard', ['filter' => 'auth:superadmin']);
 $routes->get('admin/users', 'Admin::users', ['filter' => 'auth:superadmin']);
 $routes->post('admin/users/save', 'Admin::saveUser', ['filter' => 'auth:superadmin']);
 $routes->post('admin/users/toggle', 'Admin::toggleUserBlock', ['filter' => 'auth:superadmin']);

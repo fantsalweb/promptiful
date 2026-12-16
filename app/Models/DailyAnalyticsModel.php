@@ -179,6 +179,40 @@ class DailyAnalyticsModel extends Model
         ];
     }
 
+    /**
+     * Serie diaria cronológica (ASC) para gráficos de evolución en el dashboard.
+     *
+     * @return list<array{date:string,pageviews:int,prompts:int,questions:int,registrations:int}>
+     */
+    public function dailySeries(string $range = '30d'): array
+    {
+        $since = match ($range) {
+            'today' => date('Y-m-d'),
+            '7d'    => date('Y-m-d', time() - 7 * 86400),
+            '30d'   => date('Y-m-d', time() - 30 * 86400),
+            default => null,
+        };
+
+        $q = $this->db->table($this->table);
+        if ($since !== null) {
+            $q->where('stat_date >=', $since);
+        }
+        $rows = $q->orderBy('stat_date', 'ASC')->get()->getResultArray();
+
+        $series = [];
+        foreach ($rows as $r) {
+            $series[] = [
+                'date'          => (string) $r['stat_date'],
+                'pageviews'     => (int) $r['pageviews_home'] + (int) $r['pageviews_app'],
+                'prompts'       => (int) $r['prompts_total'],
+                'questions'     => (int) $r['questions_total'],
+                'registrations' => (int) $r['registrations_total'],
+            ];
+        }
+
+        return $series;
+    }
+
     public static function sanitizeUtm(string $val, int $max): string
     {
         $v = mb_strtolower(trim($val));

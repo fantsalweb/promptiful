@@ -254,4 +254,15 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Tooltips flotantes unificados (`app/Views/partials/admin_topbar.php` y `app/Views/partials/tool_component.php`):** todos los iconos `(i)` de Analítica, Usuarios, Metodología (`.pf-tooltip`) y preguntas dinámicas del generador (`.q-help-tooltip`) se muestran en tooltips flotantes (`position: fixed`, ajustados al viewport) al pasar el ratón, enfocar o hacer clic/tap, cerrándose al salir o pulsar `Escape`.
 - **Visibilidad del selector de modalidad (`app/Views/partials/tool_component.php`):** añadida la regla `.q-category-picker[hidden] { display: none; }` para ocultar `#modalityPickerWrap` cuando la categoría activa no tiene modalidades y ocultar `#categoryPickerWrap` si no hay categorías activas.
 
+## Hito 32 · Cabecera unificada con la landing, menú de usuario y Dashboard `/admin/dashboard`
+
+- **Cabecera y menú de usuarios registrados (`app/Views/partials/admin_topbar.php`, `app/Views/partials/tool_component.php`):**
+  - Diseño alineado con `landing.php`: barra translúcida de `64px` (`backdrop-filter: blur(8px)`), contenedor interior centrado (`max-width: 1080px`, `padding: 0 24px`, `16px` en `<=600px`), logo `.wordmark` a `28px` (`23px` en móvil) y enlaces de navegación limpios con estado activo.
+  - Nuevo botón circular de usuario (`#userMenuBtn`) con submenú desplegable (`#userMenuDropdown`) que agrupa el correo, **Mi perfil** y **Cerrar sesión**.
+  - En tablet/móvil (`<=960px`), botón hamburguesa a la izquierda del logo y drawer lateral deslizante desde la izquierda.
+- **Ancho y reglas responsivas unificadas (`app/Views/admin/{users,analytics,methodology,settings,profile}.php`):** `<main>` pasa a `max-width: 1080px` con `padding: 0 24px` (`16px` en `<=600px`) en todas las vistas de administración para alinear el contenido con la cabecera y la landing.
+- **Nuevo Dashboard principal para superadmin (`/admin/dashboard`):**
+  - Nueva ruta en `app/Config/Routes.php` (`auth:superadmin`), `Admin::dashboard()`, `DailyAnalyticsModel::dailySeries()` y vista `app/Views/admin/dashboard.php`, con enlace **Dashboard** en la barra superior y drawer móvil.
+  - Selector de periodo (`Hoy`, `7 días`, `30 días`, `Todo`), tarjetas KPI y enlaces directos a `/admin/users`, `/admin/analytics` y `/admin/methodology`.
+  - Gráficos SVG propios sin dependencias externas (con tooltips interactivos y soporte claro/oscuro): evolución diaria (vistas y prompts), prompts por categoría, donut de dispositivos/canales y cobertura de metodología (activas vs inactivas).
 
