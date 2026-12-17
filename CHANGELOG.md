@@ -266,3 +266,14 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - Selector de periodo (`Hoy`, `7 días`, `30 días`, `Todo`), tarjetas KPI y enlaces directos a `/admin/users`, `/admin/analytics` y `/admin/methodology`.
   - Gráficos SVG propios sin dependencias externas (con tooltips interactivos y soporte claro/oscuro): evolución diaria (vistas y prompts), prompts por categoría, donut de dispositivos/canales y cobertura de metodología (activas vs inactivas).
 
+## Hito 33 · CMS de la landing page (`/admin/cms`)
+
+- **Base de datos y servicio (`landing_sections`):**
+  - Nueva migración `2026-12-16-100000_CreateLandingSectionsTable.php`, modelo `LandingSectionModel`, seeder `LandingCmsSeeder` (con los contenidos iniciales de la portada) y servicio `LandingCmsService` con lectura ordenada, sanitización por tipo de sección y *fallback* seguro.
+- **Panel CMS para superadmin (`/admin/cms`):**
+  - Controlador `AdminCms` (`index`, `save`, `toggle`, `reorder`), rutas protegidas por `auth:superadmin` y CSRF en `app/Config/Routes.php`, y enlace **CMS** en `admin_topbar.php` y `tool_component.php`.
+  - Vista `app/Views/admin/cms.php` con lista reordenable (`↑` / `↓`), toggle de visibilidad (`Ocultar` / `Activar`), botón **Ver landing ↗** y modal de edición estructurada para las 8 secciones (`hero`, `probar`, `incluye`, `como`, `anatomia`, `ejemplos`, `faq`, `cta`).
+- **Portada dinámica (`Home.php`, `landing.php` y `landing_examples.php`):**
+  - Renderiza únicamente las secciones activas en el orden configurado en BBDD, alterna automáticamente la clase `.alt` entre bloques visibles y sincroniza los enlaces del menú superior y móvil según `nav_label` y el orden activo.
+
+

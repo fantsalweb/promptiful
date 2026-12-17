@@ -16,14 +16,20 @@ $formatExcerpt = static function (string $text): string {
 
     return preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $escaped) ?? $escaped;
 };
+$exSectionAlt = $sectionAlt ?? ' alt';
+$exCms        = $cmsSection ?? [];
+$exColor      = in_array((string) ($exCms['color'] ?? 'green'), ['blue', 'red', 'yellow', 'green'], true) ? (string) ($exCms['color'] ?? 'green') : 'green';
+$exKicker     = (string) ($exCms['kicker'] ?? 'Ejemplos');
+$exTitle      = (string) ($exCms['title'] ?? 'Del «hazme algo» al prompt que da resultados');
+$exSubtitle   = (string) ($exCms['subtitle'] ?? 'Ideas sencillas convertidas en prompts especializados para distintas categorías.');
 ?>
 <?php if ($exampleCount > 0): ?>
-<section class="section alt" id="ejemplos">
+<section class="section<?= $exSectionAlt ?>" id="ejemplos">
   <div class="container">
-    <div class="section-head c-green">
-      <span class="kicker">Ejemplos</span>
-      <h2>Del «hazme algo» al prompt que da resultados</h2>
-      <p>Ideas sencillas convertidas en prompts especializados para distintas categorías.</p>
+    <div class="section-head c-<?= esc($exColor, 'attr') ?>">
+      <span class="kicker"><?= esc($exKicker) ?></span>
+      <h2><?= esc($exTitle) ?></h2>
+      <?php if ($exSubtitle !== ''): ?><p><?= esc($exSubtitle) ?></p><?php endif; ?>
     </div>
     <div class="grid grid-2">
       <?php foreach ($landingExamples as $idx => $ex): ?>

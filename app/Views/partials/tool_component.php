@@ -19,6 +19,7 @@ $usersUrl       = $pf['usersUrl'] ?? site_url('admin/users');
 $dashboardUrl   = $pf['dashboardUrl'] ?? site_url('admin/dashboard');
 $analyticsUrl   = $pf['analyticsUrl'] ?? site_url('admin/analytics');
 $methodologyUrl = $pf['methodologyUrl'] ?? site_url('admin/methodology');
+$cmsUrl         = $pf['cmsUrl'] ?? site_url('admin/cms');
 $settingsUrl    = $pf['settingsUrl'] ?? site_url('admin/settings');
 $profileUrl     = $pf['profileUrl'] ?? site_url('admin/profile');
 $recentReg      = (int) ($pf['recentRegCount'] ?? 0);
@@ -609,6 +610,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
               <?php endif; ?>
             </a>
             <a href="<?= esc($methodologyUrl, 'attr') ?>">Metodología</a>
+            <a href="<?= esc($cmsUrl, 'attr') ?>">CMS</a>
             <a href="<?= esc($settingsUrl, 'attr') ?>">Configuración</a>
           <?php endif; ?>
         <?php endif; ?>
@@ -652,6 +654,7 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
           <?php endif; ?>
         </a>
         <a href="<?= esc($methodologyUrl, 'attr') ?>">Metodología</a>
+        <a href="<?= esc($cmsUrl, 'attr') ?>">CMS</a>
         <a href="<?= esc($settingsUrl, 'attr') ?>">Configuración</a>
       <?php endif; ?>
       <a href="<?= esc($profileUrl, 'attr') ?>">Mi perfil</a>

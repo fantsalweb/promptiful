@@ -25,6 +25,10 @@ $routes->post('admin/methodology/reorder', 'AdminMethodology::reorder', ['filter
 $routes->post('admin/methodology/delete', 'AdminMethodology::delete', ['filter' => 'auth:superadmin']);
 $routes->get('admin/settings', 'AdminSettings::index', ['filter' => 'auth:superadmin']);
 $routes->post('admin/settings/save', 'AdminSettings::save', ['filter' => 'auth:superadmin']);
+$routes->get('admin/cms', 'AdminCms::index', ['filter' => 'auth:superadmin']);
+$routes->post('admin/cms/save', 'AdminCms::save', ['filter' => 'auth:superadmin']);
+$routes->post('admin/cms/toggle', 'AdminCms::toggle', ['filter' => 'auth:superadmin']);
+$routes->post('admin/cms/reorder', 'AdminCms::reorder', ['filter' => 'auth:superadmin']);
 $routes->get('logout', 'Api\Auth::logout');
 
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function (RouteCollection $routes): void {

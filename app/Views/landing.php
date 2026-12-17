@@ -339,6 +339,29 @@
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
+<?php
+$activeSections = $cmsSections ?? \App\Libraries\LandingCmsService::defaults();
+$anchorMap = ['hero' => '#top'];
+$navLinks = [];
+foreach ($activeSections as $_sec) {
+    $_k = (string) ($_sec['section_key'] ?? '');
+    $_nl = trim((string) ($_sec['nav_label'] ?? ''));
+    if ($_nl !== '' && $_k !== '') {
+        $navLinks[] = [
+            'href'  => $anchorMap[$_k] ?? ('#' . $_k),
+            'label' => $_nl,
+        ];
+    }
+}
+$iconSvgs = [
+    'chat'     => '<path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/>',
+    'list'     => '<path d="M3 14h4v-4H3v4zm0 5h4v-4H3v4zM3 9h4V5H3v4zm5 5h13v-4H8v4zm0 5h13v-4H8v4zM8 5v4h13V5H8z"/>',
+    'edit'     => '<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
+    'external' => '<path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>',
+    'info'     => '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>',
+    'history'  => '<path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>',
+];
+?>
 <header class="site-header">
   <div class="container bar">
     <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Abrir menú">
@@ -346,11 +369,9 @@
     </button>
     <a class="wordmark" href="#top" aria-label="Promptiful, ir al inicio de la página"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
     <nav class="nav" aria-label="Principal">
-      <a href="#incluye">Qué incluye</a>
-      <a href="#como">Cómo funciona</a>
-      <a href="#anatomia">Anatomía</a>
-      <a href="#ejemplos">Ejemplos</a>
-      <a href="#faq">Preguntas</a>
+      <?php foreach ($navLinks as $_nl): ?>
+        <a href="<?= esc($_nl['href'], 'attr') ?>"><?= esc($_nl['label']) ?></a>
+      <?php endforeach; ?>
     </nav>
     <div class="bar-actions">
       <a class="btn btn-primary" href="#probar">Probar ahora</a>
@@ -369,23 +390,30 @@
     <span class="wordmark" aria-hidden="true"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></span>
   </div>
   <div class="mobile-nav-links">
-    <a href="#incluye">Qué incluye</a>
-    <a href="#como">Cómo funciona</a>
-    <a href="#anatomia">Anatomía</a>
-    <a href="#ejemplos">Ejemplos</a>
-    <a href="#faq">Preguntas</a>
+    <?php foreach ($navLinks as $_nl): ?>
+      <a href="<?= esc($_nl['href'], 'attr') ?>"><?= esc($_nl['label']) ?></a>
+    <?php endforeach; ?>
   </div>
 </nav>
 
 <main id="contenido">
+<?php
+$nonHeroIdx = 0;
+foreach ($activeSections as $_sec):
+    $_key = (string) ($_sec['section_key'] ?? '');
+    $_c   = is_array($_sec['content'] ?? null) ? $_sec['content'] : [];
+    $_alt = $_key === 'hero' ? '' : (($nonHeroIdx++ % 2 === 0) ? ' alt' : '');
+    $_col = in_array((string) ($_c['color'] ?? 'blue'), ['blue', 'red', 'yellow', 'green'], true) ? (string) ($_c['color'] ?? 'blue') : 'blue';
 
+    if ($_key === 'hero'):
+?>
   <!-- HERO -->
   <section class="hero" id="top">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>beautiful prompt</p>
-        <h1>Convierte una idea sencilla en un prompt <span class="hl">profesional</span></h1>
-        <p class="lead">Escribe lo que quieres con tus palabras. Promptiful te hace las preguntas justas y te entrega un prompt completo, listo para ChatGPT, Claude, Gemini y cualquier otra IA.</p>
+        <p class="eyebrow"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><?= esc((string) ($_c['eyebrow'] ?? 'beautiful prompt')) ?></p>
+        <h1><?= esc((string) ($_c['title_prefix'] ?? '')) ?><?php if (($_c['title_highlight'] ?? '') !== ''): ?><span class="hl"><?= esc((string) $_c['title_highlight']) ?></span><?php endif; ?></h1>
+        <p class="lead"><?= esc((string) ($_c['lead'] ?? '')) ?></p>
       </div>
 
       <div class="hero-media" id="heroMedia" data-state="<?= esc($media['state'], 'attr') ?>">
@@ -400,21 +428,22 @@
         <?php else: ?>
           <div class="media-placeholder" role="img" aria-label="Aquí irá el vídeo de demostración de Promptiful, próximamente">
             <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-            <strong>Vídeo de demostración</strong>
-            <span>Próximamente: Promptiful en menos de un minuto</span>
+            <strong><?= esc((string) ($_c['media_title'] ?? 'Vídeo de demostración')) ?></strong>
+            <span><?= esc((string) ($_c['media_subtitle'] ?? 'Próximamente: Promptiful en menos de un minuto')) ?></span>
           </div>
         <?php endif; ?>
       </div>
     </div>
   </section>
 
+<?php elseif ($_key === 'probar'): ?>
   <!-- HERRAMIENTA EN VIVO -->
-  <section class="section alt" id="probar">
+  <section class="section<?= $_alt ?>" id="probar">
     <div class="container">
-      <div class="section-head c-blue">
-        <span class="kicker">Pruébalo tú mismo</span>
-        <h2>Escribe tu idea y mira el resultado</h2>
-        <p>Prueba el generador directamente aquí sin salir de la página.</p>
+      <div class="section-head c-<?= esc($_col, 'attr') ?>">
+        <span class="kicker"><?= esc((string) ($_c['kicker'] ?? '')) ?></span>
+        <h2><?= esc((string) ($_c['title'] ?? '')) ?></h2>
+        <?php if (($_c['subtitle'] ?? '') !== ''): ?><p><?= esc((string) $_c['subtitle']) ?></p><?php endif; ?>
       </div>
 
       <?= view('partials/tool_component', [
@@ -427,89 +456,61 @@
     </div>
   </section>
 
+<?php elseif ($_key === 'incluye'): ?>
   <!-- QUÉ INCLUYE -->
-  <section class="section" id="incluye">
+  <section class="section<?= $_alt ?>" id="incluye">
     <div class="container">
-      <div class="section-head c-blue">
-        <span class="kicker">Qué incluye</span>
-        <h2>Todo lo que necesitas para pedirle bien las cosas a una IA</h2>
-        <p>Promptiful detecta qué quieres crear, adapta su estructura y se ocupa de la parte técnica.</p>
+      <div class="section-head c-<?= esc($_col, 'attr') ?>">
+        <span class="kicker"><?= esc((string) ($_c['kicker'] ?? '')) ?></span>
+        <h2><?= esc((string) ($_c['title'] ?? '')) ?></h2>
+        <?php if (($_c['subtitle'] ?? '') !== ''): ?><p><?= esc((string) $_c['subtitle']) ?></p><?php endif; ?>
       </div>
       <div class="grid grid-3">
-        <article class="card accent c-blue">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg></div>
-          <h3>Preguntas interactivas con chips</h3>
-          <p>Detecta lo que falta en tu idea y te presenta opciones rápidas en un clic (selección única o múltiple) o texto libre. Puedes omitirlas cuando quieras.</p>
-        </article>
-        <article class="card accent c-red">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h4v-4H3v4zm0 5h4v-4H3v4zM3 9h4V5H3v4zm5 5h13v-4H8v4zm0 5h13v-4H8v4zM8 5v4h13V5H8z"/></svg></div>
-          <h3>7 categorías especializadas</h3>
-          <p>No solo redacta texto: adapta los apartados del prompt automáticamente para Texto, Imagen, Vídeo, Audio, Datos/SQL, Código o Proyecto/App.</p>
-        </article>
-        <article class="card accent c-yellow">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div>
-          <h3>Editable a tu medida</h3>
-          <p>El resultado aparece en un cuadro de texto estructurado: cámbialo, añade lo que quieras y cópialo al portapapeles con un clic.</p>
-        </article>
-        <article class="card accent c-green">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></div>
-          <h3>Recomendador de IA experto</h3>
-          <p>Prioriza las mejores IAs para tu categoría (ChatGPT, Claude, Gemini, Midjourney, FLUX, Runway, Suno, Cursor, v0...) y abre la consulta lista.</p>
-        </article>
-        <article class="card accent c-blue">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
-          <h3>Selector manual de categoría</h3>
-          <p>¿Prefieres otro enfoque? Cambia la categoría desde el desplegable superior en cualquier momento y las preguntas se recargarán al instante.</p>
-        </article>
-        <article class="card accent c-red">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></div>
-          <h3>Historial sincronizado</h3>
-          <p>Los prompts que creas aquí se guardan en tu sesión para volver a abrirlos, buscarlos o marcarlos como favoritos en la herramienta completa.</p>
-        </article>
+        <?php foreach ((array) ($_c['items'] ?? []) as $_item): ?>
+          <?php
+            $_icColor = in_array((string) ($_item['color'] ?? 'blue'), ['blue', 'red', 'yellow', 'green'], true) ? (string) $_item['color'] : 'blue';
+            $_icSvg   = $iconSvgs[(string) ($_item['icon'] ?? 'chat')] ?? $iconSvgs['chat'];
+          ?>
+          <article class="card accent c-<?= esc($_icColor, 'attr') ?>">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $_icSvg ?></svg></div>
+            <h3><?= esc((string) ($_item['title'] ?? '')) ?></h3>
+            <p><?= esc((string) ($_item['description'] ?? '')) ?></p>
+          </article>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
 
+<?php elseif ($_key === 'como'): ?>
   <!-- CÓMO FUNCIONA -->
-  <section class="section alt" id="como">
+  <section class="section<?= $_alt ?>" id="como">
     <div class="container">
-      <div class="section-head c-red">
-        <span class="kicker">Cómo funciona</span>
-        <h2>De una frase a un prompt profesional en cuatro pasos</h2>
-        <p>Sin plantillas que rellenar y sin tecnicismos.</p>
+      <div class="section-head c-<?= esc($_col, 'attr') ?>">
+        <span class="kicker"><?= esc((string) ($_c['kicker'] ?? '')) ?></span>
+        <h2><?= esc((string) ($_c['title'] ?? '')) ?></h2>
+        <?php if (($_c['subtitle'] ?? '') !== ''): ?><p><?= esc((string) $_c['subtitle']) ?></p><?php endif; ?>
       </div>
       <ol class="grid grid-4">
-        <li class="card c-blue">
-          <span class="num">1</span>
-          <h3>Escribe tu idea</h3>
-          <p>Cuéntalo como se te ocurra: «quiero una imagen para Black Friday» o «una función para validar un email».</p>
-        </li>
-        <li class="card c-red">
-          <span class="num">2</span>
-          <h3>Elige y responde</h3>
-          <p>Promptiful detecta la categoría (puedes cambiarla si quieres) y te hace preguntas rápidas con chips en un clic.</p>
-        </li>
-        <li class="card c-yellow">
-          <span class="num">3</span>
-          <h3>Revisa y edita</h3>
-          <p>Recibes el prompt completo adaptado a los parámetros técnicos de tu categoría, listo para ajustar a tu gusto.</p>
-        </li>
-        <li class="card c-green">
-          <span class="num">4</span>
-          <h3>Úsalo en tu IA</h3>
-          <p>Cópialo y ábrelo en la IA más recomendada para esa tarea con un solo clic.</p>
-        </li>
+        <?php foreach (array_values((array) ($_c['steps'] ?? [])) as $_sIdx => $_step): ?>
+          <?php $_sColor = in_array((string) ($_step['color'] ?? 'blue'), ['blue', 'red', 'yellow', 'green'], true) ? (string) $_step['color'] : 'blue'; ?>
+          <li class="card c-<?= esc($_sColor, 'attr') ?>">
+            <span class="num"><?= $_sIdx + 1 ?></span>
+            <h3><?= esc((string) ($_step['title'] ?? '')) ?></h3>
+            <p><?= esc((string) ($_step['description'] ?? '')) ?></p>
+          </li>
+        <?php endforeach; ?>
       </ol>
     </div>
   </section>
 
+<?php elseif ($_key === 'anatomia'): ?>
   <!-- ANATOMÍA -->
-  <section class="section" id="anatomia">
+  <section class="section<?= $_alt ?>" id="anatomia">
     <div class="container">
-      <div class="section-head c-yellow">
-        <span class="kicker">Anatomía de un prompt</span>
-        <h2>Cada categoría tiene su propia estructura profesional</h2>
-        <p>Elige una categoría para explorar los apartados técnicos que Promptiful construye en cada caso.</p>
+      <div class="section-head c-<?= esc($_col, 'attr') ?>">
+        <span class="kicker"><?= esc((string) ($_c['kicker'] ?? '')) ?></span>
+        <h2><?= esc((string) ($_c['title'] ?? '')) ?></h2>
+        <?php if (($_c['subtitle'] ?? '') !== ''): ?><p><?= esc((string) $_c['subtitle']) ?></p><?php endif; ?>
       </div>
       <?php
       $anatomyList = $anatomy ?? [];
@@ -545,63 +546,51 @@
     </div>
   </section>
 
+<?php elseif ($_key === 'ejemplos'): ?>
   <!-- EJEMPLOS -->
-  <?= view('partials/landing_examples', ['anatomy' => $anatomy]) ?>
+  <?= view('partials/landing_examples', ['anatomy' => $anatomy, 'sectionAlt' => $_alt, 'cmsSection' => $_c]) ?>
 
+<?php elseif ($_key === 'faq'): ?>
   <!-- FAQ -->
-  <section class="section" id="faq">
+  <section class="section<?= $_alt ?>" id="faq">
     <div class="container">
-      <div class="section-head c-blue">
-        <span class="kicker">Preguntas frecuentes</span>
-        <h2>Lo que suele preguntarse</h2>
+      <div class="section-head c-<?= esc($_col, 'attr') ?>">
+        <span class="kicker"><?= esc((string) ($_c['kicker'] ?? '')) ?></span>
+        <h2><?= esc((string) ($_c['title'] ?? '')) ?></h2>
       </div>
       <div class="faq">
-        <details class="c-blue">
-          <summary>¿Necesito saber de prompt engineering?</summary>
-          <p>No. Escribes tu idea con tus palabras, respondes a las opciones que te propone Promptiful y recibes la estructura técnica lista para usar.</p>
-        </details>
-        <details class="c-red">
-          <summary>¿Con qué IAs puedo usar el prompt?</summary>
-          <p>Con cualquiera. Además, Promptiful detecta qué quieres crear y te recomienda las mejores herramientas según la categoría: ChatGPT, Claude o Gemini para texto y datos; Midjourney o FLUX para imagen; Runway para vídeo; Suno para audio; y Cursor o v0 para código y proyectos.</p>
-        </details>
-        <details class="c-yellow">
-          <summary>¿Puedo cambiar la categoría si la IA elige otra?</summary>
-          <p>Sí. En la cabecera del panel de preguntas tienes un selector desplegable para cambiar entre las 7 categorías en cualquier momento y recargar las preguntas adaptadas.</p>
-        </details>
-        <details class="c-green">
-          <summary>¿Cuántas pruebas gratuitas tengo?</summary>
-          <p>Puedes generar hasta <strong>5 prompts directamente desde esta portada</strong> sin registro. Si quieres seguir generando y guardar tu historial, puedes <a href="#authModal" data-open-auth="register">crear una cuenta gratis</a> o <a href="#authModal" data-open-auth="login">iniciar sesión</a>.</p>
-        </details>
-        <details class="c-blue">
-          <summary>¿Se guardan mis prompts?</summary>
-          <p>Sí: los prompts que generas se guardan en el servidor y, al <a href="#authModal" data-open-auth="login">iniciar sesión</a>, puedes consultar tu historial completo, buscarlos, renombrarlos o marcarlos como favoritos desde el panel.</p>
-        </details>
-        <details class="c-red">
-          <summary>¿Quién genera las preguntas y el prompt?</summary>
-          <p>Un modelo de IA a través de la API de DeepSeek. Por eso tu texto se envía a ese servicio: evita incluir datos personales o confidenciales en tus ideas.</p>
-        </details>
+        <?php foreach ((array) ($_c['items'] ?? []) as $_faq): ?>
+          <?php $_fColor = in_array((string) ($_faq['color'] ?? 'blue'), ['blue', 'red', 'yellow', 'green'], true) ? (string) $_faq['color'] : 'blue'; ?>
+          <details class="c-<?= esc($_fColor, 'attr') ?>">
+            <summary><?= esc((string) ($_faq['question'] ?? '')) ?></summary>
+            <p><?= nl2br(esc((string) ($_faq['answer'] ?? ''))) ?></p>
+          </details>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
 
+<?php elseif ($_key === 'cta'): ?>
   <!-- CTA FINAL -->
-  <section class="section alt">
+  <section class="section<?= $_alt ?>">
     <div class="container">
       <div class="cta">
         <div class="strip" aria-hidden="true"></div>
-        <h2>Prueba Promptiful ahora</h2>
-        <p>Escribe una idea y mira cómo se convierte en un prompt profesional en menos de un minuto.</p>
+        <h2><?= esc((string) ($_c['title'] ?? 'Prueba Promptiful ahora')) ?></h2>
+        <p><?= esc((string) ($_c['subtitle'] ?? '')) ?></p>
         <div class="cta-actions">
-          <a class="btn btn-primary btn-lg" href="#probar">Probar ahora</a>
+          <a class="btn btn-primary btn-lg" href="#probar"><?= esc((string) ($_c['primary_label'] ?? 'Probar ahora')) ?></a>
           <?php if (! empty($userEmail)): ?>
-            <a class="btn btn-ghost btn-lg" href="<?= esc($adminUrl, 'attr') ?>">Mi panel</a>
+            <a class="btn btn-ghost btn-lg" href="<?= esc($adminUrl, 'attr') ?>"><?= esc((string) ($_c['panel_label'] ?? 'Mi panel')) ?></a>
           <?php else: ?>
-            <button type="button" class="btn btn-ghost btn-lg" data-open-auth="register">Crear cuenta gratis</button>
+            <button type="button" class="btn btn-ghost btn-lg" data-open-auth="register"><?= esc((string) ($_c['register_label'] ?? 'Crear cuenta gratis')) ?></button>
           <?php endif; ?>
         </div>
       </div>
     </div>
   </section>
+
+<?php endif; endforeach; ?>
 </main>
 
 <footer class="site-footer">

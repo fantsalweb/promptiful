@@ -16,6 +16,7 @@ $userRole       = (string) ($userRole ?? 'superadmin');
 $usersUrl       = $usersUrl ?? site_url('admin/users');
 $dashboardUrl   = $dashboardUrl ?? site_url('admin/dashboard');
 $methodologyUrl = $methodologyUrl ?? site_url('admin/methodology');
+$cmsUrl         = $cmsUrl ?? site_url('admin/cms');
 $settingsUrl    = $settingsUrl ?? site_url('admin/settings');
 $profileUrl     = $profileUrl ?? site_url('admin/profile');
 $activePage     = $activePage ?? '';
@@ -177,6 +178,7 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
           <?php endif; ?>
         </a>
         <a href="<?= esc($methodologyUrl, 'attr') ?>"<?= $activePage === 'methodology' ? ' aria-current="page"' : '' ?>>Metodología</a>
+        <a href="<?= esc($cmsUrl, 'attr') ?>"<?= $activePage === 'cms' ? ' aria-current="page"' : '' ?>>CMS</a>
         <a href="<?= esc($settingsUrl, 'attr') ?>"<?= $activePage === 'settings' ? ' aria-current="page"' : '' ?>>Configuración</a>
       <?php endif; ?>
     </nav>
@@ -215,6 +217,7 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
         <?php endif; ?>
       </a>
       <a href="<?= esc($methodologyUrl, 'attr') ?>"<?= $activePage === 'methodology' ? ' class="primary" aria-current="page"' : '' ?>>Metodología</a>
+      <a href="<?= esc($cmsUrl, 'attr') ?>"<?= $activePage === 'cms' ? ' class="primary" aria-current="page"' : '' ?>>CMS</a>
       <a href="<?= esc($settingsUrl, 'attr') ?>"<?= $activePage === 'settings' ? ' class="primary" aria-current="page"' : '' ?>>Configuración</a>
     <?php endif; ?>
     <a href="<?= esc($profileUrl, 'attr') ?>"<?= $activePage === 'profile' ? ' class="primary" aria-current="page"' : '' ?>>Mi perfil</a>

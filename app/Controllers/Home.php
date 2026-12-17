@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\LandingCmsService;
 use App\Libraries\MethodologyService;
 use App\Libraries\QuotaService;
 use App\Libraries\SettingsService;
@@ -27,12 +28,13 @@ class Home extends BaseController
             : $settings[SettingsService::KEY_VISITOR_HISTORY_MAX];
 
         return view('landing', [
-            'appUrl'    => site_url('/'),
-            'adminUrl'  => $userRole === 'superadmin' ? site_url('admin/users') : site_url('admin'),
-            'userEmail' => $userEmail,
-            'quota'     => $quota,
-            'media'     => $this->heroMedia(),
-            'anatomy'   => $this->landingAnatomy(),
+            'appUrl'      => site_url('/'),
+            'adminUrl'    => $userRole === 'superadmin' ? site_url('admin/dashboard') : site_url('admin'),
+            'userEmail'   => $userEmail,
+            'quota'       => $quota,
+            'media'       => $this->heroMedia(),
+            'anatomy'     => $this->landingAnatomy(),
+            'cmsSections' => (new LandingCmsService())->getActiveSections(),
             'pf'        => [
                 'api'            => site_url('api/generate'),
                 'history'        => site_url('api/history'),
