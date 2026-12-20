@@ -92,9 +92,10 @@ class AdminMethodology extends BaseController
             return $this->jsonError('Cuerpo JSON inválido.');
         }
 
-        $entity = (string) ($payload['entity'] ?? '');
-        $id     = (int) ($payload['id'] ?? 0);
-        $model  = $this->resolveModel($entity);
+        $entity  = (string) ($payload['entity'] ?? '');
+        $id      = (int) ($payload['id'] ?? 0);
+        $preview = ! empty($payload['preview']);
+        $model   = $this->resolveModel($entity);
         if (! $model || $id <= 0) {
             return $this->jsonError('Registro no válido.');
         }
@@ -105,9 +106,135 @@ class AdminMethodology extends BaseController
         }
 
         $newState = ((int) ($row['is_active'] ?? 1)) === 1 ? 0 : 1;
-        $model->update($id, ['is_active' => $newState]);
 
-        return $this->response->setJSON(['ok' => true, 'is_active' => $newState]);
+        if (! in_array($entity, ['category', 'modality'], true)) {
+            if ($preview) {
+                return $this->response->setJSON(['ok' => true, 'preview' => true, 'new_state' => $newState, 'counts' => []]);
+            }
+            $model->update($id, ['is_active' => $newState]);
+
+            return $this->response->setJSON(['ok' => true, 'is_active' => $newState]);
+        }
+
+        $cascade = $this->computeCascade($entity, $id, $newState);
+        if ($preview) {
+            return $this->response->setJSON([
+                'ok'        => true,
+                'preview'   => true,
+                'new_state' => $newState,
+                'counts'    => $cascade['counts'],
+            ]);
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+        $model->update($id, ['is_active' => $newState]);
+        $this->applyCascade($entity, $id, $newState, $cascade['aiToolIds']);
+        $db->transComplete();
+
+        return $this->response->setJSON([
+            'ok'        => true,
+            'is_active' => $newState,
+            'counts'    => $cascade['counts'],
+        ]);
+    }
+
+    /**
+     * Calcula cuántos hijos y herramientas IA se verían afectados al activar/desactivar una categoría o modalidad.
+     *
+     * @return array{counts:array<string,int>,aiToolIds:list<int>}
+     */
+    private function computeCascade(string $entity, int $id, int $newState): array
+    {
+        $col      = $entity === 'category' ? 'category_id' : 'modality_id';
+        $modModel = new PromptCategoryModalityModel();
+        $parModel = new PromptParameterModel();
+        $rulModel = new PromptCategoryRuleModel();
+        $recModel = new PromptCategoryAiToolModel();
+        $aiModel  = new AiToolModel();
+
+        $modalitiesCount = $entity === 'category'
+            ? (int) $modModel->where('category_id', $id)->where('is_active !=', $newState)->countAllResults()
+            : 0;
+        $parametersCount = (int) $parModel->where($col, $id)->where('is_active !=', $newState)->countAllResults();
+        $rulesCount      = (int) $rulModel->where($col, $id)->where('is_active !=', $newState)->countAllResults();
+        $recsCount       = (int) $recModel->where($col, $id)->where('is_active !=', $newState)->countAllResults();
+
+        $linkedRecs  = $recModel->select('ai_tool_id')->where($col, $id)->findAll();
+        $candidateIds = array_values(array_unique(array_map(
+            static fn (array $r): int => (int) $r['ai_tool_id'],
+            $linkedRecs
+        )));
+
+        $aiToolIds = [];
+        if ($candidateIds !== []) {
+            if ($newState === 0) {
+                $db = \Config\Database::connect();
+                foreach ($candidateIds as $toolId) {
+                    $tool = $aiModel->find($toolId);
+                    if (! is_array($tool) || (int) ($tool['is_active'] ?? 0) !== 1) {
+                        continue;
+                    }
+                    $otherQ = $db->table('prompt_category_ai_tools r')
+                        ->join('prompt_categories c', 'c.id = r.category_id', 'inner')
+                        ->where('r.ai_tool_id', $toolId)
+                        ->where('r.is_active', 1)
+                        ->where('c.is_active', 1);
+                    if ($entity === 'category') {
+                        $otherQ->where('r.category_id !=', $id);
+                    } else {
+                        $otherQ->groupStart()
+                            ->where('r.modality_id IS NULL', null, false)
+                            ->orWhere('r.modality_id !=', $id)
+                            ->groupEnd();
+                    }
+                    $otherActive = $otherQ->countAllResults();
+                    if ($otherActive === 0) {
+                        $aiToolIds[] = $toolId;
+                    }
+                }
+            } else {
+                foreach ($candidateIds as $toolId) {
+                    $tool = $aiModel->find($toolId);
+                    if (is_array($tool) && (int) ($tool['is_active'] ?? 1) === 0) {
+                        $aiToolIds[] = $toolId;
+                    }
+                }
+            }
+        }
+
+        return [
+            'counts' => [
+                'modalities'      => $modalitiesCount,
+                'parameters'      => $parametersCount,
+                'rules'           => $rulesCount,
+                'recommendations' => $recsCount,
+                'ai_tools'        => count($aiToolIds),
+            ],
+            'aiToolIds' => $aiToolIds,
+        ];
+    }
+
+    /**
+     * Aplica en cascada el cambio de is_active sobre hijos y herramientas IA exclusivas.
+     *
+     * @param list<int> $aiToolIds
+     */
+    private function applyCascade(string $entity, int $id, int $newState, array $aiToolIds): void
+    {
+        $col = $entity === 'category' ? 'category_id' : 'modality_id';
+        $db  = \Config\Database::connect();
+
+        if ($entity === 'category') {
+            $db->table('prompt_category_modalities')->where('category_id', $id)->update(['is_active' => $newState]);
+        }
+        $db->table('prompt_parameters')->where($col, $id)->update(['is_active' => $newState]);
+        $db->table('prompt_category_rules')->where($col, $id)->update(['is_active' => $newState]);
+        $db->table('prompt_category_ai_tools')->where($col, $id)->update(['is_active' => $newState]);
+
+        if ($aiToolIds !== []) {
+            $db->table('ai_tools')->whereIn('id', $aiToolIds)->update(['is_active' => $newState]);
+        }
     }
 
     public function reorder(): ResponseInterface

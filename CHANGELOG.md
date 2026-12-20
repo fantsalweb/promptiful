@@ -276,4 +276,17 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
 - **Portada dinámica (`Home.php`, `landing.php` y `landing_examples.php`):**
   - Renderiza únicamente las secciones activas en el orden configurado en BBDD, alterna automáticamente la clase `.alt` entre bloques visibles y sincroniza los enlaces del menú superior y móvil según `nav_label` y el orden activo.
 
+## Hito 34 · Ampliación del CMS (vídeo Hero, textos del generador, ejemplos y footer) y cascada en Metodología
+
+- **CMS ampliado (`/admin/cms`, `LandingCmsService`, `AdminCms`, `cms.php`, `landing.php`, `tool_component.php`):**
+  - **Hero (`<video>` configurable):** selector de modo (`auto`, `video`, `placeholder`), URL del vídeo, poster opcional, `preload` (`metadata`/`auto`/`none`) y checkboxes para `controls`, `playsinline`, `autoplay`, `loop` y `muted`.
+  - **Herramienta en vivo (`probar`):** edición desde el CMS del *placeholder* del campo de idea, textos de botones (**Mejorar prompt**, **Empezar de nuevo**) y texto de ayuda inferior aplicados al `<promptiful-tool>` de la landing (`$toolTexts`).
+  - **Ejemplos (`ejemplos`):** edición directa desde el modal del CMS de `example_quote` y `example_excerpt` por cada categoría activa, sincronizados con `prompt_categories`.
+  - **Footer (`footer`):** nueva sección fija al final del CMS para editar la descripción bajo el logo, el nombre de copyright y la nota técnica manteniendo los enlaces y anclas sincronizados.
+- **Cascada con confirmación en Metodología (`AdminMethodology::toggleActive()`, `methodology.php`):**
+  - Al desactivar o reactivar una **categoría**, se actualizan en transacción sus modalidades, parámetros, reglas y recomendaciones (`category_id`), y al hacer lo propio con una **modalidad**, sus parámetros, reglas y recomendaciones (`modality_id`).
+  - Sincroniza también `ai_tools` (`is_active`): desactiva una IA del catálogo cuando ninguna recomendación activa de categoría activa la referencia, y la reactiva al volver a activar una categoría o modalidad asociada.
+  - Diálogo de confirmación previo (`preview: true`) indicando el número exacto de elementos dependientes e IAs afectadas antes de aplicar el cambio.
+
+
 

@@ -533,6 +533,22 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         return;
       }
       if (act === 'toggle') {
+        if (activeTab === 'category' || activeTab === 'modality') {
+          const prev = await postJson(API.toggle, { entity: activeTab, id: row.id, preview: true });
+          const verb = prev.new_state === 0 ? 'desactivar' : 'reactivar';
+          const targetLabel = activeTab === 'category' ? `la categoría "${row.name || row.code}"` : `la modalidad "${row.name || row.code}"`;
+          const c = prev.counts || {};
+          const parts = [];
+          if (c.modalities > 0) parts.push(`• ${c.modalities} modalidad(es)`);
+          if (c.parameters > 0) parts.push(`• ${c.parameters} parámetro(s)`);
+          if (c.rules > 0) parts.push(`• ${c.rules} regla(s)`);
+          if (c.recommendations > 0) parts.push(`• ${c.recommendations} recomendación(es)`);
+          if (c.ai_tools > 0) parts.push(`• ${c.ai_tools} IA(s) del catálogo`);
+          const msg = parts.length > 0
+            ? `¿Deseas ${verb} ${targetLabel}?\n\nTambién se van a ${verb}:\n${parts.join('\n')}`
+            : `¿Deseas ${verb} ${targetLabel}? (No hay elementos dependientes que cambiar.)`;
+          if (!confirm(msg)) return;
+        }
         await postJson(API.toggle, { entity: activeTab, id: row.id });
         syncUrlState();
         location.reload();

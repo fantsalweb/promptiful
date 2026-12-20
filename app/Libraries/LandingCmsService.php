@@ -3,6 +3,7 @@
 namespace App\Libraries;
 
 use App\Models\LandingSectionModel;
+use App\Models\PromptCategoryModel;
 use Config\Database;
 
 /**
@@ -10,8 +11,10 @@ use Config\Database;
  */
 class LandingCmsService
 {
-    public const VALID_COLORS = ['blue', 'red', 'yellow', 'green'];
-    public const VALID_ICONS  = ['chat', 'list', 'edit', 'external', 'info', 'history'];
+    public const VALID_COLORS   = ['blue', 'red', 'yellow', 'green'];
+    public const VALID_ICONS    = ['chat', 'list', 'edit', 'external', 'info', 'history'];
+    public const VALID_MODES    = ['auto', 'video', 'placeholder'];
+    public const VALID_PRELOADS = ['metadata', 'auto', 'none'];
 
     /**
      * Definición por defecto de las 8 secciones de la landing en su orden inicial.
@@ -32,6 +35,15 @@ class LandingCmsService
                     'title_prefix'      => 'Convierte una idea sencilla en un prompt ',
                     'title_highlight'   => 'profesional',
                     'lead'              => 'Escribe lo que quieres con tus palabras. Promptiful te hace las preguntas justas y te entrega un prompt completo, listo para ChatGPT, Claude, Gemini y cualquier otra IA.',
+                    'media_mode'        => 'auto',
+                    'video_url'         => '',
+                    'poster_url'        => '',
+                    'preload'           => 'metadata',
+                    'controls'          => true,
+                    'autoplay'          => false,
+                    'loop'              => false,
+                    'muted'             => false,
+                    'playsinline'       => true,
                     'media_title'       => 'Vídeo de demostración',
                     'media_subtitle'    => 'Próximamente: Promptiful en menos de un minuto',
                 ],
@@ -43,10 +55,14 @@ class LandingCmsService
                 'is_active'     => 1,
                 'display_order' => 2,
                 'content'       => [
-                    'kicker'   => 'Pruébalo tú mismo',
-                    'title'    => 'Escribe tu idea y mira el resultado',
-                    'subtitle' => 'Prueba el generador directamente aquí sin salir de la página.',
-                    'color'    => 'blue',
+                    'kicker'            => 'Pruébalo tú mismo',
+                    'title'             => 'Escribe tu idea y mira el resultado',
+                    'subtitle'          => 'Prueba el generador directamente aquí sin salir de la página.',
+                    'color'             => 'blue',
+                    'input_placeholder' => 'Escribe tu idea, p. ej.: créame un post para mi blog sobre viajes por América',
+                    'improve_label'     => 'Mejorar prompt',
+                    'reset_label'       => 'Empezar de nuevo',
+                    'hint_text'         => "Escribe lo que quieres pedirle a una IA, tal como se te ocurra.\nPromptiful te hará unas preguntas y lo convertirá en un prompt profesional.",
                 ],
             ],
             [
@@ -219,6 +235,18 @@ class LandingCmsService
                     'panel_label'    => 'Mi panel',
                 ],
             ],
+            [
+                'section_key'   => 'footer',
+                'label'         => 'Footer (Pie de página)',
+                'nav_label'     => '',
+                'is_active'     => 1,
+                'display_order' => 99,
+                'content'       => [
+                    'description'    => 'beautiful prompt. Convierte una idea sencilla en un prompt profesional para cualquier IA.',
+                    'copyright_name' => 'Promptiful',
+                    'tech_note'      => 'Hecho con HTML, CSS, JavaScript y PHP. Los prompts se generan con la API de DeepSeek.',
+                ],
+            ],
         ];
     }
 
@@ -297,7 +325,7 @@ class LandingCmsService
     }
 
     /**
-     * Devuelve únicamente las secciones activas en el orden configurado.
+     * Devuelve únicamente las secciones activas principales (sin footer) en el orden configurado.
      *
      * @return list<array<string,mixed>>
      */
@@ -305,14 +333,58 @@ class LandingCmsService
     {
         return array_values(array_filter(
             $this->listAll(),
-            static fn (array $s): bool => (int) $s['is_active'] === 1
+            static fn (array $s): bool => (int) $s['is_active'] === 1 && $s['section_key'] !== 'footer'
         ));
     }
 
     /**
-     * Actualiza el contenido y etiqueta de menú de una sección.
+     * Devuelve la configuración del footer.
+     *
+     * @return array<string,mixed>
      */
-    public function saveSection(string $key, string $navLabel, array $content, ?int $userId): bool
+    public function getFooterSection(): array
+    {
+        foreach ($this->listAll() as $sec) {
+            if ($sec['section_key'] === 'footer') {
+                return $sec;
+            }
+        }
+
+        $all = self::defaults();
+
+        return end($all);
+    }
+
+    /**
+     * Devuelve las categorías activas con sus ejemplos actuales para editarlos en /admin/cms.
+     *
+     * @return list<array{id:int,code:string,name:string,example_quote:string,example_excerpt:string}>
+     */
+    public function getCategoryExamples(): array
+    {
+        if (! Database::connect()->tableExists('prompt_categories')) {
+            return [];
+        }
+
+        $rows = (new PromptCategoryModel())
+            ->where('is_active', 1)
+            ->orderBy('display_order', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->findAll();
+
+        return array_map(static fn (array $r): array => [
+            'id'              => (int) $r['id'],
+            'code'            => (string) $r['code'],
+            'name'            => (string) $r['name'],
+            'example_quote'   => (string) ($r['example_quote'] ?? ''),
+            'example_excerpt' => (string) ($r['example_excerpt'] ?? ''),
+        ], $rows);
+    }
+
+    /**
+     * Actualiza el contenido y etiqueta de menú de una sección (y ejemplos por categoría si aplica).
+     */
+    public function saveSection(string $key, string $navLabel, array $content, ?int $userId, ?array $examples = null): bool
     {
         $this->ensureSeeded();
         $model = new LandingSectionModel();
@@ -324,18 +396,36 @@ class LandingCmsService
         $sanitized = $this->sanitizeContent($key, $content);
         $flags     = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
 
-        return (bool) $model->update($row['id'], [
-            'nav_label'    => mb_substr(trim($navLabel), 0, 60),
+        $ok = (bool) $model->update($row['id'], [
+            'nav_label'    => $key === 'footer' ? '' : mb_substr(trim($navLabel), 0, 60),
             'content_json' => json_encode($sanitized, $flags),
             'updated_by'   => $userId,
         ]);
+
+        if ($ok && $key === 'ejemplos' && is_array($examples) && Database::connect()->tableExists('prompt_categories')) {
+            $catModel = new PromptCategoryModel();
+            foreach ($examples as $ex) {
+                if (! is_array($ex) || empty($ex['id'])) {
+                    continue;
+                }
+                $catModel->update((int) $ex['id'], [
+                    'example_quote'   => mb_substr(trim((string) ($ex['example_quote'] ?? '')), 0, 300),
+                    'example_excerpt' => mb_substr(trim((string) ($ex['example_excerpt'] ?? '')), 0, 2000),
+                ]);
+            }
+        }
+
+        return $ok;
     }
 
     /**
-     * Activa o desactiva una sección.
+     * Activa o desactiva una sección (el footer es fijo y no se puede ocultar).
      */
     public function toggleActive(string $key): ?int
     {
+        if ($key === 'footer') {
+            return null;
+        }
         $this->ensureSeeded();
         $model = new LandingSectionModel();
         $row   = $model->where('section_key', $key)->first();
@@ -350,7 +440,7 @@ class LandingCmsService
     }
 
     /**
-     * Reordena las secciones según la lista de claves recibida.
+     * Reordena las secciones principales según la lista de claves recibida.
      *
      * @param list<string> $orderedKeys
      */
@@ -360,6 +450,9 @@ class LandingCmsService
         $model = new LandingSectionModel();
         $order = 1;
         foreach ($orderedKeys as $k) {
+            if ((string) $k === 'footer') {
+                continue;
+            }
             $row = $model->where('section_key', (string) $k)->first();
             if (is_array($row)) {
                 $model->update($row['id'], ['display_order' => $order++]);
@@ -375,9 +468,11 @@ class LandingCmsService
      */
     private function sanitizeContent(string $key, array $raw): array
     {
-        $str = static fn (string $k, int $max = 500): string => mb_substr(trim((string) ($raw[$k] ?? '')), 0, $max);
-        $col = static fn ($v): string => in_array((string) $v, self::VALID_COLORS, true) ? (string) $v : 'blue';
-        $ico = static fn ($v): string => in_array((string) $v, self::VALID_ICONS, true) ? (string) $v : 'chat';
+        $str  = static fn (string $k, int $max = 500): string => mb_substr(trim((string) ($raw[$k] ?? '')), 0, $max);
+        $col  = static fn ($v): string => in_array((string) $v, self::VALID_COLORS, true) ? (string) $v : 'blue';
+        $ico  = static fn ($v): string => in_array((string) $v, self::VALID_ICONS, true) ? (string) $v : 'chat';
+        $mode = static fn ($v): string => in_array((string) $v, self::VALID_MODES, true) ? (string) $v : 'auto';
+        $pre  = static fn ($v): string => in_array((string) $v, self::VALID_PRELOADS, true) ? (string) $v : 'metadata';
 
         return match ($key) {
             'hero' => [
@@ -385,10 +480,29 @@ class LandingCmsService
                 'title_prefix'    => $str('title_prefix', 180),
                 'title_highlight' => $str('title_highlight', 80),
                 'lead'            => $str('lead', 500),
+                'media_mode'      => $mode($raw['media_mode'] ?? 'auto'),
+                'video_url'       => $str('video_url', 300),
+                'poster_url'      => $str('poster_url', 300),
+                'preload'         => $pre($raw['preload'] ?? 'metadata'),
+                'controls'        => ! empty($raw['controls']),
+                'autoplay'        => ! empty($raw['autoplay']),
+                'loop'            => ! empty($raw['loop']),
+                'muted'           => ! empty($raw['muted']),
+                'playsinline'     => ! empty($raw['playsinline']),
                 'media_title'     => $str('media_title', 100),
                 'media_subtitle'  => $str('media_subtitle', 160),
             ],
-            'probar', 'anatomia', 'ejemplos' => [
+            'probar' => [
+                'kicker'            => $str('kicker', 80),
+                'title'             => $str('title', 180),
+                'subtitle'          => $str('subtitle', 320),
+                'color'             => $col($raw['color'] ?? 'blue'),
+                'input_placeholder' => $str('input_placeholder', 220),
+                'improve_label'     => $str('improve_label', 60),
+                'reset_label'       => $str('reset_label', 60),
+                'hint_text'         => $str('hint_text', 400),
+            ],
+            'anatomia', 'ejemplos' => [
                 'kicker'   => $str('kicker', 80),
                 'title'    => $str('title', 180),
                 'subtitle' => $str('subtitle', 320),
@@ -442,6 +556,11 @@ class LandingCmsService
                 'primary_label'  => $str('primary_label', 60),
                 'register_label' => $str('register_label', 60),
                 'panel_label'    => $str('panel_label', 60),
+            ],
+            'footer' => [
+                'description'    => $str('description', 260),
+                'copyright_name' => $str('copyright_name', 80),
+                'tech_note'      => $str('tech_note', 240),
             ],
             default => [],
         };

@@ -340,7 +340,15 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
 <?php
-$activeSections = $cmsSections ?? \App\Libraries\LandingCmsService::defaults();
+$activeSections = $cmsSections ?? array_values(array_filter(
+    \App\Libraries\LandingCmsService::defaults(),
+    static fn (array $s): bool => $s['section_key'] !== 'footer'
+));
+$footerContent = is_array($cmsFooter['content'] ?? null) ? $cmsFooter['content'] : [
+    'description'    => 'beautiful prompt. Convierte una idea sencilla en un prompt profesional para cualquier IA.',
+    'copyright_name' => 'Promptiful',
+    'tech_note'      => 'Hecho con HTML, CSS, JavaScript y PHP. Los prompts se generan con la API de DeepSeek.',
+];
 $anchorMap = ['hero' => '#top'];
 $navLinks = [];
 foreach ($activeSections as $_sec) {
@@ -417,13 +425,35 @@ foreach ($activeSections as $_sec):
       </div>
 
       <div class="hero-media" id="heroMedia" data-state="<?= esc($media['state'], 'attr') ?>">
-        <?php if ($media['state'] === 'video'): ?>
-          <video controls preload="metadata" playsinline aria-label="Vídeo de demostración de Promptiful"<?= $media['poster'] ? ' poster="' . esc(base_url('media/poster.jpg'), 'attr') . '"' : '' ?>>
+        <?php
+        $_mediaMode   = (string) ($_c['media_mode'] ?? 'auto');
+        $_videoUrl    = trim((string) ($_c['video_url'] ?? ''));
+        $_posterUrl   = trim((string) ($_c['poster_url'] ?? ''));
+        $_preload     = in_array((string) ($_c['preload'] ?? 'metadata'), ['metadata', 'auto', 'none'], true) ? (string) $_c['preload'] : 'metadata';
+        $_videoAttrs  = 'preload="' . esc($_preload, 'attr') . '"';
+        if ($_c['controls'] ?? true) { $_videoAttrs .= ' controls'; }
+        if (! empty($_c['playsinline'])) { $_videoAttrs .= ' playsinline'; }
+        if (! empty($_c['autoplay'])) { $_videoAttrs .= ' autoplay'; }
+        if (! empty($_c['loop'])) { $_videoAttrs .= ' loop'; }
+        if (! empty($_c['muted'])) { $_videoAttrs .= ' muted'; }
+        $_resolveMediaUrl = static function (string $u): string {
+            if ($u === '') return '';
+            return preg_match('#^https?://#i', $u) ? $u : base_url(ltrim($u, '/'));
+        };
+        ?>
+        <?php if ($_mediaMode === 'video' && $_videoUrl !== ''): ?>
+          <video <?= $_videoAttrs ?> aria-label="Vídeo de demostración de Promptiful"<?= $_posterUrl !== '' ? ' poster="' . esc($_resolveMediaUrl($_posterUrl), 'attr') . '"' : '' ?>>
+            <source src="<?= esc($_resolveMediaUrl($_videoUrl), 'attr') ?>">
+            Tu navegador no puede reproducir este vídeo.
+          </video>
+        <?php elseif ($_mediaMode === 'auto' && $media['state'] === 'video'): ?>
+          <?php $_autoPoster = $_posterUrl !== '' ? $_resolveMediaUrl($_posterUrl) : ($media['poster'] ? base_url('media/poster.jpg') : ''); ?>
+          <video <?= $_videoAttrs ?> aria-label="Vídeo de demostración de Promptiful"<?= $_autoPoster !== '' ? ' poster="' . esc($_autoPoster, 'attr') . '"' : '' ?>>
             <?php if ($media['webm']): ?><source src="<?= esc(base_url('media/demo.webm'), 'attr') ?>" type="video/webm"><?php endif; ?>
             <?php if ($media['mp4']): ?><source src="<?= esc(base_url('media/demo.mp4'), 'attr') ?>" type="video/mp4"><?php endif; ?>
             Tu navegador no puede reproducir este vídeo.
           </video>
-        <?php elseif ($media['state'] === 'gif'): ?>
+        <?php elseif ($_mediaMode === 'auto' && $media['state'] === 'gif'): ?>
           <img src="<?= esc(base_url('media/demo.gif'), 'attr') ?>" alt="Demostración de Promptiful: se escribe una idea, se responden unas preguntas y se obtiene el prompt profesional.">
         <?php else: ?>
           <div class="media-placeholder" role="img" aria-label="Aquí irá el vídeo de demostración de Promptiful, próximamente">
@@ -452,6 +482,7 @@ foreach ($activeSections as $_sec):
           'showLogo'    => false,
           'showHistory' => false,
           'showTopbar'  => false,
+          'toolTexts'   => $_c,
       ]) ?>
     </div>
   </section>
@@ -599,14 +630,12 @@ foreach ($activeSections as $_sec):
     <div class="foot">
       <div>
         <a class="wordmark" href="#top" aria-label="Promptiful, volver arriba"><span>P</span><span>r</span><span>o</span><span>m</span><span>p</span><span>t</span><span>i</span><span>f</span><span>u</span><span>l</span></a>
-        <p>beautiful prompt. Convierte una idea sencilla en un prompt profesional para cualquier IA.</p>
+        <p><?= esc((string) ($footerContent['description'] ?? 'beautiful prompt. Convierte una idea sencilla en un prompt profesional para cualquier IA.')) ?></p>
       </div>
       <nav aria-label="Pie de página">
-        <a href="#incluye">Qué incluye</a>
-        <a href="#como">Cómo funciona</a>
-        <a href="#anatomia">Anatomía</a>
-        <a href="#ejemplos">Ejemplos</a>
-        <a href="#faq">Preguntas</a>
+        <?php foreach ($navLinks as $_nl): ?>
+          <a href="<?= esc($_nl['href'], 'attr') ?>"><?= esc($_nl['label']) ?></a>
+        <?php endforeach; ?>
         <a href="#probar">Probar ahora</a>
         <?php if (! empty($userEmail)): ?>
           <a href="<?= esc($adminUrl, 'attr') ?>">Mi panel</a>
@@ -620,8 +649,8 @@ foreach ($activeSections as $_sec):
       </nav>
     </div>
     <div class="legal">
-      <span>© <span id="year">2026</span> Promptiful</span>
-      <span>Hecho con HTML, CSS, JavaScript y PHP. Los prompts se generan con la API de DeepSeek.</span>
+      <span>© <span id="year">2026</span> <?= esc((string) ($footerContent['copyright_name'] ?? 'Promptiful')) ?></span>
+      <span><?= esc((string) ($footerContent['tech_note'] ?? 'Hecho con HTML, CSS, JavaScript y PHP. Los prompts se generan con la API de DeepSeek.')) ?></span>
     </div>
   </div>
 </footer>

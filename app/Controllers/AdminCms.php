@@ -18,9 +18,12 @@ class AdminCms extends BaseController
         $recentReg = (new VisitorAnalyticsModel())->countRecentConversions();
 
         return view('admin/cms', [
-            'sections'       => $sections,
-            'validColors'    => LandingCmsService::VALID_COLORS,
-            'validIcons'     => LandingCmsService::VALID_ICONS,
+            'sections'         => $sections,
+            'categoryExamples' => $service->getCategoryExamples(),
+            'validColors'      => LandingCmsService::VALID_COLORS,
+            'validIcons'       => LandingCmsService::VALID_ICONS,
+            'validModes'       => LandingCmsService::VALID_MODES,
+            'validPreloads'    => LandingCmsService::VALID_PRELOADS,
             'recentRegCount' => $recentReg,
             'userEmail'      => (string) (session()->get('user_email') ?? ''),
             'adminUrl'       => site_url('admin'),
@@ -51,9 +54,10 @@ class AdminCms extends BaseController
         $key      = (string) ($payload['section_key'] ?? '');
         $navLabel = (string) ($payload['nav_label'] ?? '');
         $content  = is_array($payload['content'] ?? null) ? $payload['content'] : [];
+        $examples = is_array($payload['examples'] ?? null) ? $payload['examples'] : null;
         $userId   = (int) (session()->get('user_id') ?? 0) ?: null;
 
-        if ($key === '' || ! (new LandingCmsService())->saveSection($key, $navLabel, $content, $userId)) {
+        if ($key === '' || ! (new LandingCmsService())->saveSection($key, $navLabel, $content, $userId, $examples)) {
             return $this->jsonError('Sección no encontrada.', 404);
         }
 

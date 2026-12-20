@@ -23,7 +23,12 @@ $cmsUrl         = $pf['cmsUrl'] ?? site_url('admin/cms');
 $settingsUrl    = $pf['settingsUrl'] ?? site_url('admin/settings');
 $profileUrl     = $pf['profileUrl'] ?? site_url('admin/profile');
 $recentReg      = (int) ($pf['recentRegCount'] ?? 0);
-$logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
+$logoutUrl      = $pf['logoutUrl'] ?? site_url('logout');
+$toolTexts      = is_array($toolTexts ?? null) ? $toolTexts : [];
+$txtPlaceholder = trim((string) ($toolTexts['input_placeholder'] ?? '')) !== '' ? (string) $toolTexts['input_placeholder'] : 'Escribe tu idea, p. ej.: créame un post para mi blog sobre viajes por América';
+$txtImprove     = trim((string) ($toolTexts['improve_label'] ?? '')) !== '' ? (string) $toolTexts['improve_label'] : 'Mejorar prompt';
+$txtReset       = trim((string) ($toolTexts['reset_label'] ?? '')) !== '' ? (string) $toolTexts['reset_label'] : 'Empezar de nuevo';
+$txtHint        = trim((string) ($toolTexts['hint_text'] ?? '')) !== '' ? (string) $toolTexts['hint_text'] : "Escribe lo que quieres pedirle a una IA, tal como se te ocurra.\nPromptiful te hará unas preguntas y lo convertirá en un prompt profesional.";
 ?>
 <script>
   window.PF = <?= json_encode($pf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
@@ -701,17 +706,17 @@ $logoutUrl   = $pf['logoutUrl'] ?? site_url('logout');
   <div class="searchwrap" id="searchWrap">
     <form class="searchbox" id="searchForm">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
-      <textarea id="basicPrompt" rows="1" maxlength="1500" placeholder="Escribe tu idea, p. ej.: créame un post para mi blog sobre viajes por América" aria-label="Tu prompt básico" autofocus></textarea>
+      <textarea id="basicPrompt" rows="1" maxlength="1500" placeholder="<?= esc($txtPlaceholder, 'attr') ?>" aria-label="Tu prompt básico" autofocus></textarea>
     </form>
     <ul class="suggest" id="suggest" role="listbox" aria-label="Prompts recientes" hidden></ul>
   </div>
 
   <div class="actions" id="mainActions">
-    <button type="button" class="primary" id="btnImprove">Mejorar prompt</button>
-    <button type="button" id="btnReset">Empezar de nuevo</button>
+    <button type="button" class="primary" id="btnImprove"><?= esc($txtImprove) ?></button>
+    <button type="button" id="btnReset"><?= esc($txtReset) ?></button>
   </div>
 
-  <p class="hint" id="hint">Escribe lo que quieres pedirle a una IA, tal como se te ocurra.<br>Promptiful te hará unas preguntas y lo convertirá en un prompt profesional.</p>
+  <p class="hint" id="hint"><?= nl2br(esc($txtHint)) ?></p>
   <p class="quota" id="quotaLine"></p>
 
   <div class="loader" id="loader" hidden aria-live="polite" aria-label="Cargando"><i></i><i></i><i></i><i></i></div>

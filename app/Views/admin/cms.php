@@ -129,6 +129,9 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
   }
   .field textarea { min-height: 76px; resize: vertical; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .checks-row { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); }
+  .check-item { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text); cursor: pointer; user-select: none; }
+  .check-item input { width: auto; margin: 0; accent-color: var(--blue); }
   .items-box { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
   .item-card {
     padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--chip);
@@ -198,10 +201,15 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 <script>
   (function () {
     let sections = <?= json_encode($sections, $jsonFlags) ?>;
+    let categoryExamples = <?= json_encode($categoryExamples ?? [], $jsonFlags) ?>;
     const validColors = <?= json_encode($validColors, $jsonFlags) ?>;
     const validIcons = <?= json_encode($validIcons, $jsonFlags) ?>;
+    const validModes = <?= json_encode($validModes ?? ['auto', 'video', 'placeholder'], $jsonFlags) ?>;
+    const validPreloads = <?= json_encode($validPreloads ?? ['metadata', 'auto', 'none'], $jsonFlags) ?>;
     const iconLabels = { chat: 'Diálogo', list: 'Lista', edit: 'Lápiz', external: 'Enlace', info: 'Info', history: 'Historial' };
     const colorLabels = { blue: 'Azul', red: 'Rojo', yellow: 'Amarillo', green: 'Verde' };
+    const modeLabels = { auto: 'Automático (archivos en public/media/)', video: 'Vídeo HTML personalizado (<video>)', placeholder: 'Hueco «Próximamente»' };
+    const preloadLabels = { metadata: 'metadata (recomendado)', auto: 'auto', none: 'none' };
 
     let csrfToken = <?= json_encode($csrf, $jsonFlags) ?>;
     const csrfHeader = <?= json_encode($csrfHeader, $jsonFlags) ?>;
@@ -247,12 +255,18 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
       if (sec.section_key === 'incluye') return `${c.title || ''} (${(c.items || []).length} tarjetas)`;
       if (sec.section_key === 'como') return `${c.title || ''} (${(c.steps || []).length} pasos)`;
       if (sec.section_key === 'faq') return `${c.title || ''} (${(c.items || []).length} preguntas)`;
+      if (sec.section_key === 'footer') return c.description || '';
       return c.title || '';
     }
 
     function renderList() {
       listEl.innerHTML = '';
-      sections.forEach((sec, idx) => {
+      const reorderable = sections.filter(s => s.section_key !== 'footer');
+      const fixedFooter = sections.find(s => s.section_key === 'footer');
+      const orderedList = fixedFooter ? [...reorderable, fixedFooter] : reorderable;
+
+      orderedList.forEach((sec, idx) => {
+        const isFooter = sec.section_key === 'footer';
         const active = Number(sec.is_active) === 1;
         const card = document.createElement('article');
         card.className = 'sec-card' + (active ? '' : ' inactive');
@@ -260,12 +274,12 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const left = document.createElement('div');
         left.className = 'sec-left';
         left.innerHTML = `
-          <span class="sec-order">${idx + 1}</span>
+          <span class="sec-order">${isFooter ? '—' : (idx + 1)}</span>
           <div class="sec-info">
             <div class="sec-title-row">
               <strong></strong>
               <span class="sec-key">#${sec.section_key}</span>
-              <span class="pill ${active ? 'on' : ''}">${active ? 'Visible' : 'Oculta'}</span>
+              <span class="pill ${active ? 'on' : ''}">${isFooter ? 'Fija' : (active ? 'Visible' : 'Oculta')}</span>
             </div>
             <p class="sec-preview"></p>
           </div>
@@ -276,27 +290,31 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const actions = document.createElement('div');
         actions.className = 'sec-actions';
 
-        const upBtn = document.createElement('button');
-        upBtn.type = 'button';
-        upBtn.className = 'btn sm';
-        upBtn.textContent = '↑';
-        upBtn.title = 'Subir';
-        upBtn.disabled = idx === 0;
-        upBtn.addEventListener('click', () => moveSection(idx, -1));
+        if (!isFooter) {
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'btn sm';
+          upBtn.textContent = '↑';
+          upBtn.title = 'Subir';
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => moveSection(idx, -1));
 
-        const downBtn = document.createElement('button');
-        downBtn.type = 'button';
-        downBtn.className = 'btn sm';
-        downBtn.textContent = '↓';
-        downBtn.title = 'Bajar';
-        downBtn.disabled = idx === sections.length - 1;
-        downBtn.addEventListener('click', () => moveSection(idx, 1));
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'btn sm';
+          downBtn.textContent = '↓';
+          downBtn.title = 'Bajar';
+          downBtn.disabled = idx === reorderable.length - 1;
+          downBtn.addEventListener('click', () => moveSection(idx, 1));
 
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'btn sm';
-        toggleBtn.textContent = active ? 'Ocultar' : 'Activar';
-        toggleBtn.addEventListener('click', () => toggleSection(sec));
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'btn sm';
+          toggleBtn.textContent = active ? 'Ocultar' : 'Activar';
+          toggleBtn.addEventListener('click', () => toggleSection(sec));
+
+          actions.append(upBtn, downBtn, toggleBtn);
+        }
 
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
@@ -304,21 +322,22 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         editBtn.textContent = 'Editar';
         editBtn.addEventListener('click', () => openEditor(sec));
 
-        actions.append(upBtn, downBtn, toggleBtn, editBtn);
+        actions.append(editBtn);
         card.append(left, actions);
         listEl.appendChild(card);
       });
     }
 
     async function moveSection(idx, dir) {
+      const reorderable = sections.filter(s => s.section_key !== 'footer');
+      const fixedFooter = sections.find(s => s.section_key === 'footer');
       const target = idx + dir;
-      if (target < 0 || target >= sections.length) return;
-      const copy = [...sections];
-      [copy[idx], copy[target]] = [copy[target], copy[idx]];
-      sections = copy;
+      if (target < 0 || target >= reorderable.length) return;
+      [reorderable[idx], reorderable[target]] = [reorderable[target], reorderable[idx]];
+      sections = fixedFooter ? [...reorderable, fixedFooter] : reorderable;
       renderList();
       try {
-        await postJson(urls.reorder, { keys: sections.map(s => s.section_key) });
+        await postJson(urls.reorder, { keys: reorderable.map(s => s.section_key) });
         showToast('Orden actualizado.');
       } catch (e) {
         showToast(e.message, false);
@@ -372,10 +391,22 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
       editingDraft = {
         nav_label: sec.nav_label || '',
         content: JSON.parse(JSON.stringify(sec.content || {})),
+        examples: sec.section_key === 'ejemplos' ? JSON.parse(JSON.stringify(categoryExamples)) : null,
       };
       dlgTitle.textContent = `Editar: ${sec.label}`;
       renderEditorBody();
       dialog.showModal();
+    }
+
+    function fieldCheck(label, checked, onChange) {
+      const lbl = document.createElement('label');
+      lbl.className = 'check-item';
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.checked = Boolean(checked);
+      inp.addEventListener('change', () => onChange(inp.checked));
+      lbl.append(inp, document.createTextNode(label));
+      return lbl;
     }
 
     function renderEditorBody() {
@@ -396,10 +427,41 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         );
         dlgBody.appendChild(r);
         dlgBody.appendChild(fieldInput('Texto principal (lead)', c.lead, v => c.lead = v, 'textarea'));
+
+        const rMode = document.createElement('div'); rMode.className = 'row-2';
+        rMode.append(
+          fieldSelect('Modo multimedia del Hero', c.media_mode || 'auto', validModes, modeLabels, v => c.media_mode = v),
+          fieldSelect('Atributo preload (<video>)', c.preload || 'metadata', validPreloads, preloadLabels, v => c.preload = v)
+        );
+        dlgBody.appendChild(rMode);
+
+        const rVideo = document.createElement('div'); rVideo.className = 'row-2';
+        rVideo.append(
+          fieldInput('URL o ruta del vídeo (ej. media/demo.mp4 o https://...)', c.video_url, v => c.video_url = v),
+          fieldInput('URL o ruta del poster opcional (ej. media/poster.jpg)', c.poster_url, v => c.poster_url = v)
+        );
+        dlgBody.appendChild(rVideo);
+
+        const checksWrap = document.createElement('div');
+        checksWrap.className = 'field';
+        const checksLbl = document.createElement('label');
+        checksLbl.textContent = 'Atributos de la etiqueta <video>';
+        const checksRow = document.createElement('div');
+        checksRow.className = 'checks-row';
+        checksRow.append(
+          fieldCheck('controls', c.controls !== false, v => c.controls = v),
+          fieldCheck('playsinline', c.playsinline !== false, v => c.playsinline = v),
+          fieldCheck('autoplay', c.autoplay, v => c.autoplay = v),
+          fieldCheck('loop', c.loop, v => c.loop = v),
+          fieldCheck('muted', c.muted, v => c.muted = v)
+        );
+        checksWrap.append(checksLbl, checksRow);
+        dlgBody.appendChild(checksWrap);
+
         const r2 = document.createElement('div'); r2.className = 'row-2';
         r2.append(
-          fieldInput('Título hueco multimedia', c.media_title, v => c.media_title = v),
-          fieldInput('Subtítulo hueco multimedia', c.media_subtitle, v => c.media_subtitle = v)
+          fieldInput('Título hueco «Próximamente» (si no hay vídeo)', c.media_title, v => c.media_title = v),
+          fieldInput('Subtítulo hueco «Próximamente»', c.media_subtitle, v => c.media_subtitle = v)
         );
         dlgBody.appendChild(r2);
         return;
@@ -418,6 +480,17 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         return;
       }
 
+      if (k === 'footer') {
+        dlgBody.appendChild(fieldInput('Descripción bajo el logo', c.description, v => c.description = v, 'textarea'));
+        const r = document.createElement('div'); r.className = 'row-2';
+        r.append(
+          fieldInput('Nombre de copyright (junto a © año)', c.copyright_name, v => c.copyright_name = v),
+          fieldInput('Nota técnica derecha', c.tech_note, v => c.tech_note = v)
+        );
+        dlgBody.appendChild(r);
+        return;
+      }
+
       // Common section header fields
       const headRow = document.createElement('div'); headRow.className = 'row-2';
       headRow.append(
@@ -430,7 +503,38 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         dlgBody.appendChild(fieldInput('Subtítulo', c.subtitle, v => c.subtitle = v, 'textarea'));
       }
 
-      if (k === 'incluye') {
+      if (k === 'probar') {
+        dlgBody.appendChild(fieldInput('Placeholder del campo de idea', c.input_placeholder, v => c.input_placeholder = v));
+        const rBtns = document.createElement('div'); rBtns.className = 'row-2';
+        rBtns.append(
+          fieldInput('Texto botón principal', c.improve_label, v => c.improve_label = v),
+          fieldInput('Texto botón reiniciar', c.reset_label, v => c.reset_label = v)
+        );
+        dlgBody.appendChild(rBtns);
+        dlgBody.appendChild(fieldInput('Texto de ayuda inferior (debajo de los botones)', c.hint_text, v => c.hint_text = v, 'textarea'));
+      } else if (k === 'ejemplos') {
+        const lbl = document.createElement('label');
+        lbl.textContent = 'Ejemplos por categoría activa (sincronizados con Metodología)';
+        lbl.style.cssText = 'font-size:13px;font-weight:500;color:var(--muted);margin-top:6px;';
+        dlgBody.appendChild(lbl);
+
+        const box = document.createElement('div');
+        box.className = 'items-box';
+        (editingDraft.examples || []).forEach(ex => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          const head = document.createElement('div');
+          head.className = 'item-card-head';
+          const strong = document.createElement('strong');
+          strong.textContent = `${ex.name} (${ex.code})`;
+          head.appendChild(strong);
+          card.appendChild(head);
+          card.appendChild(fieldInput('Idea inicial (quote)', ex.example_quote, v => ex.example_quote = v, 'textarea'));
+          card.appendChild(fieldInput('Extracto generado (usa **negrita**)', ex.example_excerpt, v => ex.example_excerpt = v, 'textarea'));
+          box.appendChild(card);
+        });
+        dlgBody.appendChild(box);
+      } else if (k === 'incluye') {
         renderCollection('Tarjetas de características', c.items || (c.items = []), () => ({ icon: 'chat', color: 'blue', title: '', description: '' }), (item, box) => {
           const r = document.createElement('div'); r.className = 'row-2';
           r.append(
@@ -510,11 +614,15 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
           section_key: editingKey,
           nav_label: editingDraft.nav_label,
           content: editingDraft.content,
+          examples: editingDraft.examples,
         });
         const sec = sections.find(s => s.section_key === editingKey);
         if (sec) {
           sec.nav_label = editingDraft.nav_label;
           sec.content = editingDraft.content;
+        }
+        if (editingKey === 'ejemplos' && editingDraft.examples) {
+          categoryExamples = JSON.parse(JSON.stringify(editingDraft.examples));
         }
         renderList();
         dialog.close();

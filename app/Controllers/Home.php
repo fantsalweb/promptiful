@@ -27,6 +27,8 @@ class Home extends BaseController
             ? $settings[SettingsService::KEY_USER_HISTORY_MAX]
             : $settings[SettingsService::KEY_VISITOR_HISTORY_MAX];
 
+        $cms = new LandingCmsService();
+
         return view('landing', [
             'appUrl'      => site_url('/'),
             'adminUrl'    => $userRole === 'superadmin' ? site_url('admin/dashboard') : site_url('admin'),
@@ -34,7 +36,8 @@ class Home extends BaseController
             'quota'       => $quota,
             'media'       => $this->heroMedia(),
             'anatomy'     => $this->landingAnatomy(),
-            'cmsSections' => (new LandingCmsService())->getActiveSections(),
+            'cmsSections' => $cms->getActiveSections(),
+            'cmsFooter'   => $cms->getFooterSection(),
             'pf'        => [
                 'api'            => site_url('api/generate'),
                 'history'        => site_url('api/history'),
