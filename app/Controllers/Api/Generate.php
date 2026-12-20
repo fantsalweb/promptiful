@@ -110,20 +110,26 @@ class Generate extends BaseController
             ? strtolower(trim($input['modalidad']))
             : null;
 
-        $result = (new DeepSeekClient($cfg))->chat(array_merge(
+        $settingsCfg = (new \App\Libraries\SettingsService())->getQuotaConfig();
+        $maxTokens   = (int) ($settingsCfg[\App\Libraries\SettingsService::KEY_DEEPSEEK_MAX_TOKENS] ?? $cfg->maxTokens);
+        $messages    = array_merge(
             [['role' => 'system', 'content' => PromptRules::systemPrompt($forceFinal, $forcedCat, $forcedMod)]],
             $history,
-        ));
+        );
+        $client = new DeepSeekClient($cfg);
+        $result = $client->chat($messages, $maxTokens);
 
-        $cost = ($result['tokensIn'] * $cfg->priceInputPer1M + $result['tokensOut'] * $cfg->priceOutputPer1M) / 1_000_000;
-        $log  = fn (string $kind, ?string $type) => $calls->insert([
-            'visitor_id' => $vid, 'ip_hash' => $ipHash, 'kind' => $kind, 'output_type' => $type,
-            'tokens_in' => $result['tokensIn'], 'tokens_out' => $result['tokensOut'],
-            'cost_eur' => $cost, 'http_status' => $result['status'],
-        ]);
+        $logCall = static function (array $res, string $kind, ?string $type) use ($calls, $vid, $ipHash, $cfg): void {
+            $cost = ($res['tokensIn'] * $cfg->priceInputPer1M + $res['tokensOut'] * $cfg->priceOutputPer1M) / 1_000_000;
+            $calls->insert([
+                'visitor_id' => $vid, 'ip_hash' => $ipHash, 'kind' => $kind, 'output_type' => $type,
+                'tokens_in' => $res['tokensIn'], 'tokens_out' => $res['tokensOut'],
+                'cost_eur' => $cost, 'http_status' => $res['status'],
+            ]);
+        };
 
         if (! $result['ok']) {
-            $log('error', null);
+            $logCall($result, 'error', null);
             $quotaService->release($requestId);
 
             return $this->fail('El servicio de IA no ha respondido correctamente. Inténtalo de nuevo.', 502, 'upstream_error');
@@ -131,12 +137,36 @@ class Generate extends BaseController
 
         $parsedJson = PromptRules::decodeJson($result['content']);
         $normalized = PromptRules::normalize($parsedJson, $forceFinal, $forcedCat, $forcedMod);
+
+        // Si la respuesta se cortó por longitud (o el JSON quedó incompleto), reintentar 1 vez con 8192 tokens
+        if (($normalized === null || ($result['finishReason'] ?? '') === 'length') && $maxTokens < 8192) {
+            $logCall($result, 'error', null);
+            $retry = $client->chat($messages, 8192);
+            if ($retry['ok']) {
+                $result     = $retry;
+                $parsedJson = PromptRules::decodeJson($result['content']);
+                $normalized = PromptRules::normalize($parsedJson, $forceFinal, $forcedCat, $forcedMod);
+            } else {
+                $logCall($retry, 'error', null);
+                $quotaService->release($requestId);
+
+                return $this->fail('El servicio de IA no ha respondido correctamente. Inténtalo de nuevo.', 502, 'upstream_error');
+            }
+        }
+
+        $log = fn (string $kind, ?string $type) => $logCall($result, $kind, $type);
+
         if ($normalized === null) {
             $log('error', null);
             $quotaService->release($requestId);
-            log_message('error', '[Promptiful] Salida inesperada del modelo: ' . substr($result['content'], 0, 500));
+            $isLength = ($result['finishReason'] ?? '') === 'length';
+            log_message('error', '[Promptiful] Salida inesperada del modelo' . ($isLength ? ' (length)' : '') . ': ' . substr($result['content'], 0, 500));
 
-            return $this->fail('La IA devolvió una respuesta inesperada. Vuelve a intentarlo.', 502, 'bad_output');
+            $msg = $isLength
+                ? 'La respuesta superó el límite de longitud. Intenta resumir tu idea o volver a generarla.'
+                : 'La IA devolvió una respuesta inesperada. Vuelve a intentarlo.';
+
+            return $this->fail($msg, 502, $isLength ? 'length_exceeded' : 'bad_output');
         }
 
         if ($normalized['type'] === 'final') {

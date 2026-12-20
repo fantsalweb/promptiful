@@ -190,6 +190,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                   'type'  => 'number',
                   'min'   => 0,
               ],
+              'deepseek_max_tokens' => [
+                  'title' => 'Tokens máximos de respuesta de la IA',
+                  'desc'  => 'Límite de tokens de salida por llamada a DeepSeek (entre 1000 y 8192). Valores altos evitan cortes JSON en prompts largos como Proyecto/App.',
+                  'type'  => 'number',
+                  'min'   => 1000,
+                  'max'   => 8192,
+              ],
           ];
         ?>
 
@@ -224,6 +231,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                   type="number"
                   step="1"
                   min="<?= (int) $f['min'] ?>"
+                  <?= isset($f['max']) ? 'max="' . (int) $f['max'] . '"' : '' ?>
                   required
                   value="<?= esc((string) ($config[$key] ?? ''), 'attr') ?>"
                 >

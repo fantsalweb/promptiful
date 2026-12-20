@@ -20,6 +20,7 @@ class SettingsService
     public const KEY_USER_PERIOD         = 'user_quota_period';
     public const KEY_VISITOR_HISTORY_MAX = 'visitor_history_max';
     public const KEY_USER_HISTORY_MAX    = 'user_history_max';
+    public const KEY_DEEPSEEK_MAX_TOKENS = 'deepseek_max_tokens';
 
     public const PERIOD_MONTHLY = 'monthly';
     public const PERIOD_WEEKLY  = 'weekly';
@@ -51,6 +52,7 @@ class SettingsService
             self::KEY_USER_PERIOD         => self::PERIOD_MONTHLY,
             self::KEY_VISITOR_HISTORY_MAX => (string) max(0, $this->cfg->anonHistoryMax),
             self::KEY_USER_HISTORY_MAX    => '50',
+            self::KEY_DEEPSEEK_MAX_TOKENS => (string) min(8192, max(1000, $this->cfg->maxTokens)),
         ];
     }
 
@@ -104,6 +106,7 @@ class SettingsService
             self::KEY_USER_PERIOD         => $period,
             self::KEY_VISITOR_HISTORY_MAX => max(0, (int) ($map[self::KEY_VISITOR_HISTORY_MAX] ?? 5)),
             self::KEY_USER_HISTORY_MAX    => max(0, (int) ($map[self::KEY_USER_HISTORY_MAX] ?? 50)),
+            self::KEY_DEEPSEEK_MAX_TOKENS => min(8192, max(1000, (int) ($map[self::KEY_DEEPSEEK_MAX_TOKENS] ?? $this->cfg->maxTokens))),
         ];
     }
 
@@ -160,6 +163,7 @@ class SettingsService
             self::KEY_USER_MAX            => ['label' => 'Máximo de generaciones por usuario registrado', 'min' => 0, 'required' => true],
             self::KEY_VISITOR_HISTORY_MAX => ['label' => 'Máximo de historial para visitantes', 'min' => 0, 'required' => false],
             self::KEY_USER_HISTORY_MAX    => ['label' => 'Máximo de historial para usuarios registrados', 'min' => 0, 'required' => false],
+            self::KEY_DEEPSEEK_MAX_TOKENS => ['label' => 'Tokens máximos de respuesta de la IA', 'min' => 1000, 'max' => 8192, 'required' => false],
         ];
 
         $defaults  = $this->initialDefaults();
@@ -176,8 +180,11 @@ class SettingsService
                 return ['ok' => false, 'error' => "{$rule['label']} debe ser un número entero."];
             }
             $intVal = filter_var($raw, FILTER_VALIDATE_INT);
-            if ($intVal === false || $intVal < $rule['min']) {
-                $minMsg = $rule['min'] === 1 ? 'al menos 1' : '0 o superior (sin negativos)';
+            $maxVal = $rule['max'] ?? null;
+            if ($intVal === false || $intVal < $rule['min'] || ($maxVal !== null && $intVal > $maxVal)) {
+                $minMsg = $maxVal !== null
+                    ? "entre {$rule['min']} y {$maxVal}"
+                    : ($rule['min'] === 1 ? 'al menos 1' : '0 o superior (sin negativos)');
                 return ['ok' => false, 'error' => "{$rule['label']} debe ser un entero {$minMsg}."];
             }
             $validated[$key] = (string) $intVal;

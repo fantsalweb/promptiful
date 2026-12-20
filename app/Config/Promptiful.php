@@ -16,7 +16,7 @@ class Promptiful extends BaseConfig
     public string $deepseekApiUrl = 'https://api.deepseek.com/chat/completions';
     public string $deepseekModel  = 'deepseek-chat';
     public float $temperature     = 0.7;
-    public int $maxTokens         = 2000;
+    public int $maxTokens         = 4096;
 
     // --- Conversación ---
     public int $maxMessages        = 20;     // mensajes máximos que acepta el servidor

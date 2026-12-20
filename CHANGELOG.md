@@ -298,6 +298,16 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - Guía paso a paso sin dependencias externas que ilumina en 5 pasos el cuadro de entrada (`#searchWrap`), los botones de mejora (`#mainActions`), la cuota disponible (`#quotaLine`), el panel lateral de historial (`#sideToggle`) y el menú de perfil (`#userMenuBtn` / `#adminNavToggle`).
   - Incluye botón **Ver guía rápida** en el menú de usuario y drawer móvil (solo para rol `user`) para repetir el recorrido cuando se quiera.
 
+## Hito 36 · Límite configurable de tokens de salida y reintento ante respuestas cortadas
+
+- **Configuración de `max_tokens` (`Promptiful.php`, `SettingsService.php`, `/admin/settings`):**
+  - Subido `Promptiful::$maxTokens` por defecto de `2000` a `4096` para evitar cortes JSON en categorías extensas como `project_app`.
+  - Añadida la clave `deepseek_max_tokens` en `app_settings` (rango `1000–8192`) editable desde `/admin/settings`.
+- **Detección de `finish_reason === 'length'` y reintento automático (`DeepSeekClient.php`, `Api\Generate`):**
+  - `DeepSeekClient::chat()` admite `$maxTokensOverride` y expone `finishReason`.
+  - Si una respuesta se corta por longitud (`length`) o queda incompleta siendo `maxTokens < 8192`, `Api\Generate` reintenta una vez automáticamente con `8192` tokens (registrando la llamada adicional en `api_calls`); si aun así excede el límite, libera la cuota reservada y devuelve un error claro (`length_exceeded`).
+
+
 
 
 
