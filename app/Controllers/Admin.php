@@ -35,6 +35,10 @@ class Admin extends BaseController
         $recentReg = $userRole === UserModel::ROLE_SUPERADMIN
             ? (new VisitorAnalyticsModel())->countRecentConversions()
             : 0;
+        $userRow   = $userId > 0 ? (new UserModel())->find($userId) : null;
+        $showTour  = $userRole === UserModel::ROLE_USER
+            && is_array($userRow)
+            && empty($userRow['tour_completed_at']);
 
         return view('admin/tool', [
             'appUrl'    => site_url('admin'),
@@ -50,6 +54,8 @@ class Admin extends BaseController
                 'appUrl'           => site_url('admin'),
                 'userEmail'        => $userEmail,
                 'userRole'         => $userRole,
+                'showTour'         => $showTour,
+                'tourCompleteUrl'  => site_url('admin/tour/complete'),
                 'usersUrl'         => site_url('admin/users'),
                 'analyticsUrl'     => site_url('admin/analytics'),
                 'methodologyUrl'   => site_url('admin/methodology'),
@@ -58,6 +64,24 @@ class Admin extends BaseController
                 'recentRegCount'   => $recentReg,
                 'logoutUrl'        => site_url('logout'),
             ],
+        ]);
+    }
+
+    /** Marca el recorrido guiado inicial como completado para el usuario autenticado. */
+    public function completeTour(): ResponseInterface
+    {
+        $userId = (int) (session()->get('user_id') ?? 0);
+        if ($userId <= 0) {
+            return $this->jsonError('Sesión no válida.', 401);
+        }
+
+        (new UserModel())->update($userId, [
+            'tour_completed_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        return $this->response->setJSON([
+            'ok'   => true,
+            'csrf' => csrf_hash(),
         ]);
     }
 

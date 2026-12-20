@@ -14,7 +14,7 @@ class UserModel extends Model
     protected $primaryKey     = 'id';
     protected $returnType     = 'array';
     protected $useTimestamps  = true;
-    protected $allowedFields  = ['email', 'password_hash', 'role', 'is_active'];
+    protected $allowedFields  = ['email', 'password_hash', 'role', 'is_active', 'tour_completed_at'];
 
     public function findByEmail(string $email): ?array
     {

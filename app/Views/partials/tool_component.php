@@ -577,6 +577,40 @@ $txtHint        = trim((string) ($toolTexts['hint_text'] ?? '')) !== '' ? (strin
     promptiful-tool .sidebar.open { width: min(var(--panel), 85vw); box-shadow: 0 0 24px rgba(0,0,0,.35); }
     body.side-open promptiful-tool .scrim { display: block; }
   }
+
+  /* Tour guiado para usuarios registrados (primera visita) */
+  promptiful-tool .user-menu-item-btn {
+    background: transparent; border: 0; width: 100%; height: auto; text-align: left; cursor: pointer;
+    font-family: inherit; box-shadow: none;
+  }
+  promptiful-tool .user-menu-item-btn:hover { background: var(--chip); border: 0; box-shadow: none; }
+  .pf-tour-spot {
+    position: fixed; z-index: 120; pointer-events: none; border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(15, 17, 21, .62), 0 0 0 3px var(--blue);
+    transition: top .22s ease, left .22s ease, width .22s ease, height .22s ease;
+  }
+  .pf-tour-spot[hidden] { display: none; }
+  .pf-tour-card {
+    position: fixed; z-index: 121; width: min(340px, calc(100vw - 24px));
+    padding: 16px 18px; border-radius: 14px; background: var(--surface); color: var(--text);
+    border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0,0,0,.32);
+    font-family: Roboto, Arial, sans-serif; text-align: left; box-sizing: border-box;
+  }
+  .pf-tour-card[hidden] { display: none; }
+  .pf-tour-step { font-size: 11.5px; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .pf-tour-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 500; color: var(--text); }
+  .pf-tour-card p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  .pf-tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pf-tour-nav { display: flex; gap: 8px; }
+  .pf-tour-btn {
+    padding: 7px 13px; border-radius: 8px; font: 500 13px Roboto, Arial, sans-serif;
+    border: 1px solid var(--line); background: var(--chip); color: var(--text); cursor: pointer;
+  }
+  .pf-tour-btn:hover { border-color: var(--blue); }
+  .pf-tour-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .pf-tour-btn.primary:hover { background: #3b78e7; }
+  .pf-tour-skip { background: none; border: 0; padding: 4px 2px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .pf-tour-skip:hover { color: var(--text); text-decoration: underline; }
 </style>
 
 <promptiful-tool
@@ -630,6 +664,9 @@ $txtHint        = trim((string) ($toolTexts['hint_text'] ?? '')) !== '' ? (strin
           </button>
           <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" hidden>
             <div class="user-menu-email"><?= esc($userEmail) ?></div>
+            <?php if ($userRole !== 'superadmin' && ! empty($pf['tourCompleteUrl'])): ?>
+              <button type="button" class="user-menu-item user-menu-item-btn" id="startTourBtn" role="menuitem">Ver guía rápida</button>
+            <?php endif; ?>
             <a href="<?= esc($profileUrl, 'attr') ?>" class="user-menu-item" role="menuitem">Mi perfil</a>
             <a href="<?= esc($logoutUrl, 'attr') ?>" class="user-menu-item logout" role="menuitem">Cerrar sesión</a>
           </div>
@@ -663,6 +700,9 @@ $txtHint        = trim((string) ($toolTexts['hint_text'] ?? '')) !== '' ? (strin
         <a href="<?= esc($settingsUrl, 'attr') ?>">Configuración</a>
       <?php endif; ?>
       <a href="<?= esc($profileUrl, 'attr') ?>">Mi perfil</a>
+      <?php if ($userRole !== 'superadmin' && ! empty($pf['tourCompleteUrl'])): ?>
+        <button type="button" id="startTourBtnMobile">Ver guía rápida</button>
+      <?php endif; ?>
       <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
     </div>
   </nav>
@@ -1941,6 +1981,172 @@ if (!customElements.get('promptiful-tool')) {
       updateCategoryUI();
       renderQuota(PF.quota);
       if (showHistory) initHistory();
+
+      // Tour guiado de primera vez (solo usuarios registrados con rol 'user')
+      (function initTour() {
+        if (!showTopbar || PF.userRole !== 'user') return;
+
+        const spot = document.createElement('div');
+        spot.className = 'pf-tour-spot';
+        spot.hidden = true;
+
+        const card = document.createElement('div');
+        card.className = 'pf-tour-card';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.hidden = true;
+        card.innerHTML = `
+          <div class="pf-tour-step" id="pfTourStep"></div>
+          <h3 id="pfTourTitle"></h3>
+          <p id="pfTourBody"></p>
+          <div class="pf-tour-actions">
+            <button type="button" class="pf-tour-skip" id="pfTourSkip">Saltar guía</button>
+            <div class="pf-tour-nav">
+              <button type="button" class="pf-tour-btn" id="pfTourPrev">Anterior</button>
+              <button type="button" class="pf-tour-btn primary" id="pfTourNext">Siguiente</button>
+            </div>
+          </div>
+        `;
+        document.body.append(spot, card);
+
+        const steps = [
+          {
+            target: () => $('searchWrap'),
+            title: '1. Escribe tu idea con tus palabras',
+            body: 'Cuéntale a Promptiful lo que necesitas (un post, una imagen, código, datos...). No hace falta saber de prompt engineering.',
+          },
+          {
+            target: () => $('mainActions'),
+            title: '2. Mejora tu prompt paso a paso',
+            body: 'Pulsa «Mejorar prompt» para que la IA te haga unas preguntas rápidas con chips y construya el prompt profesional.',
+          },
+          {
+            target: () => $('quotaLine'),
+            title: '3. Tus generaciones disponibles',
+            body: 'Aquí verás siempre cuántas generaciones te quedan en tu periodo actual.',
+          },
+          {
+            target: () => $('sideToggle'),
+            title: '4. Tu historial y favoritos',
+            body: 'Abre este panel lateral en cualquier momento para recuperar prompts anteriores, buscarlos o marcarlos como favoritos.',
+          },
+          {
+            target: () => {
+              const btn = $('userMenuBtn');
+              if (btn && btn.offsetParent !== null) return btn;
+              return $('adminNavToggle');
+            },
+            title: '5. Tu perfil y cuenta',
+            body: 'Desde aquí puedes acceder a Mi perfil, cambiar tu correo o contraseña, repetir esta guía o cerrar sesión.',
+          },
+        ];
+
+        let idx = 0;
+        let active = false;
+        const stepEl = card.querySelector('#pfTourStep');
+        const titleEl = card.querySelector('#pfTourTitle');
+        const bodyEl = card.querySelector('#pfTourBody');
+        const prevBtn = card.querySelector('#pfTourPrev');
+        const nextBtn = card.querySelector('#pfTourNext');
+        const skipBtn = card.querySelector('#pfTourSkip');
+
+        function positionStep() {
+          if (!active) return;
+          const s = steps[idx];
+          const target = s.target();
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          const pad = 6;
+          spot.style.top = Math.max(4, rect.top - pad) + 'px';
+          spot.style.left = Math.max(4, rect.left - pad) + 'px';
+          spot.style.width = Math.min(window.innerWidth - 8, rect.width + pad * 2) + 'px';
+          spot.style.height = (rect.height + pad * 2) + 'px';
+
+          const cRect = card.getBoundingClientRect();
+          const margin = 12;
+          let top = rect.bottom + 14;
+          if (top + cRect.height > window.innerHeight - margin) {
+            top = Math.max(margin, rect.top - cRect.height - 14);
+          }
+          let left = rect.left;
+          if (left + cRect.width > window.innerWidth - margin) {
+            left = window.innerWidth - cRect.width - margin;
+          }
+          card.style.top = Math.round(top) + 'px';
+          card.style.left = Math.round(Math.max(margin, left)) + 'px';
+        }
+
+        function renderStep() {
+          const s = steps[idx];
+          const target = s.target();
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          stepEl.textContent = `Paso ${idx + 1} de ${steps.length}`;
+          titleEl.textContent = s.title;
+          bodyEl.textContent = s.body;
+          prevBtn.hidden = idx === 0;
+          nextBtn.textContent = idx === steps.length - 1 ? 'Finalizar' : 'Siguiente';
+          spot.hidden = false;
+          card.hidden = false;
+          requestAnimationFrame(positionStep);
+        }
+
+        async function markCompleted() {
+          if (!PF.tourCompleteUrl) return;
+          try {
+            const res = await fetch(PF.tourCompleteUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', [PF.csrfHeader]: PF.csrf },
+              body: '{}',
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data.csrf) PF.csrf = data.csrf;
+            PF.showTour = false;
+          } catch (_) {}
+        }
+
+        function closeTour(persist) {
+          active = false;
+          spot.hidden = true;
+          card.hidden = true;
+          if (persist) markCompleted();
+        }
+
+        function startTour() {
+          idx = 0;
+          active = true;
+          const userDrop = $('userMenuDropdown');
+          const userBtn = $('userMenuBtn');
+          if (userDrop && !userDrop.hidden) {
+            userDrop.hidden = true;
+            userBtn?.setAttribute('aria-expanded', 'false');
+          }
+          renderStep();
+        }
+
+        prevBtn.addEventListener('click', () => {
+          if (idx > 0) { idx--; renderStep(); }
+        });
+        nextBtn.addEventListener('click', () => {
+          if (idx < steps.length - 1) { idx++; renderStep(); }
+          else closeTour(true);
+        });
+        skipBtn.addEventListener('click', () => closeTour(true));
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && active) closeTour(true);
+        });
+        window.addEventListener('resize', positionStep);
+        window.addEventListener('scroll', positionStep, true);
+
+        $('startTourBtn')?.addEventListener('click', startTour);
+        $('startTourBtnMobile')?.addEventListener('click', () => {
+          $('adminNavClose')?.click();
+          startTour();
+        });
+
+        if (PF.showTour) {
+          setTimeout(startTour, 250);
+        }
+      })();
 
       // Recoger idea desde landing si se navega a /app
       if (!viewLimit) {

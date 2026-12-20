@@ -288,5 +288,16 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - Sincroniza también `ai_tools` (`is_active`): desactiva una IA del catálogo cuando ninguna recomendación activa de categoría activa la referencia, y la reactiva al volver a activar una categoría o modalidad asociada.
   - Diálogo de confirmación previo (`preview: true`) indicando el número exacto de elementos dependientes e IAs afectadas antes de aplicar el cambio.
 
+## Hito 35 · Recorrido guiado inicial para usuarios registrados (`/admin`)
+
+- **Persistencia en BBDD (`users.tour_completed_at`):**
+  - Nueva migración `2026-12-20-100000_AddTourCompletedAtToUsersTable.php` y campo añadido en `UserModel`.
+  - Nuevo endpoint `POST /admin/tour/complete` (`Admin::completeTour()`, protegido por `auth` y CSRF) que registra la finalización o salto de la guía.
+  - `Admin::index()` activa `showTour` únicamente para usuarios con rol `user` que aún no han completado el recorrido (excluido `superadmin`).
+- **Tour interactivo con *spotlight* (`app/Views/partials/tool_component.php`):**
+  - Guía paso a paso sin dependencias externas que ilumina en 5 pasos el cuadro de entrada (`#searchWrap`), los botones de mejora (`#mainActions`), la cuota disponible (`#quotaLine`), el panel lateral de historial (`#sideToggle`) y el menú de perfil (`#userMenuBtn` / `#adminNavToggle`).
+  - Incluye botón **Ver guía rápida** en el menú de usuario y drawer móvil (solo para rol `user`) para repetir el recorrido cuando se quiera.
+
+
 
 

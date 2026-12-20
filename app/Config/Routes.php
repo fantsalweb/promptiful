@@ -10,6 +10,7 @@ $routes->get('politica-cookies', 'Home::cookiesPolicy');
 $routes->get('politica-privacidad', 'Home::privacyPolicy');
 $routes->get('aviso-legal', 'Home::legalNotice');
 $routes->get('admin', 'Admin::index', ['filter' => 'auth']);
+$routes->post('admin/tour/complete', 'Admin::completeTour', ['filter' => 'auth']);
 $routes->get('admin/profile', 'Admin::profile', ['filter' => 'auth']);
 $routes->post('admin/profile/save', 'Admin::saveProfile', ['filter' => 'auth']);
 $routes->post('admin/profile/delete', 'Admin::deleteAccount', ['filter' => 'auth']);
