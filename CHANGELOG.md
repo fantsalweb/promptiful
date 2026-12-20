@@ -307,6 +307,19 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - `DeepSeekClient::chat()` admite `$maxTokensOverride` y expone `finishReason`.
   - Si una respuesta se corta por longitud (`length`) o queda incompleta siendo `maxTokens < 8192`, `Api\Generate` reintenta una vez automáticamente con `8192` tokens (registrando la llamada adicional en `api_calls`); si aun así excede el límite, libera la cuota reservada y devuelve un error claro (`length_exceeded`).
 
+## Hito 37 · Mejoras en Hero, Ejemplos, subida de medios en CMS, acceso superadmin y acceso a la guía rápida
+
+- **Redirección inicial de `superadmin` (`Api\Auth::redirectForRole()`):** al iniciar sesión como `superadmin`, redirige a `/admin/dashboard` en lugar de `/admin/users`.
+- **Selector y subida de medios locales en `/admin/cms` (`AdminCms::upload()`, `POST admin/cms/upload`, `cms.php`, `.gitignore`):**
+  - El modal del Hero permite seleccionar vídeos (`.mp4`, `.webm`) e imágenes poster (`.jpg`, `.png`, `.webp`, `.gif`) existentes en `public/media/` o subir nuevos archivos desde el navegador (con validación de extensión/MIME y aviso si supera `upload_max_filesize`/`post_max_size`).
+  - Excluidos los archivos pesados de `public/media/*` en `.gitignore` (manteniendo `.gitkeep`).
+- **Nuevo diseño vertical del Hero (`landing.php`):** texto centrado arriba (`max-width: 780px`) y reproductor `.hero-media` debajo ocupando el `100%` del ancho útil (`1032px`) en `16:9` con la franja de 4 colores fuera del área del vídeo.
+- **Ejemplos en portada (`landing_examples.php`, `landing.php`, `LandingCmsService`, `cms.php`):**
+  - Formateo seguro de Markdown a HTML (encabezados sin `#`, listas, bloques de código, negritas, cursivas y código en línea) dentro de una caja con altura uniforme (`max-height: 240px; overflow-y: auto`).
+  - Nota aclaratoria al pie de los ejemplos editable desde `/admin/cms` indicando que el prompt real puede variar según las respuestas del usuario.
+- **Acceso a la guía rápida desde `/admin/profile` (`admin_topbar.php`, `tool_component.php`):** añadido el enlace **Ver guía rápida** (`?tour=1`) en el menú de usuario y drawer móvil compartido para usuarios con rol `user`.
+
+
 
 
 

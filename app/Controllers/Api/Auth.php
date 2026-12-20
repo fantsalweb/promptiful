@@ -138,7 +138,7 @@ class Auth extends BaseController
     private function redirectForRole(string $role): string
     {
         return $role === UserModel::ROLE_SUPERADMIN
-            ? site_url('admin/users')
+            ? site_url('admin/dashboard')
             : site_url('admin');
     }
 

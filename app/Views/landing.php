@@ -129,29 +129,32 @@
   body.nav-open { overflow: hidden; }
 
   /* Hero */
-  .hero { padding: 72px 0 80px; }
-  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+  .hero { padding: 48px 0 56px; }
+  .hero-grid { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+  .hero-copy { max-width: 780px; margin: 0 auto; text-align: center; }
   .eyebrow {
-    display: inline-flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 6px 14px;
+    display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 6px 14px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; color: var(--muted);
   }
   .dots { display: inline-flex; gap: 4px; }
   .dots i { width: 8px; height: 8px; border-radius: 50%; }
   .dots i:nth-child(1) { background: var(--blue); } .dots i:nth-child(2) { background: var(--red); }
   .dots i:nth-child(3) { background: var(--yellow); } .dots i:nth-child(4) { background: var(--green); }
-  .hero h1 { font-size: clamp(36px, 5.5vw, 60px); letter-spacing: -1px; }
+  .hero h1 { font-size: clamp(34px, 5vw, 56px); letter-spacing: -1px; }
   .hl { background: linear-gradient(90deg, var(--blue), var(--red), var(--yellow), var(--green)) no-repeat 0 94% / 100% .14em; padding-bottom: .05em; }
-  .lead { font-size: 19px; color: var(--muted); max-width: 34em; margin: 20px 0 28px; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 40em; margin: 16px auto 0; }
 
 
   /* Vídeo o GIF de demostración (o su hueco) */
   .hero-media {
-    position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--chip);
+    width: 100%; overflow: hidden; background: var(--chip);
     border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column;
   }
-  .hero-media::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; z-index: 1; background: linear-gradient(90deg, var(--blue) 0 25%, var(--red) 25% 50%, var(--yellow) 50% 75%, var(--green) 75% 100%); }
-  .hero-media video, .hero-media img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .media-placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; }
+  .hero-media::before { content: ""; display: block; height: 6px; flex: none; background: linear-gradient(90deg, var(--blue) 0 25%, var(--red) 25% 50%, var(--yellow) 50% 75%, var(--green) 75% 100%); }
+  .hero-media video, .hero-media img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
+  .hero-media img { background: var(--chip); }
+  .media-placeholder { aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; }
   .media-placeholder strong { font-family: "Product Sans", "Google Sans", Outfit, sans-serif; font-size: 20px; font-weight: 500; }
   .media-placeholder span:last-child { font-size: 14px; color: var(--muted); }
   .play { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 50%; background: var(--btn); }
@@ -234,9 +237,30 @@
   .quote { margin: 0 0 14px; padding: 12px 14px; background: var(--chip); border-radius: 10px; font-style: italic; }
   .excerpt-label { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
   .excerpt {
-    margin: 0; padding: 10px 14px; border-left: 4px solid var(--c); border-radius: 0 10px 10px 0;
+    margin: 0; padding: 12px 14px; border-left: 4px solid var(--c); border-radius: 0 10px 10px 0;
     background: color-mix(in srgb, var(--c) 8%, transparent); font-size: 14px; line-height: 1.6;
+    max-height: 240px; overflow-y: auto; scrollbar-gutter: stable;
   }
+  .excerpt > :first-child { margin-top: 0; }
+  .excerpt > :last-child { margin-bottom: 0; }
+  .excerpt h4 {
+    margin: 12px 0 4px; font-family: "Product Sans", "Google Sans", Outfit, sans-serif;
+    font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: .1px;
+  }
+  .excerpt p { margin: 0 0 8px; }
+  .excerpt ul, .excerpt ol { margin: 0 0 8px; padding-left: 20px; }
+  .excerpt ul { list-style: disc; }
+  .excerpt ol { list-style: decimal; }
+  .excerpt li { margin-bottom: 3px; }
+  .excerpt code {
+    padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--text) 8%, transparent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+  }
+  .excerpt pre {
+    margin: 8px 0; padding: 10px 12px; border-radius: 8px; overflow-x: auto;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  .excerpt pre code { padding: 0; background: transparent; }
   .note { margin: 28px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
 
   .faq { display: grid; gap: 12px; max-width: 760px; margin: 0 auto; }
@@ -316,11 +340,10 @@
     .nav-toggle { display: inline-flex; }
   }
   @media (max-width: 900px) {
-    .hero-grid { grid-template-columns: 1fr; }
     .grid-3, .grid-4, .anat { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 760px) {
-    .hero { padding: 48px 0 56px; }
+    .hero { padding: 36px 0 44px; }
     .section { padding: 56px 0; }
     .foot { grid-template-columns: 1fr; }
     .foot nav { justify-content: flex-start; }
@@ -418,9 +441,9 @@ foreach ($activeSections as $_sec):
   <!-- HERO -->
   <section class="hero" id="top">
     <div class="container hero-grid">
-      <div>
+      <div class="hero-copy">
         <p class="eyebrow"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><?= esc((string) ($_c['eyebrow'] ?? 'beautiful prompt')) ?></p>
-        <h1><?= esc((string) ($_c['title_prefix'] ?? '')) ?><?php if (($_c['title_highlight'] ?? '') !== ''): ?><span class="hl"><?= esc((string) $_c['title_highlight']) ?></span><?php endif; ?></h1>
+        <h1><?= esc(trim((string) ($_c['title_prefix'] ?? ''))) ?><?php if (($_c['title_highlight'] ?? '') !== ''): ?> <span class="hl"><?= esc((string) $_c['title_highlight']) ?></span><?php endif; ?></h1>
         <p class="lead"><?= esc((string) ($_c['lead'] ?? '')) ?></p>
       </div>
 

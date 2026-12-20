@@ -174,6 +174,7 @@ class LandingCmsService
                     'kicker'   => 'Ejemplos',
                     'title'    => 'Una idea sencilla, un prompt listo para usar',
                     'subtitle' => 'Explora un ejemplo real para cada categoría activa de Promptiful.',
+                    'note'     => 'Nota: Estos ejemplos son orientativos. El prompt que genere la app puede variar según cómo respondas a las preguntas guiadas y el enfoque que elijas.',
                     'color'    => 'green',
                 ],
             ],
@@ -502,11 +503,18 @@ class LandingCmsService
                 'reset_label'       => $str('reset_label', 60),
                 'hint_text'         => $str('hint_text', 400),
             ],
-            'anatomia', 'ejemplos' => [
+            'anatomia' => [
                 'kicker'   => $str('kicker', 80),
                 'title'    => $str('title', 180),
                 'subtitle' => $str('subtitle', 320),
                 'color'    => $col($raw['color'] ?? 'blue'),
+            ],
+            'ejemplos' => [
+                'kicker'   => $str('kicker', 80),
+                'title'    => $str('title', 180),
+                'subtitle' => $str('subtitle', 320),
+                'note'     => $str('note', 400),
+                'color'    => $col($raw['color'] ?? 'green'),
             ],
             'incluye' => [
                 'kicker'   => $str('kicker', 80),

@@ -191,6 +191,9 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
       </button>
       <div class="user-menu-dropdown" id="userMenuDropdown" role="menu" hidden>
         <div class="user-menu-email"><?= esc($userEmail) ?></div>
+        <?php if ($userRole !== 'superadmin'): ?>
+          <a href="<?= esc($adminUrl . (str_contains($adminUrl, '?') ? '&' : '?') . 'tour=1', 'attr') ?>" class="user-menu-item" role="menuitem">Ver guía rápida</a>
+        <?php endif; ?>
         <a href="<?= esc($profileUrl, 'attr') ?>" class="user-menu-item" role="menuitem"<?= $activePage === 'profile' ? ' aria-current="page"' : '' ?>>Mi perfil</a>
         <a href="<?= esc($logoutUrl, 'attr') ?>" class="user-menu-item logout" role="menuitem">Cerrar sesión</a>
       </div>
@@ -221,6 +224,9 @@ $badgeTitle     = $badgeTitle ?? 'Registros en las últimas 24h';
       <a href="<?= esc($settingsUrl, 'attr') ?>"<?= $activePage === 'settings' ? ' class="primary" aria-current="page"' : '' ?>>Configuración</a>
     <?php endif; ?>
     <a href="<?= esc($profileUrl, 'attr') ?>"<?= $activePage === 'profile' ? ' class="primary" aria-current="page"' : '' ?>>Mi perfil</a>
+    <?php if ($userRole !== 'superadmin'): ?>
+      <a href="<?= esc($adminUrl . (str_contains($adminUrl, '?') ? '&' : '?') . 'tour=1', 'attr') ?>">Ver guía rápida</a>
+    <?php endif; ?>
     <a href="<?= esc($logoutUrl, 'attr') ?>" class="logout">Cerrar sesión</a>
   </div>
 </nav>

@@ -30,6 +30,7 @@ $routes->get('admin/cms', 'AdminCms::index', ['filter' => 'auth:superadmin']);
 $routes->post('admin/cms/save', 'AdminCms::save', ['filter' => 'auth:superadmin']);
 $routes->post('admin/cms/toggle', 'AdminCms::toggle', ['filter' => 'auth:superadmin']);
 $routes->post('admin/cms/reorder', 'AdminCms::reorder', ['filter' => 'auth:superadmin']);
+$routes->post('admin/cms/upload', 'AdminCms::upload', ['filter' => 'auth:superadmin']);
 $routes->get('logout', 'Api\Auth::logout');
 
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function (RouteCollection $routes): void {

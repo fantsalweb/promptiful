@@ -2143,7 +2143,15 @@ if (!customElements.get('promptiful-tool')) {
           startTour();
         });
 
-        if (PF.showTour) {
+        const forceTour = new URLSearchParams(window.location.search).get('tour') === '1';
+        if (PF.showTour || forceTour) {
+          if (forceTour) {
+            try {
+              const u = new URL(window.location.href);
+              u.searchParams.delete('tour');
+              history.replaceState(null, '', u.toString());
+            } catch (_) {}
+          }
           setTimeout(startTour, 250);
         }
       })();

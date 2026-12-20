@@ -135,3 +135,7 @@ node_modules/
 
 # Copias locales del .env (contienen secretos)
 .env.*
+
+# Medios subidos o copiados en local para el Hero
+/public/media/*
+!/public/media/.gitkeep

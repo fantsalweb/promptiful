@@ -132,6 +132,12 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
   .checks-row { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); }
   .check-item { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text); cursor: pointer; user-select: none; }
   .check-item input { width: auto; margin: 0; accent-color: var(--blue); }
+  .media-box { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--chip); display: flex; flex-direction: column; gap: 10px; }
+  .media-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .media-row select { flex: 1; min-width: 180px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 13.5px Roboto, Arial, sans-serif; }
+  .media-hint { font-size: 12px; color: var(--muted); }
+  .media-status { font-size: 12.5px; color: var(--green); }
+  .media-status.err { color: var(--red); }
   .items-box { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
   .item-card {
     padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--chip);
@@ -202,6 +208,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
   (function () {
     let sections = <?= json_encode($sections, $jsonFlags) ?>;
     let categoryExamples = <?= json_encode($categoryExamples ?? [], $jsonFlags) ?>;
+    let mediaFiles = <?= json_encode($mediaFiles ?? ['videos' => [], 'images' => []], $jsonFlags) ?>;
+    const maxUploadLabel = <?= json_encode($maxUploadLabel ?? '2M', $jsonFlags) ?>;
     const validColors = <?= json_encode($validColors, $jsonFlags) ?>;
     const validIcons = <?= json_encode($validIcons, $jsonFlags) ?>;
     const validModes = <?= json_encode($validModes ?? ['auto', 'video', 'placeholder'], $jsonFlags) ?>;
@@ -217,6 +225,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
       save: <?= json_encode($saveUrl, $jsonFlags) ?>,
       toggle: <?= json_encode($toggleUrl, $jsonFlags) ?>,
       reorder: <?= json_encode($reorderUrl, $jsonFlags) ?>,
+      upload: <?= json_encode($uploadUrl ?? '', $jsonFlags) ?>,
     };
 
     const listEl = document.getElementById('sectionList');
@@ -442,6 +451,107 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         );
         dlgBody.appendChild(rVideo);
 
+        const mediaBox = document.createElement('div');
+        mediaBox.className = 'media-box';
+        const statusMsg = document.createElement('div');
+        statusMsg.className = 'media-status';
+        statusMsg.hidden = true;
+
+        function buildMediaPicker(kind, title, filesList, accept, onSelectPath) {
+          const wrap = document.createElement('div');
+          wrap.className = 'field';
+          const lbl = document.createElement('label');
+          lbl.textContent = title;
+          const row = document.createElement('div');
+          row.className = 'media-row';
+
+          const sel = document.createElement('select');
+          const defOpt = document.createElement('option');
+          defOpt.value = '';
+          defOpt.textContent = filesList.length ? '— Elegir archivo en public/media/ —' : '— No hay archivos en public/media/ —';
+          sel.appendChild(defOpt);
+          const currentVal = kind === 'video' ? (c.video_url || '') : (c.poster_url || '');
+          filesList.forEach(p => {
+            const o = document.createElement('option');
+            o.value = p;
+            o.textContent = p.replace(/^media\//, '');
+            if (p === currentVal) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener('change', () => {
+            if (sel.value) onSelectPath(sel.value);
+          });
+
+          const fileInp = document.createElement('input');
+          fileInp.type = 'file';
+          fileInp.accept = accept;
+          fileInp.hidden = true;
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'btn sm';
+          upBtn.textContent = 'Subir archivo…';
+          upBtn.addEventListener('click', () => fileInp.click());
+
+          fileInp.addEventListener('change', async () => {
+            const f = fileInp.files && fileInp.files[0];
+            if (!f) return;
+            upBtn.disabled = true;
+            upBtn.textContent = 'Subiendo…';
+            statusMsg.hidden = true;
+            try {
+              const fd = new FormData();
+              fd.append('kind', kind);
+              fd.append('file', f);
+              const res = await fetch(urls.upload, {
+                method: 'POST',
+                headers: { [csrfHeader]: csrfToken },
+                body: fd,
+              });
+              const data = await res.json().catch(() => ({}));
+              if (data.csrf) csrfToken = data.csrf;
+              if (!res.ok) throw new Error(data.error || 'No se pudo subir el archivo.');
+              if (data.mediaFiles) mediaFiles = data.mediaFiles;
+              onSelectPath(data.path);
+              statusMsg.className = 'media-status';
+              statusMsg.textContent = `Archivo subido: ${data.path}`;
+              statusMsg.hidden = false;
+            } catch (err) {
+              statusMsg.className = 'media-status err';
+              statusMsg.textContent = err.message || 'Error al subir el archivo.';
+              statusMsg.hidden = false;
+            } finally {
+              upBtn.disabled = false;
+              upBtn.textContent = 'Subir archivo…';
+              fileInp.value = '';
+            }
+          });
+
+          row.append(sel, upBtn, fileInp);
+          wrap.append(lbl, row);
+          return wrap;
+        }
+
+        mediaBox.append(
+          buildMediaPicker('video', 'Seleccionar o subir vídeo (.mp4, .webm) en public/media/', mediaFiles.videos || [], 'video/mp4,video/webm', path => {
+            c.video_url = path;
+            if (!c.media_mode || c.media_mode === 'auto' || c.media_mode === 'placeholder') {
+              c.media_mode = 'video';
+            }
+            renderEditorBody();
+          }),
+          buildMediaPicker('poster', 'Seleccionar o subir poster (.jpg, .png, .webp) en public/media/', mediaFiles.images || [], 'image/jpeg,image/png,image/webp', path => {
+            c.poster_url = path;
+            renderEditorBody();
+          })
+        );
+
+        const hint = document.createElement('div');
+        hint.className = 'media-hint';
+        hint.textContent = `Límite actual de subida desde el navegador: ${maxUploadLabel} (upload_max_filesize). Para vídeos más pesados, cópialos en public/media/ y elígelos en el desplegable.`;
+        mediaBox.append(hint, statusMsg);
+        dlgBody.appendChild(mediaBox);
+
         const checksWrap = document.createElement('div');
         checksWrap.className = 'field';
         const checksLbl = document.createElement('label');
@@ -513,6 +623,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         dlgBody.appendChild(rBtns);
         dlgBody.appendChild(fieldInput('Texto de ayuda inferior (debajo de los botones)', c.hint_text, v => c.hint_text = v, 'textarea'));
       } else if (k === 'ejemplos') {
+        dlgBody.appendChild(fieldInput('Nota aclaratoria al pie de los ejemplos', c.note, v => c.note = v, 'textarea'));
         const lbl = document.createElement('label');
         lbl.textContent = 'Ejemplos por categoría activa (sincronizados con Metodología)';
         lbl.style.cssText = 'font-size:13px;font-weight:500;color:var(--muted);margin-top:6px;';
