@@ -137,7 +137,7 @@ Todo se ajusta en `.env` con el prefijo `promptiful.` (los valores por defecto e
 |---|---|---|
 | `deepseekApiKey` | — | API key de DeepSeek. Nunca la subas al repositorio. |
 | `deepseekApiUrl` / `deepseekModel` | `https://api.deepseek.com/chat/completions` / `deepseek-chat` | Endpoint compatible con chat completions y modelo. |
-| `temperature` / `maxTokens` | `0.7` / `2000` | Más baja = preguntas y prompts más estables. |
+| `temperature` / `maxTokens` | `0.7` / `4096` | Más baja = preguntas y prompts más estables. |
 | `maxMessages` / `maxCharsMessage` | `20` / `12000` | Límites de la conversación que acepta el servidor. |
 | `maxQuestionRounds` | `2` | Rondas de preguntas antes de forzar el prompt final. |
 | `rateLimitRequests` / `rateLimitWindow` | `20` / `600` | Peticiones permitidas por visitante en esa ventana (segundos). |
@@ -152,7 +152,13 @@ Todo se ajusta en `.env` con el prefijo `promptiful.` (los valores por defecto e
 
 - Apunta el servidor web a la carpeta `public/` (por ejemplo, un subdominio). Es lo que recomienda CodeIgniter: así `app/`, `vendor/` y `.env` quedan fuera de la web.
 - En `.env`: `CI_ENVIRONMENT = production`, `app.baseURL` con la URL pública y barra final, `cookie.secure = true` si usas HTTPS y los datos de MySQL.
-- `php spark migrate` crea las tablas. `writable/` debe ser escribible por el servidor (caché, logs).
+- `php spark migrate` crea las tablas y `php spark db:seed LandingCmsSeeder` inicializa las secciones editables de la portada. `writable/` (y `public/media/` si subes archivos desde `/admin/cms`) deben ser escribibles por el servidor.
+- **Hostings compartidos donde `php` apunta a `php-cgi` (error `The cli tool is not supported when running php-cgi`):** localiza y usa el binario `php-cli` del proveedor para ejecutar `spark`. Por ejemplo, **en hosting STRATO** *(ruta específica de Strato, puede variar en otros proveedores)*:
+  ```bash
+  ls -d /opt/RZphp*/bin/php-cli
+  /opt/RZphp84/bin/php-cli spark migrate
+  /opt/RZphp84/bin/php-cli spark db:seed LandingCmsSeeder
+  ```
 - Detrás de un proxy o CDN, configura `app.proxyIPs` para que la IP del visitante sea la real; si no, el límite por IP agrupará a todos los visitantes.
 - Si no puedes cambiar el *document root*, se puede publicar el contenido de `public/` en la carpeta web y mover el resto fuera de ella, ajustando la ruta a `Paths.php` en `public/index.php`. Esa variante no está probada aquí.
 
