@@ -452,6 +452,11 @@ foreach ($activeSections as $_sec):
         $_mediaMode   = (string) ($_c['media_mode'] ?? 'auto');
         $_videoUrl    = trim((string) ($_c['video_url'] ?? ''));
         $_posterUrl   = trim((string) ($_c['poster_url'] ?? ''));
+        $_imageUrl    = trim((string) ($_c['image_url'] ?? ''));
+        $_imageAlt    = trim((string) ($_c['image_alt'] ?? '')) !== ''
+            ? (string) $_c['image_alt']
+            : 'Demostración de Promptiful: escribe una idea, responde unas preguntas y obtén el prompt profesional.';
+        $_fallbackImg = $_imageUrl !== '' ? $_imageUrl : $_posterUrl;
         $_preload     = in_array((string) ($_c['preload'] ?? 'metadata'), ['metadata', 'auto', 'none'], true) ? (string) $_c['preload'] : 'metadata';
         $_videoAttrs  = 'preload="' . esc($_preload, 'attr') . '"';
         if ($_c['controls'] ?? true) { $_videoAttrs .= ' controls'; }
@@ -464,7 +469,9 @@ foreach ($activeSections as $_sec):
             return preg_match('#^https?://#i', $u) ? $u : base_url(ltrim($u, '/'));
         };
         ?>
-        <?php if ($_mediaMode === 'video' && $_videoUrl !== ''): ?>
+        <?php if ($_mediaMode === 'image' && $_fallbackImg !== ''): ?>
+          <img src="<?= esc($_resolveMediaUrl($_fallbackImg), 'attr') ?>" alt="<?= esc($_imageAlt, 'attr') ?>">
+        <?php elseif ($_mediaMode === 'video' && $_videoUrl !== ''): ?>
           <video <?= $_videoAttrs ?> aria-label="Vídeo de demostración de Promptiful"<?= $_posterUrl !== '' ? ' poster="' . esc($_resolveMediaUrl($_posterUrl), 'attr') . '"' : '' ?>>
             <source src="<?= esc($_resolveMediaUrl($_videoUrl), 'attr') ?>">
             Tu navegador no puede reproducir este vídeo.
@@ -477,7 +484,9 @@ foreach ($activeSections as $_sec):
             Tu navegador no puede reproducir este vídeo.
           </video>
         <?php elseif ($_mediaMode === 'auto' && $media['state'] === 'gif'): ?>
-          <img src="<?= esc(base_url('media/demo.gif'), 'attr') ?>" alt="Demostración de Promptiful: se escribe una idea, se responden unas preguntas y se obtiene el prompt profesional.">
+          <img src="<?= esc(base_url('media/demo.gif'), 'attr') ?>" alt="<?= esc($_imageAlt, 'attr') ?>">
+        <?php elseif ($_mediaMode !== 'placeholder' && $_fallbackImg !== ''): ?>
+          <img src="<?= esc($_resolveMediaUrl($_fallbackImg), 'attr') ?>" alt="<?= esc($_imageAlt, 'attr') ?>">
         <?php else: ?>
           <div class="media-placeholder" role="img" aria-label="Aquí irá el vídeo de demostración de Promptiful, próximamente">
             <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>

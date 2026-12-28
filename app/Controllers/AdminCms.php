@@ -125,7 +125,7 @@ class AdminCms extends BaseController
         }
 
         $ext         = strtolower($file->getClientExtension());
-        $allowedExts = $kind === 'video' ? ['mp4', 'webm'] : ['jpg', 'jpeg', 'png', 'webp'];
+        $allowedExts = $kind === 'video' ? ['mp4', 'webm'] : ['jpg', 'jpeg', 'png', 'webp', 'gif'];
         if (! in_array($ext, $allowedExts, true)) {
             return $this->jsonError('Extensión no permitida. Usa: ' . implode(', ', $allowedExts) . '.');
         }
@@ -133,7 +133,7 @@ class AdminCms extends BaseController
         $mime         = strtolower((string) $file->getMimeType());
         $allowedMimes = $kind === 'video'
             ? ['video/mp4', 'video/webm', 'application/octet-stream']
-            : ['image/jpeg', 'image/png', 'image/webp'];
+            : ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
         if (! in_array($mime, $allowedMimes, true)) {
             return $this->jsonError('Tipo MIME no permitido (' . $mime . ').');
         }

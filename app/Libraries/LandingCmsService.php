@@ -13,7 +13,7 @@ class LandingCmsService
 {
     public const VALID_COLORS   = ['blue', 'red', 'yellow', 'green'];
     public const VALID_ICONS    = ['chat', 'list', 'edit', 'external', 'info', 'history'];
-    public const VALID_MODES    = ['auto', 'video', 'placeholder'];
+    public const VALID_MODES    = ['auto', 'video', 'image', 'placeholder'];
     public const VALID_PRELOADS = ['metadata', 'auto', 'none'];
 
     /**
@@ -38,6 +38,8 @@ class LandingCmsService
                     'media_mode'        => 'auto',
                     'video_url'         => '',
                     'poster_url'        => '',
+                    'image_url'         => '',
+                    'image_alt'         => 'Demostración de Promptiful: escribe una idea, responde unas preguntas y obtén el prompt profesional.',
                     'preload'           => 'metadata',
                     'controls'          => true,
                     'autoplay'          => false,
@@ -484,6 +486,8 @@ class LandingCmsService
                 'media_mode'      => $mode($raw['media_mode'] ?? 'auto'),
                 'video_url'       => $str('video_url', 300),
                 'poster_url'      => $str('poster_url', 300),
+                'image_url'       => $str('image_url', 300),
+                'image_alt'       => $str('image_alt', 220),
                 'preload'         => $pre($raw['preload'] ?? 'metadata'),
                 'controls'        => ! empty($raw['controls']),
                 'autoplay'        => ! empty($raw['autoplay']),

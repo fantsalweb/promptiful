@@ -212,11 +212,11 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     const maxUploadLabel = <?= json_encode($maxUploadLabel ?? '2M', $jsonFlags) ?>;
     const validColors = <?= json_encode($validColors, $jsonFlags) ?>;
     const validIcons = <?= json_encode($validIcons, $jsonFlags) ?>;
-    const validModes = <?= json_encode($validModes ?? ['auto', 'video', 'placeholder'], $jsonFlags) ?>;
+    const validModes = <?= json_encode($validModes ?? ['auto', 'video', 'image', 'placeholder'], $jsonFlags) ?>;
     const validPreloads = <?= json_encode($validPreloads ?? ['metadata', 'auto', 'none'], $jsonFlags) ?>;
     const iconLabels = { chat: 'Diálogo', list: 'Lista', edit: 'Lápiz', external: 'Enlace', info: 'Info', history: 'Historial' };
     const colorLabels = { blue: 'Azul', red: 'Rojo', yellow: 'Amarillo', green: 'Verde' };
-    const modeLabels = { auto: 'Automático (archivos en public/media/)', video: 'Vídeo HTML personalizado (<video>)', placeholder: 'Hueco «Próximamente»' };
+    const modeLabels = { auto: 'Automático (archivos en public/media/)', video: 'Vídeo HTML personalizado (<video>)', image: 'Imagen / GIF (<img>)', placeholder: 'Hueco «Próximamente»' };
     const preloadLabels = { metadata: 'metadata (recomendado)', auto: 'auto', none: 'none' };
 
     let csrfToken = <?= json_encode($csrf, $jsonFlags) ?>;
@@ -451,6 +451,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         );
         dlgBody.appendChild(rVideo);
 
+        const rImg = document.createElement('div'); rImg.className = 'row-2';
+        rImg.append(
+          fieldInput('URL o ruta de la imagen (si no hay vídeo)', c.image_url, v => c.image_url = v),
+          fieldInput('Texto alternativo (alt) de la imagen', c.image_alt, v => c.image_alt = v)
+        );
+        dlgBody.appendChild(rImg);
+
         const mediaBox = document.createElement('div');
         mediaBox.className = 'media-box';
         const statusMsg = document.createElement('div');
@@ -470,7 +477,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
           defOpt.value = '';
           defOpt.textContent = filesList.length ? '— Elegir archivo en public/media/ —' : '— No hay archivos en public/media/ —';
           sel.appendChild(defOpt);
-          const currentVal = kind === 'video' ? (c.video_url || '') : (c.poster_url || '');
+          const currentVal = kind === 'video' ? (c.video_url || '') : (c.media_mode === 'image' ? (c.image_url || c.poster_url || '') : (c.poster_url || ''));
           filesList.forEach(p => {
             const o = document.createElement('option');
             o.value = p;
@@ -540,8 +547,18 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             }
             renderEditorBody();
           }),
-          buildMediaPicker('poster', 'Seleccionar o subir poster (.jpg, .png, .webp) en public/media/', mediaFiles.images || [], 'image/jpeg,image/png,image/webp', path => {
-            c.poster_url = path;
+          buildMediaPicker('poster', 'Seleccionar o subir imagen / poster (.jpg, .png, .webp, .gif) en public/media/', mediaFiles.images || [], 'image/jpeg,image/png,image/webp,image/gif', path => {
+            if (c.media_mode === 'image') {
+              c.image_url = path;
+            } else {
+              c.poster_url = path;
+              if (!c.video_url) {
+                c.image_url = path;
+                if (!c.media_mode || c.media_mode === 'auto' || c.media_mode === 'placeholder') {
+                  c.media_mode = 'image';
+                }
+              }
+            }
             renderEditorBody();
           })
         );

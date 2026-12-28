@@ -319,6 +319,14 @@ El proyecto se subió en **un único commit** con su estado de entonces, precedi
   - Nota aclaratoria al pie de los ejemplos editable desde `/admin/cms` indicando que el prompt real puede variar según las respuestas del usuario.
 - **Acceso a la guía rápida desde `/admin/profile` (`admin_topbar.php`, `tool_component.php`):** añadido el enlace **Ver guía rápida** (`?tour=1`) en el menú de usuario y drawer móvil compartido para usuarios con rol `user`.
 
+## Hito 38 · Soporte de imagen (`<img>`) y *fallback* automático en el Hero
+
+- **Nuevo modo multimedia `image` (`LandingCmsService.php`, `AdminCms.php`, `cms.php`):**
+  - Añadida la opción **Imagen / GIF (`<img>`)** en `VALID_MODES` y en el modal del Hero en `/admin/cms`, con campos para `image_url`, `image_alt` y subida de archivos `.gif` además de `.jpg`/`.png`/`.webp`.
+- **Renderizado y *fallback* en portada (`landing.php`):**
+  - Muestra la etiqueta `<img>` cuando se selecciona el modo `image` y, en modos `video` o `auto`, usa automáticamente la imagen configurada (`image_url` o `poster_url`) si no hay ningún vídeo disponible.
+
+
 
 
 
